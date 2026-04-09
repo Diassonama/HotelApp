@@ -1,0 +1,420 @@
+<div class="container-fluid p-0">
+  <div class="row g-0">
+    <div class="col-12">
+
+        <!-- Formulário de Reserva -->
+        <div class="modern-card">
+          <div class="modern-card-header">
+            <div class="d-flex align-items-center">
+              <div class="header-icon">
+                <i class="fas fa-hotel"></i>
+              </div>
+              <div>
+                <h4 class="header-title mb-0 text-dark" style="color: #000 !important;">
+                  {{ isEditMode ? 'Editar Reserva' : 'Cadastro de Reserva' }}
+                </h4>
+                <small class="header-subtitle text-dark">
+                  {{ isEditMode ? 'Modifique os dados da reserva' : 'Preencha os dados para criar uma nova reserva' }}
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="modern-card-body">
+            <form [formGroup]="reservaForm" (ngSubmit)="onSubmit()">
+
+              <!-- Dados Gerais da Reserva -->
+              <div class="form-section mb-4">
+                <div class="section-header mb-4">
+                  <h5 class="section-title">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Informações Gerais
+                  </h5>
+                </div>
+
+                <div class="row g-3">
+                <div class="col-md-3">
+                  <div class="form-floating">
+                    <input
+                      type="number"
+                      class="form-control modern-input"
+                      formControlName="npx"
+                      placeholder="NPX"
+                      id="npx"
+                    />
+                    <label for="npx">NPX</label>
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <div class="form-floating">
+                    <input
+                      type="number"
+                      class="form-control modern-input"
+                      formControlName="quantidadeQuartos"
+                      min="1"
+                      placeholder="Quantidade"
+                      id="quantidadeQuartos"
+                    />
+                    <label for="quantidadeQuartos">Quantidade de Quartos *</label>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <select
+                      class="form-select modern-select"
+                      formControlName="empresaId"
+                      id="empresaId"
+                      [class.is-invalid]="isEmpresaInvalid()"
+                      [disabled]="!empresas || empresas.length === 0"
+                    >
+                      <option value="0">
+                        {{ empresas && empresas.length > 0 ? 'Selecione uma empresa' : 'Carregando empresas...' }}
+                      </option>
+                      <option
+                        *ngFor="let empresa of empresas; trackBy: trackByEmpresaId"
+                        [value]="empresa.id"
+                        [selected]="reservaForm.get('empresaId')?.value == empresa.id"
+                      >
+                        {{ empresa.razaoSocial }}
+                      </option>
+                    </select>
+                    <label for="empresaId">Empresa *</label>
+                    <div class="invalid-feedback" *ngIf="isEmpresaInvalid()">
+                      {{ getEmpresaErrorMessage() }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabela de Apartamentos -->
+            <div class="form-section">
+              <div class="section-header">
+                <h5 class="section-title">
+                  <i class="fas fa-bed me-2"></i>
+                  Apartamentos Reservados
+                </h5>
+                <button
+                  type="button"
+                  class="btn btn-success btn-modern"
+                  (click)="adicionarApartamento()"
+                >
+                  <i class="fas fa-plus me-2"></i>
+                  Adicionar Apartamento
+                </button>
+              </div>
+
+              <!-- Indicador de Status -->
+              <div *ngIf="apartamentosData.length > 0" class="status-indicator mb-3">
+                <div class="alert"
+                     [class.alert-success]="isFormularioValido()"
+                     [class.alert-warning]="!isFormularioValido() && !showValidationErrors"
+                     [class.alert-danger]="!isFormularioValido() && showValidationErrors">
+                  <div class="d-flex align-items-center">
+                    <i class="fas"
+                       [class.fa-check-circle]="isFormularioValido()"
+                       [class.fa-exclamation-triangle]="!isFormularioValido()"
+                       me-2></i>
+                    <span *ngIf="isFormularioValido()">
+                      <strong>Pronto para salvar!</strong> Todos os dados estão completos.
+                    </span>
+                    <span *ngIf="!isFormularioValido() && !showValidationErrors">
+                      <strong>Complete os dados:</strong>
+                      {{ getApartamentosIncompletos() }}
+                      apartamento(s) precisam ser completados.
+                    </span>
+                    <span *ngIf="!isFormularioValido() && showValidationErrors">
+                      <strong>Dados incompletos:</strong> {{ getMensagemValidacao() }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-container">
+                <div class="table-responsive modern-table-wrapper">
+                  <table class="table modern-table">
+                    <thead class="modern-table-header">
+                      <tr>
+                        <th class="sticky-header">
+                          <i class="fas fa-door-open me-1"></i>
+                          Apartamento
+                        </th>
+                        <th class="sticky-header">
+                          <i class="fas fa-calendar-plus me-1"></i>
+                          Check-in
+                        </th>
+                        <th class="sticky-header">
+                          <i class="fas fa-calendar-minus me-1"></i>
+                          Check-out
+                        </th>
+                        <th class="sticky-header">
+                          <i class="fas fa-user me-1"></i>
+                          Cliente
+                        </th>
+                       <!--  <th class="sticky-header">
+                          <i class="fas fa-concierge-bell me-1"></i>
+                          Hospedagem
+                        </th> -->
+                        <th class="sticky-header">
+                          <i class="fas fa-money-bill me-1"></i>
+                          Diária
+                        </th>
+                        <th class="sticky-header">
+                          <i class="fas fa-calculator me-1"></i>
+                          Total
+                        </th>
+                        <th class="sticky-header text-center">
+                          <i class="fas fa-check-circle me-1"></i>
+                          OK
+                        </th>
+                        <th class="sticky-header text-center">
+                          <i class="fas fa-user-times me-1"></i>
+                          No Show
+                        </th>
+                        <th class="sticky-header text-center">
+                          <i class="fas fa-cogs me-1"></i>
+                          Ações
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody class="modern-table-body">
+                      <tr *ngFor="let apartamento of apartamentosData; let i = index"
+                          class="table-row"
+                          [class.confirmed]="apartamento.reservaConfirmada"
+                          [class.no-show]="apartamento.reservaNoShow">
+
+                        <!-- Apartamento -->
+                        <td class="table-cell">
+                          <select
+                            class="form-select form-select-sm modern-select-sm"
+                            [(ngModel)]="apartamento.apartamentosId"
+                            (change)="onApartamentoChange(apartamento)"
+                            [ngModelOptions]="{standalone: true}"
+                            [class.is-invalid]="isCampoApartamentoInvalido(apartamento)"
+                            [disabled]="!apartamentosDisponiveis || apartamentosDisponiveis.length === 0"
+                          >
+                            <option [value]="null">
+                              {{ apartamentosDisponiveis && apartamentosDisponiveis.length > 0 ? 'Selecione' : 'Carregando...' }}
+                            </option>
+                            <option
+                              *ngFor="let apt of apartamentosDisponiveis; trackBy: trackByApartamentoId"
+                              [value]="apt.id"
+                            >
+                              {{ apt.codigo }}
+                            </option>
+                          </select>
+                        </td>
+
+                        <!-- Data Entrada -->
+                        <td class="table-cell">
+                          <div class="input-with-icon">
+                            <input
+                              type="date"
+                              class="form-control form-control-sm modern-input-sm"
+                              [(ngModel)]="apartamento.dataEntrada"
+                              (change)="onDataChange(apartamento)"
+                              [ngModelOptions]="{standalone: true}"
+                              [class.is-invalid]="isCampoDataEntradaInvalido(apartamento)"
+                            />
+                            <i class="fas fa-calendar input-icon"></i>
+                          </div>
+                        </td>
+
+                        <!-- Data Saída -->
+                        <td class="table-cell">
+                          <div class="input-with-icon">
+                            <input
+                              type="date"
+                              class="form-control form-control-sm modern-input-sm"
+                              [(ngModel)]="apartamento.dataSaida"
+                              (change)="onDataChange(apartamento)"
+                              [ngModelOptions]="{standalone: true}"
+                              [class.is-invalid]="isCampoDataSaidaInvalido(apartamento)"
+                            />
+                            <i class="fas fa-calendar input-icon"></i>
+                          </div>
+                        </td>
+
+                        <!-- Cliente -->
+                        <td class="table-cell">
+                          <select
+                            class="form-select form-select-sm modern-select-sm"
+                            [(ngModel)]="apartamento.clientesId"
+                            [ngModelOptions]="{standalone: true}"
+                            [class.is-invalid]="isCampoClienteInvalido(apartamento)"
+                            [disabled]="!clientes || clientes.length === 0"
+                          >
+                            <option [value]="null">
+                              {{ clientes && clientes.length > 0 ? 'Selecione' : 'Carregando...' }}
+                            </option>
+                            <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                              {{ cliente.nome }}
+                            </option>
+                          </select>
+                        </td>
+
+                        <!-- Tipo Hospedagem -->
+                      <!--   <td class="table-cell">
+                          <select
+                            class="form-select form-select-sm modern-select-sm"
+                            [(ngModel)]="apartamento.tipoHospedagensId"
+                            [ngModelOptions]="{standalone: true}"
+                            [class.is-invalid]="isCampoTipoHospedagemInvalido(apartamento)"
+                            [disabled]="!tiposHospedagem || tiposHospedagem.length === 0"
+                          >
+                            <option [value]="null">
+                              {{ tiposHospedagem && tiposHospedagem.length > 0 ? 'Selecione' : 'Carregando...' }}
+                            </option>
+                            <option *ngFor="let tipo of tiposHospedagem" [value]="tipo.id">
+                              {{ tipo.descricao }}
+                            </option>
+                          </select>
+                        </td>
+ -->
+                        <!-- Valor Diária -->
+                        <td class="table-cell">
+                          <div class="total-display">
+                            <span class="total-value">
+                              {{ apartamento.valorDiaria | currency:'AOA':'symbol':'1.2-2' }}
+                            </span>
+                          </div>
+                        </td>
+
+                        <!-- Total -->
+                        <td class="table-cell">
+                          <div class="total-display">
+                            <span class="total-value">
+                              {{ apartamento.total | currency:'AOA':'symbol':'1.2-2' }}
+                            </span>
+                          </div>
+                        </td>
+
+                        <!-- Confirmada -->
+                        <td class="table-cell text-center">
+                          <div class="form-check form-switch d-flex justify-content-center">
+                            <input
+                              type="checkbox"
+                              class="form-check-input modern-switch"
+                              [(ngModel)]="apartamento.reservaConfirmada"
+                              [ngModelOptions]="{standalone: true}"
+                              id="confirmada_{{i}}"
+                            />
+                          </div>
+                        </td>
+
+                        <!-- No Show -->
+                        <td class="table-cell text-center">
+                          <div class="form-check form-switch d-flex justify-content-center">
+                            <input
+                              type="checkbox"
+                              class="form-check-input modern-switch danger"
+                              [(ngModel)]="apartamento.reservaNoShow"
+                              [ngModelOptions]="{standalone: true}"
+                              id="noshow_{{i}}"
+                            />
+                          </div>
+                        </td>
+
+                        <!-- Ações -->
+                        <td class="table-cell text-center">
+                          <button
+                            type="button"
+                            class="btn btn-outline-danger btn-sm modern-btn-sm"
+                            (click)="removerApartamento(i)"
+                            [disabled]="apartamentosData.length <= 1"
+                            title="Remover apartamento"
+                          >
+                            <i class="fas fa-trash-alt"></i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Total Geral -->
+                <div class="total-section mt-4">
+                  <div class="row justify-content-end">
+                    <div class="col-md-4">
+                      <div class="total-card">
+                        <div class="total-card-body">
+                          <div class="d-flex justify-content-between align-items-center">
+                            <span class="total-label">
+                              <i class="fas fa-calculator me-2"></i>
+                              Total Geral:
+                            </span>
+                            <span class="total-amount">
+                              {{ calcularTotalGeral() | currency:'AOA':'symbol':'1.2-2' }}
+                            </span>
+                          </div>
+                          <small class="total-info">
+                            {{ apartamentosData.length }} apartamento(s) reservado(s)
+                          </small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="action-section mt-5">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="action-info">
+                  <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    {{ isEditMode ? 'Modifique os dados e clique em Atualizar' : 'Preencha os dados e clique em Salvar' }}
+                  </small>
+                  <div *ngIf="getMensagemValidacao()" class="mt-1">
+                    <small class="text-danger">
+                      <i class="fas fa-exclamation-triangle me-1"></i>
+                      {{ getMensagemValidacao() }}
+                    </small>
+                  </div>
+                </div>
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary btn-modern me-3"
+                    (click)="cancelar()"
+                  >
+                    <i class="fas fa-times me-2"></i>
+                    Cancelar
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="btn btn-primary btn-modern"
+                    [disabled]="!isFormularioValido() || isLoadingReserva"
+                    [title]="getMensagemValidacao()"
+                  >
+                    <i class="fas fa-save me-2"></i>
+                    {{ isEditMode ? 'Atualizar' : 'Salvar' }} Reserva
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay -->
+<div *ngIf="isLoadingReserva" class="modern-loading-overlay">
+  <div class="modern-loading-content">
+    <div class="loading-animation">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Carregando...</span>
+      </div>
+    </div>
+    <p class="loading-text mt-3 mb-0">
+      {{ isEditMode ? 'Carregando dados da reserva...' : 'Processando informações...' }}
+    </p>
+  </div>
+</div>

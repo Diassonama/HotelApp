@@ -1,0 +1,377 @@
+<div class="restaurant-container">
+  <!-- Header Principal -->
+  <div class="restaurant-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">restaurant</mat-icon>
+        <div class="title-info">
+          <h1>Vendas Restaurante</h1>
+          <p class="subtitle">Gestão de mesas e pedidos</p>
+        </div>
+      </div>
+
+      <div class="header-actions" *ngIf="mesaSelecionada">
+        <div class="mesa-info">
+          <span class="mesa-numero">Mesa {{ mesaSelecionada.numero }}</span>
+          <span class="mesa-tempo" *ngIf="mesaSelecionada.horaAbertura">{{ getTempoMesa() }}</span>
+        </div>
+        <button
+          class="btn btn-outline-secondary"
+          (click)="voltarParaMesas()"
+          *ngIf="viewMode !== 'mesas'">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar às Mesas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navegação de Views -->
+  <div class="view-navigation" *ngIf="mesaSelecionada">
+    <div class="nav-tabs">
+      <button
+        class="nav-tab"
+        [class.active]="viewMode === 'produtos'"
+        (click)="viewMode = 'produtos'">
+        <mat-icon>restaurant_menu</mat-icon>
+        <span>Produtos</span>
+      </button>
+      <button
+        class="nav-tab"
+        [class.active]="viewMode === 'carrinho'"
+        (click)="verCarrinho()">
+        <mat-icon>shopping_cart</mat-icon>
+        <span>Carrinho</span>
+        <span class="badge" *ngIf="getTotalItens() > 0">{{ getTotalItens() }}</span>
+      </button>
+    </div>
+
+    <div class="total-display" *ngIf="total > 0">
+      <span class="total-label">Total:</span>
+      <span class="total-value">€{{ total.toFixed(2) }}</span>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <div class="restaurant-content">
+
+    <!-- VIEW: MESAS -->
+    <div class="mesas-grid" *ngIf="viewMode === 'mesas'">
+      <div class="grid-header">
+        <h2>
+          <mat-icon>table_restaurant</mat-icon>
+          Selecione uma Mesa
+        </h2>
+        <div class="status-legend">
+          <div class="legend-item">
+            <div class="status-indicator mesa-livre"></div>
+            <span>Livre</span>
+          </div>
+          <div class="legend-item">
+            <div class="status-indicator mesa-ocupada"></div>
+            <span>Ocupada</span>
+          </div>
+          <div class="legend-item">
+            <div class="status-indicator mesa-conta"></div>
+            <span>Conta</span>
+          </div>
+          <div class="legend-item">
+            <div class="status-indicator mesa-reservada"></div>
+            <span>Reservada</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mesas-container" *ngIf="!carregandoMesas">
+        <div
+          class="mesa-card"
+          *ngFor="let mesa of mesas"
+          [class]="getMesaStatusClass(mesa.status)"
+          (click)="selecionarMesa(mesa)">
+
+          <div class="mesa-header">
+            <div class="mesa-numero">{{ mesa.numero }}</div>
+            <div class="mesa-status">{{ getMesaStatusText(mesa.status) }}</div>
+          </div>
+
+          <div class="mesa-info">
+            <div class="capacidade">
+              <mat-icon>people</mat-icon>
+              <span>{{ mesa.capacidade }} pessoas</span>
+            </div>
+
+            <div class="garcom" *ngIf="mesa.garcom">
+              <mat-icon>person</mat-icon>
+              <span>{{ mesa.garcom }}</span>
+            </div>
+
+            <div class="total" *ngIf="mesa.totalConta">
+              <mat-icon>euro</mat-icon>
+              <span>€{{ mesa.totalConta.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <div class="mesa-actions">
+            <mat-icon class="action-icon">
+              {{ mesa.status === 'livre' ? 'add_circle' : 'visibility' }}
+            </mat-icon>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Mesas -->
+      <div class="loading-container" *ngIf="carregandoMesas">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Carregando mesas...</p>
+      </div>
+    </div>
+
+    <!-- VIEW: PRODUTOS -->
+    <div class="produtos-section" *ngIf="viewMode === 'produtos'">
+
+      <!-- Filtros e Busca -->
+      <div class="produtos-filters">
+        <div class="search-container">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar produtos</mat-label>
+            <input
+              matInput
+              [(ngModel)]="searchTerm"
+              placeholder="Digite o nome do produto...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="category-tabs">
+          <button
+            class="category-tab"
+            [class.active]="categoriaSelecionada === ''"
+            (click)="categoriaSelecionada = ''">
+            <mat-icon>restaurant</mat-icon>
+            <span>Todos</span>
+          </button>
+          <button
+            class="category-tab"
+            *ngFor="let categoria of produtosPorCategoria"
+            [class.active]="categoriaSelecionada === categoria.categoria"
+            (click)="categoriaSelecionada = categoria.categoria">
+            <mat-icon>{{ categoria.categoria === 'Bebidas' ? 'local_drink' :
+                          categoria.categoria === 'Entradas' ? 'appetizer' :
+                          categoria.categoria === 'Sobremesas' ? 'cake' : 'restaurant' }}</mat-icon>
+            <span>{{ categoria.categoria }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid de Produtos -->
+      <div class="produtos-grid" *ngIf="!carregandoProdutos">
+        <div
+          class="produto-card"
+          *ngFor="let produto of getProdutosFiltrados()"
+          [class.indisponivel]="!produto.disponivel">
+
+          <div class="produto-image">
+            <img
+              [src]="produto.imagem || '/assets/image/Coca-Cola.jpg'"
+              [alt]="produto.nome"
+              onerror="this.src='/assets/image/Coca-Cola.jpg'">
+            <div class="produto-category">{{ produto.categoria }}</div>
+          </div>
+
+          <div class="produto-info">
+            <h3 class="produto-nome">{{ produto.nome }}</h3>
+            <p class="produto-descricao">{{ produto.descricao }}</p>
+
+            <div class="produto-details">
+              <div class="produto-preco">€{{ produto.preco.toFixed(2) }}</div>
+              <div class="produto-tempo" *ngIf="produto.tempoPreparacao">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ produto.tempoPreparacao }}min</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="produto-actions">
+            <button
+              class="btn btn-primary add-produto"
+              [disabled]="!produto.disponivel"
+              (click)="adicionarProduto(produto)">
+              <mat-icon>add_shopping_cart</mat-icon>
+              <span>Adicionar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Produtos -->
+      <div class="loading-container" *ngIf="carregandoProdutos">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Carregando produtos...</p>
+      </div>
+
+      <!-- Nenhum produto encontrado -->
+      <div class="empty-state" *ngIf="!carregandoProdutos && getProdutosFiltrados().length === 0">
+        <mat-icon class="empty-icon">search_off</mat-icon>
+        <h3>Nenhum produto encontrado</h3>
+        <p>Tente ajustar os filtros ou termo de busca</p>
+      </div>
+    </div>
+
+    <!-- VIEW: CARRINHO -->
+    <div class="carrinho-section" *ngIf="viewMode === 'carrinho'">
+
+      <!-- Itens do Carrinho -->
+      <div class="carrinho-content">
+        <div class="carrinho-header">
+          <h2>
+            <mat-icon>shopping_cart</mat-icon>
+            Carrinho de Compras
+          </h2>
+          <span class="itens-count">{{ getTotalItens() }} itens</span>
+        </div>
+
+        <!-- Lista de Itens -->
+        <div class="carrinho-items" *ngIf="itensCarrinho.length > 0">
+          <div
+            class="carrinho-item"
+            *ngFor="let item of itensCarrinho; trackBy: trackByItemId">
+
+            <div class="item-info">
+              <h4 class="item-nome">{{ item.produto.nome }}</h4>
+              <p class="item-descricao">{{ item.produto.descricao }}</p>
+              <div class="item-preco-unit">€{{ item.produto.preco.toFixed(2) }} cada</div>
+            </div>
+
+            <div class="item-controls">
+              <div class="quantity-controls">
+                <button
+                  class="qty-btn"
+                  (click)="alterarQuantidade(item, item.quantidade - 1)">
+                  <mat-icon>remove</mat-icon>
+                </button>
+                <span class="quantity">{{ item.quantidade }}</span>
+                <button
+                  class="qty-btn"
+                  (click)="alterarQuantidade(item, item.quantidade + 1)">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+
+              <div class="item-total">€{{ (item.produto.preco * item.quantidade).toFixed(2) }}</div>
+
+              <button
+                class="remove-btn"
+                (click)="removerItem(item)"
+                title="Remover item">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carrinho Vazio -->
+        <div class="empty-cart" *ngIf="itensCarrinho.length === 0">
+          <mat-icon class="empty-icon">shopping_cart</mat-icon>
+          <h3>Carrinho vazio</h3>
+          <p>Adicione produtos para começar o pedido</p>
+          <button class="btn btn-primary" (click)="voltarParaProdutos()">
+            <mat-icon>restaurant_menu</mat-icon>
+            Ver Produtos
+          </button>
+        </div>
+
+        <!-- Resumo da Conta -->
+        <div class="conta-resumo" *ngIf="itensCarrinho.length > 0">
+          <div class="resumo-header">
+            <h3>Resumo da Conta</h3>
+          </div>
+
+          <div class="resumo-lines">
+            <div class="resumo-line">
+              <span>Subtotal:</span>
+              <span>€{{ subtotal.toFixed(2) }}</span>
+            </div>
+
+            <div class="resumo-line">
+              <span>Taxa de Serviço ({{ taxa }}%):</span>
+              <span>€{{ (subtotal * taxa / 100).toFixed(2) }}</span>
+            </div>
+
+            <div class="resumo-line desconto-line" *ngIf="desconto > 0">
+              <span>Desconto:</span>
+              <span class="desconto">-€{{ desconto.toFixed(2) }}</span>
+            </div>
+
+            <div class="resumo-line total-line">
+              <span><strong>TOTAL:</strong></span>
+              <span class="total"><strong>€{{ total.toFixed(2) }}</strong></span>
+            </div>
+          </div>
+
+          <!-- Desconto -->
+          <div class="desconto-section">
+            <mat-form-field appearance="outline" class="desconto-field">
+              <mat-label>Desconto (€)</mat-label>
+              <input
+                matInput
+                type="number"
+                min="0"
+                [max]="subtotal"
+                step="0.01"
+                [value]="desconto"
+                (input)="aplicarDesconto($event.target.value)">
+              <mat-icon matSuffix>euro</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Ações da Conta -->
+          <div class="conta-actions">
+            <button
+              class="btn btn-outline-danger"
+              (click)="cancelarVenda()"
+              [disabled]="processandoVenda">
+              <mat-icon>cancel</mat-icon>
+              Cancelar
+            </button>
+
+            <button
+              class="btn btn-outline-primary"
+              (click)="imprimirConta()"
+              [disabled]="processandoVenda">
+              <mat-icon>print</mat-icon>
+              Imprimir
+            </button>
+
+            <button
+              class="btn btn-success"
+              (click)="finalizarVenda()"
+              [disabled]="processandoVenda || itensCarrinho.length === 0"
+              [class.loading]="processandoVenda">
+              <mat-icon *ngIf="!processandoVenda">payment</mat-icon>
+              <mat-spinner *ngIf="processandoVenda" diameter="20"></mat-spinner>
+              <span>{{ processandoVenda ? 'Processando...' : 'Finalizar' }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Action Button (FAB) para Carrinho -->
+  <button
+    class="fab-carrinho"
+    *ngIf="viewMode === 'produtos' && getTotalItens() > 0"
+    (click)="verCarrinho()">
+    <mat-icon>shopping_cart</mat-icon>
+    <span class="fab-badge">{{ getTotalItens() }}</span>
+  </button>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="processandoVenda">
+    <div class="loading-content">
+      <mat-spinner diameter="60"></mat-spinner>
+      <h3>Processando Venda</h3>
+      <p>Aguarde enquanto finalizamos o pedido...</p>
+    </div>
+  </div>
+</div>

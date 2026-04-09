@@ -1,0 +1,694 @@
+
+<div class="app-content content">
+<div class="checkin-container">
+  <!-- Page Header -->
+<div class="hero-header">
+  <div class="hero-content">
+    <div class="hero-icon">
+      <mat-icon>hotel</mat-icon>
+    </div>
+    <div class="hero-text">
+      <h1 class="hero-title">Atualizar Check-in</h1>
+      <p class="hero-subtitle">Gerencie informações da hospedagem em tempo real</p>
+    </div>
+    <div class="hero-info">
+      <div class="checkin-badge">
+        <mat-icon>receipt</mat-icon>
+        <span>Nº {{novoDado?.checkins.id}} / {{novoDado?.codigo}}</span>
+      </div>
+      <div class="status-badge hospedado">
+        <mat-icon>circle</mat-icon>
+        <span>Hospedado</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Form Section -->
+    <div class="form-section">
+      <div class="section-card main-form-card">
+        <!-- Notification Alert -->
+        <div class="notification-alert" id="notification">
+          <mat-icon>warning</mat-icon>
+          <span>Preencha todos os campos obrigatórios para continuar</span>
+        </div>
+
+        <!-- Modern Form -->
+        <form [formGroup]="CheckinForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()" class="modern-checkin-form">
+          <!-- Guest Information Section -->
+          <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon s-blue">
+                <mat-icon>person</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Informações do Hóspede</h3>
+                <p class="section-subtitle">Dados pessoais do responsável</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">person</mat-icon>
+                  Nome Completo do Hóspede
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput formControlName="hospede" maxlength="150"
+                           placeholder="Digite o nome completo">
+                    <mat-error *ngIf="CheckinForm.get('hospede')?.hasError('required')">
+                      Nome do hóspede é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Period Information Section -->
+          <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon s-teal">
+                <mat-icon>date_range</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Período da Hospedagem</h3>
+                <p class="section-subtitle">Datas de entrada e saída</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">event</mat-icon>
+                  Período de Hospedagem
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-date-range-input [formGroup]="CheckinForm" [rangePicker]="picker">
+                      <input matStartDate formControlName="dataAbertura" placeholder="Check-in">
+                      <input matEndDate formControlName="previsaoFechamento" placeholder="Check-out">
+                    </mat-date-range-input>
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-date-range-picker #picker
+                                          [calendarHeaderComponent]="ExampleHeaderComponent"
+                                          [touchUi]="isTouchUIActivated"
+                                          (dateInput)="onDateChange2($event)">
+                    </mat-date-range-picker>
+                    <mat-error *ngIf="CheckinForm.get('dataAbertura')?.hasError('required') || CheckinForm.get('previsaoFechamento')?.hasError('required')">
+                      Período é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accommodation Details Section -->
+          <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon s-amber">
+                <mat-icon>info</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Detalhes da Hospedagem</h3>
+                <p class="section-subtitle">Configurações e classificações</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">category</mat-icon>
+                  Tipo de Hospedagem
+                </label>
+                <div class="select-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-select formControlName="tipoHospedagensId">
+                      <mat-option *ngFor="let tipo of tipoHospedagens" [value]="tipo.id">
+                        {{tipo.descricao}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="CheckinForm.get('tipoHospedagensId')?.hasError('required')">
+                      Tipo de hospedagem é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">flight_takeoff</mat-icon>
+                  Motivo da Viagem
+                </label>
+                <div class="select-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-select formControlName="motivoViagensId">
+                      <mat-option *ngFor="let tipo of motivoViagens" [value]="tipo.id">
+                        {{tipo.descricao}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="CheckinForm.get('motivoViagensId')?.hasError('required')">
+                      Motivo da viagem é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">business</mat-icon>
+                  Empresa Responsável
+                </label>
+                <div class="select-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-select formControlName="empresasId">
+                      <mat-option *ngFor="let tipo of empresas" [value]="tipo.id">
+                        {{tipo.razaoSocial}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="CheckinForm.get('empresasId')?.hasError('required')">
+                      Empresa é obrigatória
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Occupancy Section -->
+          <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon s-green">
+                <mat-icon>groups</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Número de Ocupantes</h3>
+                <p class="section-subtitle">Distribuição por categoria</p>
+              </div>
+            </div>
+
+            <div class="form-grid three-columns">
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">man</mat-icon>
+                  Homens
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput formControlName="quantidadeHomens" type="number" min="0" placeholder="0">
+                    <mat-error *ngIf="CheckinForm.get('quantidadeHomens')?.hasError('required')">
+                      Campo obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">woman</mat-icon>
+                  Mulheres
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput formControlName="quantidadeMulheres" type="number" min="0" placeholder="0">
+                    <mat-error *ngIf="CheckinForm.get('quantidadeMulheres')?.hasError('required')">
+                      Campo obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">child_care</mat-icon>
+                  Crianças
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput formControlName="quantidadeCrianca" type="number" min="0" placeholder="0">
+                    <mat-error *ngIf="CheckinForm.get('quantidadeCrianca')?.hasError('required')">
+                      Campo obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Section -->
+          <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon s-violet">
+                <mat-icon>attach_money</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Valor da Diária</h3>
+                <p class="section-subtitle">Custo por dia de hospedagem</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">payments</mat-icon>
+                  Valor da Diária (AOA)
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field readonly-field">
+                    <input matInput formControlName="valorDiaria" readonly>
+                    <mat-error *ngIf="CheckinForm.get('valorDiaria')?.hasError('required')">
+                      Valor é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notes Section -->
+        <!--   <div class="form-section-modern">
+            <div class="section-header">
+              <div class="section-icon">
+                <mat-icon>note</mat-icon>
+              </div>
+              <div class="section-text">
+                <h3 class="section-title">Observações</h3>
+                <p class="section-subtitle">Informações adicionais</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">comment</mat-icon>
+                  Observações Gerais
+                </label>
+                <div class="textarea-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <textarea matInput rows="4" placeholder="Digite observações adicionais sobre a hospedagem..."></textarea>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+            </div>
+          </div> -->
+
+          <!-- Action Buttons -->
+          <div class="action-buttons">
+            <button type="button" class="btn-modern btn-primary" [routerLink]="'/Rack'">
+              <mat-icon>arrow_back</mat-icon>
+              <span>Voltar</span>
+            </button>
+
+<!--             <button type="button" class="btn-modern btn-checkout" (click)="onCheckOut()" [disabled]="!CheckinForm.valid">
+              <mat-icon>logout</mat-icon>
+              <span>Check-out</span>
+            </button> -->
+
+         <!--    <button type="submit" class="btn-modern btn-payment"
+                    data-toggle="modal" data-target="#exampleModalCenter"
+                    [disabled]="isPago==='Pago'">
+              <mat-icon>payment</mat-icon>
+              <span>Pagamento</span>
+            </button>
+
+            <button type="button" class="btn-modern btn-receipt"
+                    (click)="noprint(novoDado?.checkins?.id)"
+                    [disabled]="!CheckinForm.valid || valorRecebido == 0">
+              <mat-icon>receipt</mat-icon>
+              <span>Recibo</span>
+            </button> -->
+
+            <button type="button" class="btn-modern btn-save"
+                    (click)="onUpdateCheckin()"
+                    [disabled]="!CheckinForm.valid">
+              <mat-icon>save</mat-icon>
+              <span>Salvar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Sidebar Section -->
+    <div class="sidebar-section">
+      <!-- Pending Payment Card -->
+      <div class="section-card pending-card">
+        <div class="card-header-modern">
+          <div class="header-icon warning">
+            <mat-icon>warning</mat-icon>
+          </div>
+          <div class="header-text">
+            <h3 class="section-title">Valor Pendente</h3>
+            <p class="section-subtitle">Aguardando pagamento</p>
+          </div>
+        </div>
+
+        <div class="card-body-modern">
+          <div class="amount-display">
+            <div class="pending-amount">
+              {{novoDado?.checkins?.valorTotalFinal - valorRecebido | currency:'AOA':'symbol-narrow'}}
+            </div>
+            <div class="amount-label">Falta pagar</div>
+          </div>
+
+          <div class="progress-indicator">
+            <div class="progress-bar-custom"
+                 [style.width.%]="(valorRecebido / novoDado?.checkins?.valorTotalFinal) * 100">
+            </div>
+          </div>
+
+          <div class="payment-info">
+            <span class="paid-amount">Pago: {{valorRecebido | currency:'AOA':'symbol-narrow'}}</span>
+            <span class="total-amount">Total: {{novoDado?.checkins?.valorTotalFinal | currency:'AOA':'symbol-narrow'}}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Card -->
+      <div class="section-card summary-card">
+        <div class="card-header-modern">
+          <div class="header-icon icon-blue">
+            <mat-icon>receipt</mat-icon>
+          </div>
+          <div class="header-text">
+            <h3 class="section-title">Resumo da Hospedagem</h3>
+            <p class="section-subtitle">Detalhamento de custos</p>
+          </div>
+        </div>
+
+        <div class="card-body-modern">
+          <div class="summary-table">
+            <div class="summary-item">
+              <div class="item-icon">
+                <mat-icon>nights_stay</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Nº de Diárias</span>
+                <span class="item-value">{{novoDado?.checkins?.hospedagem[0].quantidadeDeDiarias}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item">
+              <div class="item-icon">
+                <mat-icon>attach_money</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Diária Média</span>
+                <span class="item-value">{{novoDado?.checkins?.valorTotalDiaria | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item">
+              <div class="item-icon">
+                <mat-icon>hotel</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Valor Diárias</span>
+                <span class="item-value">{{novoDado?.checkins?.hospedagem[0].valorDiaria | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item">
+              <div class="item-icon">
+                <mat-icon>shopping_cart</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Produtos</span>
+                <span class="item-value">{{novoDado?.checkins?.valorTotalConsumo | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item">
+              <div class="item-icon">
+                <mat-icon>room_service</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Serviços</span>
+                <span class="item-value">{{novoDado?.checkins?.valorTotalConsumo | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item total-item">
+              <div class="item-icon">
+                <mat-icon>calculate</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Total Geral</span>
+                <span class="item-value">{{novoDado?.checkins?.valorTotalDiaria | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+
+            <div class="summary-item received-item">
+              <div class="item-icon">
+                <mat-icon>check_circle</mat-icon>
+              </div>
+              <div class="item-content">
+                <span class="item-label">Já Recebido</span>
+                <span class="item-value">{{valorRecebido | currency:'AOA':'symbol-narrow'}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions Card -->
+      <div class="section-card actions-card">
+        <div class="card-header-modern">
+          <div class="header-icon icon-slate">
+            <mat-icon>settings</mat-icon>
+          </div>
+          <div class="header-text">
+            <h3 class="section-title">Ações Rápidas</h3>
+            <p class="section-subtitle">Funcionalidades extras</p>
+          </div>
+        </div>
+
+        <div class="card-body-modern">
+          <div class="quick-actions">
+            <button class="quick-action-btn print-btn"
+            (click)="noprint(novoDado?.checkins?.id)"
+                    [disabled]="!CheckinForm.valid || valorRecebido == 0">
+              <mat-icon>print</mat-icon>
+              <span>Imprimir Recibo</span>
+            </button>
+
+            <button class="quick-action-btn history-btn"
+            (click)="onCheckOut()" [disabled]="!CheckinForm.valid">
+              <mat-icon>history</mat-icon>
+              <span>Fazer Check out</span>
+            </button>
+
+            <button class="quick-action-btn email-btn"
+                    (click)="openPaymentModal()"
+                    data-toggle="modal" data-target="#exampleModalCenter"
+                    [disabled]="isPago==='Pago'">
+              <mat-icon>payment</mat-icon>
+              <span>Liquidar o pagamento</span>
+            </button>
+
+            <button class="quick-action-btn settings-btn">
+              <mat-icon>tune</mat-icon>
+              <span>Configurações</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- Modern Payment Modal -->
+  <div class="modal fade" id="exampleModalCenter" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modern-modal" role="document">
+      <div class="modal-content modern-modal-content">
+        <div class="modern-modal-header">
+          <div class="modal-header-content">
+            <div class="modal-icon">
+              <mat-icon>payment</mat-icon>
+            </div>
+            <div class="modal-text">
+              <h3 class="modal-title">Processar Pagamento</h3>
+              <p class="modal-subtitle">Registre o pagamento da hospedagem</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close-btn" data-dismiss="modal" aria-label="Close">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="modern-modal-body">
+          <!-- Payment Summary -->
+          <div class="payment-summary">
+            <div class="summary-header">
+              <mat-icon>person</mat-icon>
+              <span>{{novoDado?.checkins?.hospedes[0].clientes.nome}}</span>
+            </div>
+            <div class="amount-due">
+              <span class="currency">AOA</span>
+              <span class="value">{{(novoDado?.checkins?.valorTotalFinal - valorRecebido) | number:'1.2-2'}}</span>
+            </div>
+            <div class="amount-label">Valor a Pagar</div>
+          </div>
+
+          <!-- Payment Form -->
+          <form [formGroup]="PagamentoForm" (ngSubmit)="pagamentoModificado(novoDado?.checkins?.id)" class="payment-modal-form">
+            <div class="form-grid-modal">
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">event</mat-icon>
+                  Data do Pagamento
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput [matDatepicker]="DataPagamentoPicker" readonly formControlName="DataPagamento">
+                    <mat-datepicker-toggle matSuffix [for]="DataPagamentoPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #DataPagamentoPicker></mat-datepicker>
+                    <mat-error *ngIf="PagamentoForm.get('DataPagamento')?.hasError('required')">
+                      Data de pagamento é obrigatória
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">attach_money</mat-icon>
+                  Valor a Pagar
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput
+                           formControlName="ValorPago"
+                           (keydown)="onKeyDown($event)"
+                           (input)="onValorPagoInputChange()"
+                           placeholder="0.00"
+                           type="text"
+                           autocomplete="off"
+                           title="Use ponto (.) para separar decimais. Ex: 1500.50">
+                    <span matPrefix>AOA&nbsp;</span>
+                    <mat-error *ngIf="PagamentoForm.get('ValorPago')?.hasError('required')">
+                      Valor pago é obrigatório
+                    </mat-error>
+                    <mat-error *ngIf="PagamentoForm.get('ValorPago')?.hasError('min')">
+                      Valor deve ser maior que zero
+                    </mat-error>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">credit_card</mat-icon>
+                  Tipo de Pagamento
+                </label>
+                <div class="select-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-select formControlName="TipoPagamentosId">
+                      <mat-option *ngFor="let tipo of tiposPagamentos" [value]="tipo.id">
+                        {{tipo.descricao}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="PagamentoForm.get('TipoPagamentosId')?.hasError('required')">
+                      Tipo de pagamento é obrigatório
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Saldo da Empresa -->
+
+              <div class="input-group-modern full-width" *ngIf="empresaHospedeSelecionado">
+                <div class="empresa-credit-section">
+                  <div class="empresa-info">
+                    <mat-icon class="info-icon">business</mat-icon>
+                    <div class="info-text">
+                      <strong>{{ empresaHospedeSelecionado.nome }}</strong>
+                      <span class="saldo-disponivel">
+                        Saldo disponível:
+                        <strong [class.saldo-insuficiente]="saldoEmpresaDisponivel <= 0">
+                          {{ saldoEmpresaDisponivel | currency:'AOA':'symbol-narrow':'1.2-2':'pt-AO' }}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="checkbox-wrapper" *ngIf="saldoEmpresaDisponivel > 0">
+                    <mat-checkbox
+                      formControlName="UsarSaldoEmpresa"
+                      (change)="onUsarSaldoEmpresaChange($event.checked)"
+                      color="primary">
+                      Usar saldo da empresa
+                    </mat-checkbox>
+                  </div>
+
+                  <div class="saldo-value-section" *ngIf="usandoSaldoEmpresa">
+                    <label class="modern-label">
+                      <mat-icon class="label-icon">account_balance</mat-icon>
+                      Valor a usar do saldo
+                    </label>
+                    <div class="input-wrapper">
+                      <input
+                        class="form-control"
+                        [(ngModel)]="valorSaldoEmpresaInput"
+                        [ngModelOptions]="{standalone: true}"
+                        (ngModelChange)="onValorSaldoChange($event)"
+                        placeholder="0.00"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        [max]="saldoEmpresaDisponivel"
+                        autocomplete="off">
+                      <small class="form-text text-muted">
+                        Máximo: {{ saldoEmpresaDisponivel | currency:'AOA':'symbol-narrow':'1.2-2':'pt-AO' }}
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+             <!--  <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">note</mat-icon>
+                  Observações
+                </label>
+                <div class="textarea-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <textarea matInput formControlName="Observacao" rows="3"
+                              placeholder="Adicione observações sobre o pagamento..."></textarea>
+                  </mat-form-field>
+                  <div class="input-border"></div>
+                </div>
+              </div> -->
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-modern btn-secondary" data-dismiss="modal">
+                <mat-icon>close</mat-icon>
+                <span>Cancelar</span>
+              </button>
+           <!--    <button type="button" class="btn-modern btn-info" (click)="debugFormState()">
+                <mat-icon>bug_report</mat-icon>
+                <span>Debug</span>
+              </button> -->
+              <button type="submit" class="btn-modern btn-success" [disabled]="!PagamentoForm.valid">
+                <mat-icon>check_circle</mat-icon>
+                <span>Confirmar Pagamento</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+

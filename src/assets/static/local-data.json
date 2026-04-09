@@ -1,0 +1,75 @@
+{
+"sexo": [
+
+    {
+        "Id_sexo": 0,
+        "Sexo": "-- Não foi Informado --"
+    },
+    {
+        "Id_sexo": 1,
+        "Sexo": "Masculino"
+    },
+    {
+        "Id_sexo": 2,
+        "Sexo": "Feminino"
+    }
+],
+"turno": [
+    {
+        "codigo": 0,
+        "descricao": "Manhã"
+    },
+    {
+        "codigo": 1,
+        "descricao": "Tarde"
+    },
+    {
+        "codigo": 2,
+        "descricao": "Noite"
+    }
+    ,
+    {
+        "codigo": 3,
+        "descricao": "Todo o Dia"
+    }
+],
+"tipoMulta": [
+    {
+        "codigo": 0,
+        "descricao": "DIARIA         "
+    },
+    {
+        "codigo": 1,
+        "descricao": "FIXO"
+    },
+    {
+        "codigo": 2,
+        "descricao": "PERCENTAGEM"
+    }
+],
+"tipoFactura": [
+    {
+        "codigo": 0,
+        "descricao": "PEQUENA   "
+    },
+    {
+        "codigo": 1,
+        "descricao": "GRANDE"
+    }
+],
+"tipoEstabelecimento": [
+    {
+        "codigo": 0,
+        "descricao": "Posto Venda"
+    },
+    {
+        "codigo": 1,
+        "descricao": "Global"
+    },
+    {
+        "codigo": 2,
+        "descricao": "Sede"
+    }
+]
+
+}

@@ -1,0 +1,76 @@
+mat-form-field {
+    width: 100%;
+  }
+
+  .mat-form-field-appearance-outline .mat-form-field-infix {
+    padding: 8px;
+ }
+
+.mat-form-field-infix {
+      padding:0;
+      border-top: 0;
+ }
+ 
+ //change top and padding-top as per required
+ 
+.mat-form-field-label-wrapper {
+     top: -0.84375em;
+     padding-top: 0.84375em;
+ }
+ .column {
+    float: left;
+   // width: 33.33%;
+  }
+  
+  /* Clear floats after the columns */
+  .row:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  .blue-snackbar {
+    background: #2196F3;
+  }
+  .warning{
+    background: yellow;
+  }
+.danger{
+    background: red;
+}
+.Sucess{
+    background: green;
+}
+.mat-form-field-appearance-outline .mat-form-field-infix {
+    padding: 12px;
+ }
+ mat-form-field {
+    width: 100%;
+    
+}
+
+mat-checkbox {
+    margin: 0;
+}
+.mat-form-field-infix {
+    padding:0;
+    border-top: 0;
+}
+
+//change top and padding-top as per required
+
+.mat-form-field-label-wrapper {
+   top: -0.84375em;
+   padding-top: 0.84375em;
+}
+.cdk-global-overlay-wrapper, .cdk-overlay-container {
+    z-index: 99999 !important;
+ }
+ .cdk-overlay-connected-position-bounding-box {
+    z-index: 99999 !important;
+  }
+  .wrapper {
+    height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }

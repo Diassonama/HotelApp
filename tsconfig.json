@@ -1,0 +1,49 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "compileOnSave": false,
+  "resolveJsonModule": true,
+"esModuleInterop": true,
+  "compilerOptions": {
+    "baseUrl": "./src",
+    "paths": {
+      "@core/*": ["app/core/*"],
+      "@page/*": ["app/pages/*"],
+      "@shared/*": ["app/shared/*"],
+      "@service/*": ["app/core/services/*"],
+      "@component/*": ["app/components/*"],
+      "@env": ["environments/environment"],
+      "@models/*": ["app/core/models/*"]
+    },
+    "outDir": "./dist/out-tsc",
+    "forceConsistentCasingInFileNames": true,
+
+    "strict": true,
+    "noImplicitReturns": false,
+    "noImplicitAny":false,
+
+    "noFallthroughCasesInSwitch": true,
+    "strictPropertyInitialization": false,
+    "sourceMap": true,
+    "declaration": false,
+    "downlevelIteration": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "node",
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "es2020",
+    "lib": [
+      "es2018",
+      "dom"
+    ]
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "fullTemplateTypeCheck": true,
+    "enableIvy": false,
+    "strictTemplates": false,
+    "strictNullChecks": false,
+
+  }
+}

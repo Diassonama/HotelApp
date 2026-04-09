@@ -1,0 +1,182 @@
+<!-- Chat Floating Button -->
+<div class="chat-floating-button" [class.active]="isChatOpen" (click)="toggleChat()">
+  <i class="material-icons" *ngIf="!isChatOpen">smart_toy</i>
+  <i class="material-icons" *ngIf="isChatOpen">close</i>
+  <div class="chat-badge" *ngIf="!isChatOpen && chatHistory.length > 0">
+    {{ chatHistory.length }}
+  </div>
+</div>
+
+<!-- Chat Container -->
+<div class="chat-container" [class.open]="isChatOpen">
+
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-avatar">
+        <i class="material-icons">smart_toy</i>
+      </div>
+      <div class="chat-title">
+        <h4>HotelAI Assistant</h4>
+        <span class="chat-subtitle">Assistente de Gestão Hoteleira</span>
+      </div>
+    </div>
+    <div class="chat-actions">
+      <button class="btn-icon" (click)="startNewChat()" title="Nova Conversa">
+        <i class="material-icons">add</i>
+      </button>
+      <button class="btn-icon" (click)="toggleChat()" title="Fechar Chat">
+        <i class="material-icons">close</i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Sessions Sidebar (when has history) -->
+  <div class="chat-sidebar" *ngIf="chatHistory.length > 0">
+    <div class="sidebar-header">
+      <h5>Conversas Anteriores</h5>
+      <button class="btn-icon btn-sm" (click)="clearAllHistory()" title="Limpar Tudo">
+        <i class="material-icons">delete_sweep</i>
+      </button>
+    </div>
+    <div class="sessions-list">
+      <div
+        class="session-item"
+        *ngFor="let session of chatHistory"
+        [class.active]="currentSession?.id === session.id"
+        (click)="loadSession(session.id)">
+        <div class="session-title">{{ session.title }}</div>
+        <div class="session-date">{{ formatSessionDate(session.createdAt) }}</div>
+        <div class="session-actions">
+          <button class="btn-icon btn-xs" (click)="exportSession(session.id); $event.stopPropagation()" title="Exportar">
+            <i class="material-icons">download</i>
+          </button>
+          <button class="btn-icon btn-xs" (click)="deleteSession(session.id); $event.stopPropagation()" title="Excluir">
+            <i class="material-icons">delete</i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Messages Area -->
+  <div class="chat-messages" #messagesContainer>
+
+    <!-- Welcome Message -->
+    <div class="welcome-message" *ngIf="!currentSession || currentSession.messages.length === 0">
+      <div class="welcome-avatar">
+        <i class="material-icons">smart_toy</i>
+      </div>
+      <h3>Olá! Sou o HotelAI Assistant 👋</h3>
+      <p>Estou aqui para ajudá-lo com o sistema de gestão hoteleira. Posso auxiliar com:</p>
+      <ul>
+        <li>🏨 Processos de check-in e check-out</li>
+        <li>💰 Gestão de pagamentos e caixa</li>
+        <li>📊 Relatórios e análises</li>
+        <li>🔧 Resolução de problemas técnicos</li>
+        <li>📋 Melhores práticas de gestão</li>
+      </ul>
+      <p>Como posso ajudá-lo hoje?</p>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-list" *ngIf="currentSession && currentSession.messages.length > 0">
+      <div
+        *ngFor="let message of currentSession.messages; let i = index"
+        [ngClass]="getMessageClass(message)">
+
+        <!-- Avatar -->
+        <div class="message-avatar" *ngIf="shouldShowAvatar(message, i)">
+          <i class="material-icons" *ngIf="message.role === 'assistant'">smart_toy</i>
+          <i class="material-icons" *ngIf="message.role === 'user'">person</i>
+        </div>
+
+        <!-- Message Content -->
+        <div class="message-content">
+          <div class="message-bubble" [class.error]="message.type === 'error'">
+            <!-- Message Text -->
+            <div class="message-text" [innerHTML]="message.content | marked"></div>
+
+            <!-- Message Actions -->
+            <div class="message-actions">
+              <span class="message-time">{{ formatMessageTime(message.timestamp) }}</span>
+              <button class="btn-icon btn-xs" (click)="copyMessage(message)" title="Copiar">
+                <i class="material-icons">content_copy</i>
+              </button>
+              <button
+                class="btn-icon btn-xs"
+                *ngIf="message.type === 'error' && message.role === 'user'"
+                (click)="retryMessage(message)"
+                title="Tentar Novamente">
+                <i class="material-icons">refresh</i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Message -->
+    <div class="message assistant-message" *ngIf="isLoading">
+      <div class="message-avatar">
+        <i class="material-icons">smart_toy</i>
+      </div>
+      <div class="message-content">
+        <div class="message-bubble">
+          <div class="typing-indicator">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggested Questions -->
+  <div class="suggested-questions" *ngIf="(!currentSession || currentSession.messages.length === 0) && suggestedQuestions.length > 0">
+    <h6>Perguntas Sugeridas:</h6>
+    <div class="suggestions-grid">
+      <button
+        class="suggestion-btn"
+        *ngFor="let question of suggestedQuestions.slice(0, 6)"
+        (click)="useSuggestedQuestion(question)">
+        {{ question }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Input -->
+  <div class="chat-input-area">
+    <div class="input-container">
+      <textarea
+        #messageInput
+        class="chat-input"
+        [(ngModel)]="newMessage"
+        (keypress)="onKeyPress($event)"
+        placeholder="Digite sua pergunta aqui... (Enter para enviar, Shift+Enter para nova linha)"
+        rows="2"
+        [disabled]="isLoading"></textarea>
+
+      <button
+        class="send-button"
+        (click)="sendMessage()"
+        [disabled]="!newMessage.trim() || isLoading"
+        title="Enviar Mensagem">
+        <i class="material-icons" *ngIf="!isLoading">send</i>
+        <div class="loading-spinner" *ngIf="isLoading"></div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Footer -->
+  <div class="chat-footer">
+    <small>
+      <i class="material-icons">info</i>
+      Powered by Google Gemini AI • Sistema HotelAI v1.0
+    </small>
+  </div>
+</div>
+
+<!-- Chat Overlay (mobile) -->
+<div class="chat-overlay" *ngIf="isChatOpen" (click)="toggleChat()"></div>

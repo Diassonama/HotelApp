@@ -1,0 +1,209 @@
+<div class="cx-wrapper">
+
+  <!-- ─── HEADER ─── -->
+  <div class="cx-header">
+    <div class="cx-header__left">
+      <div class="cx-header__icon">
+        <i class="fas fa-cash-register"></i>
+      </div>
+      <div>
+        <h1 class="cx-header__title">Dashboard de Caixa</h1>
+        <p class="cx-header__subtitle">Acompanhe os movimentos financeiros do dia</p>
+      </div>
+    </div>
+    <div class="cx-header__right">
+      <button class="cx-btn cx-btn--success" (click)="abrirCaixa()">
+        <i class="fas fa-lock-open"></i> Abrir Caixa
+      </button>
+      <div class="cx-period-toggle">
+        <button class="cx-period-btn active">
+          <i class="fas fa-calendar-day"></i> Hoje
+        </button>
+        <button class="cx-period-btn">
+          <i class="fas fa-calendar-week"></i> Semana
+        </button>
+        <button class="cx-period-btn">
+          <i class="fas fa-calendar-alt"></i> Mês
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── STAT CARDS ─── -->
+  <div class="cx-stats">
+
+    <!-- Entradas -->
+    <div class="cx-stat cx-stat--green">
+      <div class="cx-stat__glow"></div>
+      <div class="cx-stat__content">
+        <div class="cx-stat__icon-wrap">
+          <i class="fas fa-arrow-trend-up"></i>
+        </div>
+        <div class="cx-stat__info">
+          <span class="cx-stat__label">Entradas do Dia</span>
+          <span class="cx-stat__value">{{ movimentoCaixa?.totalEntradas | currency:'KZ':'symbol':'1.0-0' }}</span>
+          <span class="cx-stat__trend trend--up">
+            <i class="fas fa-arrow-up"></i> +12% ontem
+          </span>
+        </div>
+      </div>
+      <i class="fas fa-arrow-up cx-stat__bg-icon"></i>
+    </div>
+
+    <!-- Saídas -->
+    <div class="cx-stat cx-stat--red">
+      <div class="cx-stat__glow"></div>
+      <div class="cx-stat__content">
+        <div class="cx-stat__icon-wrap">
+          <i class="fas fa-arrow-trend-down"></i>
+        </div>
+        <div class="cx-stat__info">
+          <span class="cx-stat__label">Saídas do Dia</span>
+          <span class="cx-stat__value">{{ movimentoCaixa?.totalSaidas | currency:'KZ':'symbol':'1.0-0' }}</span>
+          <span class="cx-stat__trend trend--down">
+            <i class="fas fa-arrow-down"></i> -5% ontem
+          </span>
+        </div>
+      </div>
+      <i class="fas fa-arrow-down cx-stat__bg-icon"></i>
+    </div>
+
+    <!-- Saldo Dia -->
+    <div class="cx-stat cx-stat--blue">
+      <div class="cx-stat__glow"></div>
+      <div class="cx-stat__content">
+        <div class="cx-stat__icon-wrap">
+          <i class="fas fa-wallet"></i>
+        </div>
+        <div class="cx-stat__info">
+          <span class="cx-stat__label">Saldo do Dia</span>
+          <span class="cx-stat__value">{{ movimentoCaixa?.saldoDia | currency:'KZ':'symbol':'1.0-0' }}</span>
+          <span class="cx-stat__trend trend--neutral">
+            <i class="fas fa-check-circle"></i> Saldo positivo
+          </span>
+        </div>
+      </div>
+      <i class="fas fa-wallet cx-stat__bg-icon"></i>
+    </div>
+
+    <!-- Saldo Mês -->
+    <div class="cx-stat cx-stat--gold">
+      <div class="cx-stat__glow"></div>
+      <div class="cx-stat__content">
+        <div class="cx-stat__icon-wrap">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+        <div class="cx-stat__info">
+          <span class="cx-stat__label">Saldo do Mês</span>
+          <span class="cx-stat__value">{{ movimentoCaixa?.saldoMes | currency:'KZ':'symbol':'1.0-0' }}</span>
+          <span class="cx-stat__trend trend--up">
+            <i class="fas fa-trophy"></i> Meta 85%
+          </span>
+        </div>
+      </div>
+      <i class="fas fa-calendar-check cx-stat__bg-icon"></i>
+    </div>
+
+  </div>
+
+  <!-- ─── MOVEMENTS TABLE ─── -->
+  <div class="cx-panel">
+
+    <div class="cx-panel__header">
+      <div>
+        <h2 class="cx-panel__title"><i class="fas fa-history"></i> Movimentos Recentes</h2>
+        <p class="cx-panel__subtitle">Lista dos últimos movimentos de caixa</p>
+      </div>
+      <div class="cx-header__right">
+        <button class="cx-btn cx-btn--ghost cx-btn--sm" (click)="fechamentoCaixa()">
+          <i class="fas fa-download"></i> Exportar
+        </button>
+        <button class="cx-btn cx-btn--ghost cx-btn--sm">
+          <i class="fas fa-filter"></i> Filtrar
+        </button>
+      </div>
+    </div>
+
+    <div class="cx-table-wrap">
+      <table class="cx-table">
+        <thead>
+          <tr>
+            <th><i class="fas fa-hashtag"></i> Nº Documento</th>
+            <th><i class="fas fa-align-left"></i> Descrição</th>
+            <th><i class="fas fa-credit-card"></i> Tipo Pagamento</th>
+            <th><i class="fas fa-coins"></i> Valor</th>
+            <th><i class="fas fa-cogs"></i> Opções</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let persDoc of mov | slice: (page-1) * pageSize : page * pageSize; let i = index">
+            <td>
+              <div class="cx-doc-cell">
+                <span class="cx-row-num">{{ i + 1 + (page-1) * pageSize }}</span>
+                <span class="cx-doc-id">{{ persDoc.pagamentosId }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="cx-desc" [title]="persDoc.observacao">{{ persDoc.observacao }}</span>
+            </td>
+            <td>
+              <span class="cx-payment-badge">
+                <i class="fas fa-tag"></i>
+                {{ persDoc.tipoPagamentos.descricao }}
+              </span>
+            </td>
+            <td>
+              <span class="cx-value">{{ persDoc.valorPago | currency:'KZ':'symbol':'1.0-0' }}</span>
+            </td>
+            <td>
+              <div class="cx-actions-cell">
+                <button class="cx-action-btn cx-action-btn--danger"
+                        title="Anular Pagamento"
+                        (click)="AnularPagamento(persDoc)">
+                  <i class="fas fa-trash-alt"></i>
+                </button>
+                <button class="cx-action-btn cx-action-btn--info"
+                        title="Ver Detalhes">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Empty state -->
+      <div *ngIf="!mov.length" class="cx-empty">
+        <i class="fas fa-inbox"></i>
+        <p>Nenhum movimento encontrado</p>
+        <small>Não há registros para o período selecionado.</small>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="cx-pagination" *ngIf="mov.length">
+      <div class="cx-pagination__info">
+        Mostrando {{ (page-1) * pageSize + 1 }}–{{ Math.min(page * pageSize, mov.length) }} de {{ mov.length }}
+        &nbsp;|&nbsp;
+        <select class="cx-select" [(ngModel)]="pageSize" (ngModelChange)="loadMov()">
+          <option [ngValue]="5">5 / pág.</option>
+          <option [ngValue]="10">10 / pág.</option>
+          <option [ngValue]="20">20 / pág.</option>
+          <option [ngValue]="50">50 / pág.</option>
+        </select>
+      </div>
+      <ngb-pagination
+        [(page)]="page"
+        [maxSize]="7"
+        [pageSize]="pageSize"
+        [collectionSize]="mov.length"
+        [rotate]="true"
+        [boundaryLinks]="true"
+        size="sm"
+        class="cx-ngb-pagination">
+      </ngb-pagination>
+    </div>
+
+  </div>
+
+</div>

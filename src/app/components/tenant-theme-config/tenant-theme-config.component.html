@@ -1,0 +1,244 @@
+<div class="tenant-theme-config">
+  <div class="theme-header">
+    <h2>
+      <i class="fas fa-palette"></i>
+      Configuração de Tema do Tenant
+    </h2>
+    <p class="text-muted">
+      Personalize as cores, fontes e aparência do sistema para este tenant
+    </p>
+  </div>
+
+  <form [formGroup]="themeForm" class="theme-form">
+    <!-- Tema Base -->
+    <div class="form-section">
+      <h4>Tema Base</h4>
+      <div class="theme-selection">
+        <div class="form-group">
+          <label for="theme">Selecione um tema</label>
+          <select
+            id="theme"
+            formControlName="theme"
+            class="form-control"
+            [class.is-invalid]="isFieldInvalid('theme')">
+            <option *ngFor="let themeType of themeTypes" [value]="themeType">
+              {{ themeType | titlecase }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="isFieldInvalid('theme')">
+            {{ getFieldError('theme') }}
+          </div>
+        </div>
+
+        <!-- Preview dos temas disponíveis -->
+        <div class="theme-previews">
+          <div
+            *ngFor="let theme of availableThemes"
+            class="theme-preview-card"
+            [class.selected]="themeForm.get('theme')?.value === theme.name"
+            (click)="themeForm.patchValue({theme: theme.name})">
+            <div class="preview-colors">
+              <div class="color-sample primary" [style.background-color]="theme.primaryColor"></div>
+              <div class="color-sample secondary" [style.background-color]="theme.secondaryColor"></div>
+            </div>
+            <span class="theme-name">{{ theme.name | titlecase }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cores Personalizadas -->
+    <div class="form-section">
+      <h4>Cores Personalizadas</h4>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="primaryColor">Cor Primária</label>
+            <div class="color-input-group">
+              <input
+                type="color"
+                id="primaryColor"
+                formControlName="primaryColor"
+                class="form-control color-picker"
+                [class.is-invalid]="isFieldInvalid('primaryColor')">
+              <input
+                type="text"
+                formControlName="primaryColor"
+                class="form-control color-text"
+                placeholder="#007bff"
+                [class.is-invalid]="isFieldInvalid('primaryColor')">
+            </div>
+            <div class="invalid-feedback" *ngIf="isFieldInvalid('primaryColor')">
+              {{ getFieldError('primaryColor') }}
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="secondaryColor">Cor Secundária</label>
+            <div class="color-input-group">
+              <input
+                type="color"
+                id="secondaryColor"
+                formControlName="secondaryColor"
+                class="form-control color-picker"
+                [class.is-invalid]="isFieldInvalid('secondaryColor')">
+              <input
+                type="text"
+                formControlName="secondaryColor"
+                class="form-control color-text"
+                placeholder="#6c757d"
+                [class.is-invalid]="isFieldInvalid('secondaryColor')">
+            </div>
+            <div class="invalid-feedback" *ngIf="isFieldInvalid('secondaryColor')">
+              {{ getFieldError('secondaryColor') }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tipografia -->
+    <div class="form-section">
+      <h4>Tipografia</h4>
+      <div class="form-group">
+        <label for="font">Fonte Principal</label>
+        <select
+          id="font"
+          formControlName="font"
+          class="form-control"
+          [class.is-invalid]="isFieldInvalid('font')">
+          <option value="Roboto, sans-serif">Roboto</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="Helvetica, sans-serif">Helvetica</option>
+          <option value="'Times New Roman', serif">Times New Roman</option>
+          <option value="Georgia, serif">Georgia</option>
+          <option value="'Courier New', monospace">Courier New</option>
+          <option value="'Open Sans', sans-serif">Open Sans</option>
+          <option value="'Lato', sans-serif">Lato</option>
+        </select>
+        <div class="invalid-feedback" *ngIf="isFieldInvalid('font')">
+          {{ getFieldError('font') }}
+        </div>
+        <small class="form-text text-muted">
+          A fonte será aplicada em todo o sistema
+        </small>
+      </div>
+    </div>
+
+    <!-- Logo -->
+    <div class="form-section">
+      <h4>Personalização</h4>
+      <div class="form-group">
+        <label for="logoPath">URL do Logo</label>
+        <input
+          type="url"
+          id="logoPath"
+          formControlName="logoPath"
+          class="form-control"
+          placeholder="https://exemplo.com/logo.png">
+        <small class="form-text text-muted">
+          URL do logo que será exibido no sistema (opcional)
+        </small>
+      </div>
+    </div>
+
+    <!-- CSS Personalizado -->
+    <div class="form-section">
+      <h4>CSS Personalizado</h4>
+      <div class="form-group">
+        <label for="customCss">CSS Adicional</label>
+        <textarea
+          id="customCss"
+          formControlName="customCss"
+          class="form-control custom-css-editor"
+          rows="8"
+          placeholder="/* CSS personalizado para este tenant */
+.custom-style {
+  /* suas regras aqui */
+}">
+        </textarea>
+        <small class="form-text text-muted">
+          CSS personalizado que será aplicado apenas para este tenant
+        </small>
+      </div>
+    </div>
+
+    <!-- Preview Live -->
+    <div class="form-section" *ngIf="currentTheme">
+      <h4>Preview Atual</h4>
+      <div class="current-theme-preview">
+        <div class="preview-sample">
+          <div class="sample-header" [style.background-color]="currentTheme.primaryColor">
+            <span class="sample-title" [style.font-family]="currentTheme.font">
+              Sistema Hotel
+            </span>
+          </div>
+          <div class="sample-content">
+            <button class="btn btn-primary sample-btn" [style.background-color]="currentTheme.primaryColor">
+              Botão Primário
+            </button>
+            <button class="btn btn-secondary sample-btn" [style.background-color]="currentTheme.secondaryColor">
+              Botão Secundário
+            </button>
+            <p class="sample-text" [style.font-family]="currentTheme.font">
+              Este é um exemplo de como o texto aparecerá no sistema.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações -->
+    <div class="form-actions">
+      <div class="btn-group-left">
+        <button
+          type="button"
+          class="btn btn-outline-primary"
+          [disabled]="!isFormValid"
+          (click)="previewTheme()">
+          <i class="fas fa-eye"></i>
+          Preview
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          *ngIf="isPreviewMode"
+          (click)="cancelPreview()">
+          <i class="fas fa-times"></i>
+          Cancelar Preview
+        </button>
+      </div>
+
+      <div class="btn-group-right">
+        <button
+          type="button"
+          class="btn btn-outline-warning"
+          (click)="resetToDefault()">
+          <i class="fas fa-undo"></i>
+          Restaurar Padrão
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-success"
+          [disabled]="!isFormValid || isLoading"
+          (click)="saveTheme()">
+          <i class="fas fa-save" *ngIf="!isLoading"></i>
+          <i class="fas fa-spinner fa-spin" *ngIf="isLoading"></i>
+          {{ isLoading ? 'Salvando...' : 'Salvar Tema' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="theme-status" *ngIf="isPreviewMode">
+      <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        Modo preview ativo. As alterações são temporárias. Clique em "Salvar Tema" para aplicar definitivamente.
+      </div>
+    </div>
+  </form>
+</div>

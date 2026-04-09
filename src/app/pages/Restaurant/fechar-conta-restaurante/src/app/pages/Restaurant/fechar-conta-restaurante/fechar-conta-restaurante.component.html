@@ -1,0 +1,42 @@
+<div class="fechar-conta-container">
+  <h2>Fechar Conta</h2>
+  
+  <div class="conta-resumo">
+    <h3>Resumo da Conta</h3>
+    <div class="resumo-linha">
+      <span>Total:</span>
+      <span>€{{ total.toFixed(2) }}</span>
+    </div>
+    <div class="resumo-linha">
+      <span>Itens:</span>
+      <span>{{ itens.length }} itens</span>
+    </div>
+  </div>
+
+  <div class="acoes-conta">
+    <button
+      class="btn btn-success"
+      (click)="finalizarPedido()"
+      [disabled]="processando">
+      <mat-icon *ngIf="!processando">payment</mat-icon>
+      <mat-spinner *ngIf="processando" diameter="20"></mat-spinner>
+      <span>{{ processando ? 'Finalizando...' : 'Finalizar Pedido' }}</span>
+    </button>
+
+    <button
+      class="btn btn-outline-primary"
+      (click)="imprimirNota()"
+      [disabled]="processando">
+      <mat-icon>print</mat-icon>
+      Imprimir Nota
+    </button>
+
+    <button
+      class="btn btn-outline-danger"
+      (click)="cancelarConta()"
+      [disabled]="processando">
+      <mat-icon>cancel</mat-icon>
+      Cancelar
+    </button>
+  </div>
+</div>

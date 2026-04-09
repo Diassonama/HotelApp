@@ -1,0 +1,172 @@
+<!-- Header Modernizado -->
+<div class="modern-modal-header">
+  <div class="header-content">
+    <div class="title-section">
+      <mat-icon class="header-icon">business</mat-icon>
+      <h2 class="modal-title">{{ isReadOnly ? 'Editar Empresa' : 'Nova Empresa' }}</h2>
+    </div>
+    <button type="button"
+            class="close-btn"
+            mat-icon-button
+            aria-label="Close"
+            (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>
+
+<form [formGroup]="empresaForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()">
+  <!-- Corpo do Modal Modernizado -->
+  <div class="modern-modal-body">
+    <div class="form-container">
+
+
+</div>
+<br>
+<mat-divider></mat-divider>
+
+<form [formGroup]="empresaForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()" class="custom-form">
+  <div class="modal-body">
+      <div class="row g-3">
+
+      <!-- Seção Informações Básicas -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">business</mat-icon>
+          <h3 class="section-title">Informações Básicas</h3>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Razão Social</mat-label>
+              <input matInput formControlName="razaoSocial" maxlength="50" placeholder="Digite o nome da empresa" />
+              <mat-icon matSuffix>business</mat-icon>
+              <mat-error *ngIf="empresaForm.get('razaoSocial')?.hasError('required')">Razão social é obrigatória</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Número de Contribuinte</mat-label>
+              <input matInput formControlName="numContribuinte" maxlength="50" placeholder="CNPJ/NIF da empresa" />
+              <mat-icon matSuffix>badge</mat-icon>
+              <mat-error *ngIf="empresaForm.get('numContribuinte')?.hasError('required')">Número de contribuinte é obrigatório</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Informações de Contato -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">contact_phone</mat-icon>
+          <h3 class="section-title">Informações de Contato</h3>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Telefone</mat-label>
+              <input matInput formControlName="telefone" maxlength="20" placeholder="(+244) 900 000 000" />
+              <mat-icon matSuffix>phone</mat-icon>
+              <mat-error *ngIf="empresaForm.get('telefone')?.hasError('required')">Telefone é obrigatório</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>E-mail</mat-label>
+              <input matInput formControlName="email" placeholder="empresa@exemplo.com" type="email" />
+              <mat-icon matSuffix>email</mat-icon>
+              <mat-error *ngIf="empresaForm.get('email')?.hasError('required')">E-mail é obrigatório</mat-error>
+              <mat-error *ngIf="empresaForm.get('email')?.hasError('email')">E-mail inválido</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Endereço -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">location_on</mat-icon>
+          <h3 class="section-title">Endereço</h3>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="endereco" placeholder="Rua, número, complemento" />
+              <mat-icon matSuffix>home</mat-icon>
+              <mat-error *ngIf="empresaForm.get('endereco')?.hasError('required')">Endereço é obrigatório</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Bairro</mat-label>
+              <input matInput formControlName="bairro" placeholder="Nome do bairro" />
+              <mat-icon matSuffix>apartment</mat-icon>
+              <mat-error *ngIf="empresaForm.get('bairro')?.hasError('required')">Bairro é obrigatório</mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Cidade</mat-label>
+              <input matInput formControlName="cidade" placeholder="Nome da cidade" />
+              <mat-icon matSuffix>location_city</mat-icon>
+              <mat-error *ngIf="empresaForm.get('cidade')?.hasError('required')">Cidade é obrigatória</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Configurações -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">settings</mat-icon>
+          <h3 class="section-title">Configurações</h3>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Percentual de Desconto</mat-label>
+              <input matInput type="number" formControlName="percentualDesconto" placeholder="0.00" />
+              <mat-icon matSuffix>percent</mat-icon>
+              <mat-hint>Digite o percentual sem o símbolo %</mat-hint>
+              <mat-error *ngIf="empresaForm.get('percentualDesconto')?.hasError('required')">Percentual de desconto é obrigatório</mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Modernizado -->
+  <div class="modern-modal-footer">
+    <div class="footer-actions">
+      <button type="button"
+              mat-stroked-button
+              color="primary"
+              class="cancel-btn"
+              (click)="activeModal.close('Cancel')">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+
+      <button type="submit"
+              mat-raised-button
+              color="primary"
+              class="submit-btn"
+              [disabled]="!empresaForm.valid">
+        <mat-icon>{{ isReadOnly ? 'update' : 'save' }}</mat-icon>
+        {{ isReadOnly ? 'Atualizar' : 'Guardar' }}
+      </button>
+    </div>
+  </div>
+</form>
+

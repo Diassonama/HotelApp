@@ -1,0 +1,66 @@
+
+<div class="contaniner-fluild" >
+    <h2>Lista de Bancos</h2>
+    <hr>
+
+    <div class="row">
+        <div class="col-10">
+            <form>
+
+               <input class="form-control " placeholder="Pesquisa" type="text" [formControl]="filter" />
+
+            </form>
+        </div>
+        <div class="col-2 text-right" [align]="'right'" >
+            <button name="" id="" class="btn btn-primary" (click)="onAdd()"><i class="fas fa-plus"></i> Criar</button>
+
+        </div>
+
+    </div>
+
+    <div class="accordion" id="accordionExample">
+        <table class="content-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Banco</th>
+                    <th scope="col">Sigla</th>
+                    <th scope="col">Opções</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let D of bancos | slice: (page-1) * pageSize : page * pageSize">
+                    <td scope="row">{{D.IdBanco}}</td>
+                    <td> {{ D.Banco1}} </td>
+                    <td> {{ D.Sigla}} </td>
+                    <td>
+                        <!-- *ngIf=" permitions.VALIDANTE | authcheck " -->
+
+                        <button type="button" name="" id="" title="Editar" class="btn
+                            btn-warning btn-sm mr-2" (click)="onEdit(D)" > <i class="fas fa-edit"></i></button>
+                        <button type="button" name="" (click)="onDelete(D.IdBanco)" id="" title="Eliminar" class="btn btn-dark btn-sm"> <i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between p-2">
+
+   <ngb-pagination
+  [(page)]="page"
+  [maxSize]="15"
+  [pageSize]="pageSize"
+  [collectionSize]="bancos.length"></ngb-pagination>
+
+            <select class="custom-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="loadData()">
+                <option [ngValue]="5">5 items por pagina</option>
+                <option [ngValue]="10">10 items por pagina</option>
+                <option [ngValue]="20">20 items por pagina</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+
+
+

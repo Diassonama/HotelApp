@@ -1,0 +1,613 @@
+<div class="lavandaria-container">
+  <!-- Header -->
+  <div class="lavandaria-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">local_laundry_service</mat-icon>
+        <div class="title-info">
+          <h1>Serviço de Lavandaria Premium</h1>
+          <p class="subtitle">Gestão completa de peças e serviços</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lavandaria-content">
+    <div class="main-layout">
+      <!-- Painel de Categorias à Esquerda com Scroll -->
+      <div class="categories-sidebar">
+        <div class="categories-container">
+          <div class="categories-header">
+            <h3>
+              <mat-icon>category</mat-icon>
+              Categorias de Peças
+            </h3>
+            <p class="subtitle">Clique para selecionar</p>
+          </div>
+
+          <!-- Container com Scroll -->
+          <div class="categories-scroll-container">
+            <div class="categories-grid">
+              <div
+                *ngFor="let categoria of categorias"
+                class="category-card"
+                [class.selected]="categoriaSelecionada === categoria.nome"
+                (click)="selecionarCategoria(categoria)"
+                [style.border-color]="categoria.cor">
+
+                <div class="card-header" [style.background-color]="categoria.cor">
+                  <mat-icon class="card-icon">{{ categoria.icone }}</mat-icon>
+                </div>
+
+                <div class="card-content">
+                  <h6 class="card-title">{{ categoria.nome }}</h6>
+                  <p class="card-price">{{ formatarMoeda(categoria.precoBase) }}</p>
+                  <p class="card-time">
+                    <mat-icon>schedule</mat-icon>
+                    {{ categoria.tempoMedio }}
+                  </p>
+                </div>
+
+                <div class="card-footer">
+                  <mat-icon *ngIf="categoriaSelecionada === categoria.nome" class="check-icon">
+                    check_circle
+                  </mat-icon>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulário Principal -->
+      <div class="form-section">
+        <div class="form-container">
+          <form [formGroup]="lavendariaForm" (ngSubmit)="adicionarPecaAoCesto()" class="lavandaria-form">
+
+            <!-- Seção Informações do Serviço -->
+            <div class="service-info-section">
+              <h4>
+                <mat-icon>assignment</mat-icon>
+                Informações do Serviço
+              </h4>
+
+              <div class="form-row">
+                <!-- Número do Serviço -->
+                <div class="service-number third-width">
+                  <div class="number-display">
+                    <span class="label">Serviço Nº</span>
+                    <span class="number">{{ numeroServicoAtual }}</span>
+                  </div>
+                </div>
+
+                <!-- Data de Entrada -->
+                <mat-form-field appearance="outline" class="third-width">
+                  <mat-label>Data de Entrada</mat-label>
+                  <input
+                    matInput
+                    type="date"
+                    formControlName="dataEntrada"
+                    [value]="dataEntradaFormatada">
+                  <mat-icon matSuffix>event</mat-icon>
+                </mat-form-field>
+
+                <!-- Data de Levantamento -->
+                <mat-form-field appearance="outline" class="third-width">
+                  <mat-label>Data de Levantamento</mat-label>
+                  <input
+                    matInput
+                    type="date"
+                    formControlName="dataLevantamento">
+                  <mat-icon matSuffix>event_available</mat-icon>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Seção Informações da Peça -->
+            <div class="piece-info-section">
+              <h4>
+                <mat-icon>checkroom</mat-icon>
+                Informações da Peça
+              </h4>
+
+              <!-- Primeira Linha - Cliente -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Cliente/Hóspede</mat-label>
+                  <mat-select formControlName="clienteId">
+                    <mat-option value="">Selecione um cliente</mat-option>
+                    <mat-option
+                      *ngFor="let cliente of clientes"
+                      [value]="cliente.id">
+                      {{ cliente.nome }}
+                      <span *ngIf="cliente.quarto"> - Quarto {{ cliente.quarto }}</span>
+                    </mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix>person</mat-icon>
+                  <mat-error *ngIf="isFieldInvalid('clienteId')">
+                    Cliente é obrigatório
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Segunda Linha - Nome e Cor -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Nome da Peça</mat-label>
+                  <input
+                    matInput
+                    formControlName="nome"
+                    placeholder="Selecione uma categoria à esquerda">
+                  <mat-icon matSuffix>checkroom</mat-icon>
+                  <mat-hint *ngIf="categoriaSelecionada">Categoria: {{ categoriaSelecionada }}</mat-hint>
+                  <mat-error *ngIf="isFieldInvalid('nome')">
+                    Nome da peça é obrigatório
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Cor</mat-label>
+                  <input
+                    matInput
+                    formControlName="cor"
+                    placeholder="Selecione uma cor"
+                    readonly
+                    (click)="abrirPaletaCores()">
+                  <div matSuffix class="color-display" [style.background-color]="corSelecionadaHex" (click)="abrirPaletaCores()">
+                    <mat-icon class="color-picker-icon">palette</mat-icon>
+                  </div>
+                  <mat-error *ngIf="isFieldInvalid('cor')">
+                    Cor é obrigatória
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Terceira Linha - Tamanho e Marca -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Tamanho</mat-label>
+                  <mat-select formControlName="tamanho">
+                    <mat-option value="PP">PP - Extra Pequeno</mat-option>
+                    <mat-option value="P">P - Pequeno</mat-option>
+                    <mat-option value="M">M - Médio</mat-option>
+                    <mat-option value="G">G - Grande</mat-option>
+                    <mat-option value="GG">GG - Extra Grande</mat-option>
+                    <mat-option value="XG">XG - Extra Extra Grande</mat-option>
+                    <mat-option value="Único">Tamanho Único</mat-option>
+                  </mat-select>
+                  <mat-icon matSuffix>straighten</mat-icon>
+                  <mat-error *ngIf="isFieldInvalid('tamanho')">
+                    Tamanho é obrigatório
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Marca *</mat-label>
+                  <input
+                    matInput
+                    formControlName="marca"
+                    placeholder="Ex: Lacoste, Zara, H&M">
+                  <mat-icon matSuffix>label</mat-icon>
+                  <mat-error *ngIf="isFieldInvalid('marca')">
+                    Marca é obrigatória
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Quarta Linha - Quantidade e Valor -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Quantidade</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    formControlName="quantidade"
+                    placeholder="1"
+                    min="1"
+                    max="50"
+                    (input)="calcularValorTotal()">
+                  <mat-icon matSuffix>add_circle</mat-icon>
+                  <mat-hint>Máximo 50 peças por tipo</mat-hint>
+                  <mat-error *ngIf="isFieldInvalid('quantidade')">
+                    Quantidade é obrigatória (mínimo 1)
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Valor Total</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    formControlName="valorTotal"
+                    placeholder="0.00"
+                    readonly
+                    step="0.01">
+                  <mat-icon matSuffix>euro</mat-icon>
+                  <mat-hint>{{ formatarMoeda(valorUnitario) }} × {{ quantidadeAtual || 1 }}</mat-hint>
+                  <mat-error *ngIf="isFieldInvalid('valorTotal')">
+                    Valor é obrigatório
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <!-- Quinta Linha - Descrição e Opções -->
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Descrição</mat-label>
+                  <textarea
+                    matInput
+                    formControlName="descricao"
+                    rows="3"
+                    placeholder="Descrição detalhada da peça..."
+                    maxlength="500"></textarea>
+                  <mat-icon matSuffix>description</mat-icon>
+                  <mat-hint>{{ lavendariaForm.get('descricao')?.value?.length || 0 }}/500</mat-hint>
+                </mat-form-field>
+
+                <div class="half-width options-section">
+                  <div class="service-options">
+                    <mat-checkbox formControlName="servicoEspecial" class="service-checkbox">
+                      <div class="checkbox-content">
+                        <mat-icon>diamond</mat-icon>
+                        <span>Serviço Especial</span>
+                      </div>
+                      <small>Peça que requer cuidados especiais (+30%)</small>
+                    </mat-checkbox>
+
+                    <mat-checkbox formControlName="servicoExpresso" class="service-checkbox">
+                      <div class="checkbox-content">
+                        <mat-icon>flash_on</mat-icon>
+                        <span>Serviço Expresso</span>
+                      </div>
+                      <small>Entrega em menos de 24 horas (+50%)</small>
+                    </mat-checkbox>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ações do Formulário -->
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                (click)="limparFormulario()">
+                <mat-icon>clear</mat-icon>
+                Limpar
+              </button>
+
+              <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="lavendariaForm.invalid || loading"
+                [class.loading]="loading">
+                <mat-spinner diameter="20" *ngIf="loading"></mat-spinner>
+                <mat-icon *ngIf="!loading">add_shopping_cart</mat-icon>
+                {{ loading ? 'Adicionando...' : 'Adicionar ao Cesto' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Cesto de Compras Simplificado -->
+      <div class="cart-section">
+        <div class="cart-container">
+          <div class="cart-header">
+            <div class="cart-title">
+              <mat-icon>shopping_cart</mat-icon>
+              <h3>Cesto de Peças</h3>
+              <span class="cart-count">{{ cestoPecas.length }}</span>
+            </div>
+            <div class="cart-summary">
+              <div class="summary-item">
+                <span class="label">Itens:</span>
+                <span class="value">{{ calcularTotalItens() }}</span>
+              </div>
+              <div class="summary-item total">
+                <span class="label">Total:</span>
+                <span class="value">{{ formatarMoeda(calcularTotalCesto()) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="cart-container">
+            <div class="cart-items" *ngIf="cestoPecas.length > 0">
+              <div class="cart-item" *ngFor="let peca of cestoPecas; let i = index">
+                <div class="item-card-simple">
+                  <!-- Header simplificado -->
+                  <div class="item-header-simple">
+                    <div class="item-info">
+                      <h4 class="item-name">{{ peca.nome }}</h4>
+
+                      <!-- Detalhes com labels por baixo do nome -->
+                      <div class="item-details-labels">
+                        <span class="detail-label">
+                          <strong>Cor:</strong> {{ peca.cor }}
+                        </span>
+                        <span class="detail-label">
+                          <strong>Tamanho:</strong> {{ peca.tamanho }}
+                        </span>
+                        <span class="detail-label">
+                          <strong>Marca:</strong> {{ peca.marca }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="item-price-simple">
+                      <span class="total-price">{{ formatarMoeda(peca.valorTotal) }}</span>
+                      <span class="unit-price">{{ formatarMoeda(peca.valorEstimado) }}/un</span>
+                    </div>
+                  </div>
+
+                  <!-- Badges simplificados -->
+                  <div class="item-badges-simple" *ngIf="peca.servicoEspecial || peca.servicoExpresso">
+                    <span class="badge especial" *ngIf="peca.servicoEspecial">Especial</span>
+                    <span class="badge expresso" *ngIf="peca.servicoExpresso">Expresso</span>
+                  </div>
+
+                  <!-- Descrição simplificada -->
+                  <div class="item-description-simple" *ngIf="peca.descricao">
+                    <p>{{ peca.descricao }}</p>
+                  </div>
+
+                  <!-- Controles simplificados -->
+                  <div class="item-controls-simple">
+                    <div class="quantity-section-simple">
+                      <span class="qty-label">Qtd:</span>
+                      <div class="quantity-controls-simple">
+                        <button
+                          mat-icon-button
+                          size="small"
+                          (click)="diminuirQuantidade(i)"
+                          [disabled]="peca.quantidade <= 1"
+                          matTooltip="Diminuir">
+                          <mat-icon>remove</mat-icon>
+                        </button>
+                        <span class="qty-number">{{ peca.quantidade }}</span>
+                        <button
+                          mat-icon-button
+                          size="small"
+                          (click)="aumentarQuantidade(i)"
+                          [disabled]="peca.quantidade >= 50"
+                          matTooltip="Aumentar">
+                          <mat-icon>add</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Botão remover apenas com ícone -->
+                    <button
+                      mat-icon-button
+                      color="warn"
+                      (click)="removerDoCesto(i)"
+                      class="remove-btn-simple"
+                      matTooltip="Remover peça">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="empty-cart" *ngIf="cestoPecas.length === 0">
+              <div class="empty-content">
+                <mat-icon>shopping_cart</mat-icon>
+                <h4>Cesto vazio</h4>
+                <p>Selecione uma categoria e adicione peças para começar o serviço</p>
+              </div>
+            </div>
+
+            <div class="cart-footer" *ngIf="cestoPecas.length > 0">
+              <div class="cart-actions">
+                <button
+                  class="btn btn-outline-secondary"
+                  (click)="limparCesto()">
+                  <mat-icon>clear_all</mat-icon>
+                  Limpar Cesto
+                </button>
+
+                <button
+                  class="btn btn-primary btn-large"
+                  (click)="finalizarPedido()">
+                  <mat-icon>payment</mat-icon>
+                  Finalizar Pedido
+                </button>
+              </div>
+            </div>
+          </div>
+
+
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Resumo/Recibo -->
+  <div class="summary-overlay" *ngIf="mostrarResumo">
+    <div class="summary-modal large-modal">
+      <div class="summary-header">
+        <h3>
+          <mat-icon>receipt</mat-icon>
+          Recibo de Serviço - Lavandaria Premium
+        </h3>
+      </div>
+
+      <div class="summary-content">
+        <div class="receipt-container" #reciboHTML>
+          <div class="receipt-header">
+            <div class="company-info">
+              <h2>Lavandaria Premium Hotel</h2>
+              <p>Rua das Flores, 123 - Lisboa, Portugal</p>
+              <p>Tel: +351 21 123 4567</p>
+              <p>Email: lavandaria@hotel.com</p>
+              <p>NIF: 123456789</p>
+            </div>
+            <div class="receipt-number">
+              <p><strong>Serviço Nº:</strong> {{ numeroServicoAtual }}</p>
+              <p><strong>Data:</strong> {{ formatarDataCompleta() }}</p>
+            </div>
+          </div>
+
+          <div class="receipt-content">
+            <h3>Dados do Cliente</h3>
+            <p><strong>Nome:</strong> {{ clienteSelecionado?.nome || 'Cliente não identificado' }}</p>
+            <p><strong>Quarto:</strong> {{ clienteSelecionado?.quarto || 'N/A' }}</p>
+            <p><strong>Telefone:</strong> {{ clienteSelecionado?.telefone || 'N/A' }}</p>
+
+            <h3>Peças para Lavandaria</h3>
+            <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+              <thead>
+                <tr style="background: #f8f9fa;">
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Peça</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Cor</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Tamanho</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: left;">Marca</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: center;">Qtd</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Valor Unit.</th>
+                  <th style="border: 1px solid #ddd; padding: 8px; text-align: right;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let peca of cestoPecas">
+                  <td style="border: 1px solid #ddd; padding: 8px;">
+                    {{ peca.nome }}
+                    <div *ngIf="peca.servicoEspecial || peca.servicoExpresso" style="margin-top: 2px;">
+                      <small *ngIf="peca.servicoEspecial" style="color: #dc3545; background: #fff3cd; padding: 1px 4px; border-radius: 2px; margin-right: 3px;">Especial</small>
+                      <small *ngIf="peca.servicoExpresso" style="color: #0c5460; background: #d1ecf1; padding: 1px 4px; border-radius: 2px;">Expresso</small>
+                    </div>
+                  </td>
+                  <td style="border: 1px solid #ddd; padding: 8px;">{{ peca.cor }}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px;">{{ peca.tamanho }}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px;">{{ peca.marca }}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">{{ peca.quantidade }}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">{{ formatarMoeda(peca.valorEstimado) }}</td>
+                  <td style="border: 1px solid #ddd; padding: 8px; text-align: right;">{{ formatarMoeda(peca.valorTotal) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h3>Informações do Serviço</h3>
+            <p><strong>Data de Entrada:</strong> {{ formatarData(dataEntrada) }}</p>
+            <p><strong>Data de Levantamento:</strong> {{ formatarData(dataLevantamento) }}</p>
+          </div>
+
+          <div class="receipt-footer">
+            <div class="total-label">TOTAL GERAL:</div>
+            <div class="total-value">{{ formatarMoeda(calcularTotalCesto()) }}</div>
+          </div>
+        </div>
+
+        <div class="print-actions">
+          <button
+            class="btn btn-outline-primary"
+            (click)="imprimirRecibo('completo')">
+            <mat-icon>print</mat-icon>
+            Imprimir Recibo Completo
+          </button>
+
+          <button
+            class="btn btn-outline-info"
+            (click)="imprimirRecibo('pequeno')">
+            <mat-icon>receipt</mat-icon>
+            Recibo Pequeno
+          </button>
+
+          <button
+            class="btn btn-outline-success"
+            (click)="imprimirNotaFiscal()">
+            <mat-icon>description</mat-icon>
+            Nota Fiscal
+          </button>
+
+          <button
+            class="btn btn-outline-secondary"
+            (click)="gerarPDF()">
+            <mat-icon>picture_as_pdf</mat-icon>
+            Gerar PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-actions">
+        <button
+          class="btn btn-primary"
+          (click)="finalizarServico()">
+          <mat-icon>done</mat-icon>
+          Finalizar Serviço
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading">
+    <div class="loading-content">
+      <mat-spinner diameter="60"></mat-spinner>
+      <h3>Processando...</h3>
+      <p>Aguarde enquanto processamos seu pedido.</p>
+    </div>
+  </div>
+
+  <!-- Modal Paleta de Cores -->
+  <div class="color-palette-overlay" *ngIf="mostrarPaletaCores" (click)="fecharPaletaCores()">
+    <div class="color-palette-modal" (click)="$event.stopPropagation()">
+      <div class="palette-header">
+        <h3>
+          <mat-icon>palette</mat-icon>
+          Selecione uma Cor
+        </h3>
+        <button mat-icon-button (click)="fecharPaletaCores()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="palette-content">
+        <div class="color-grid">
+          <div
+            *ngFor="let cor of cores"
+            class="color-option"
+            [class.selected]="corSelecionada === cor.nome"
+            (click)="selecionarCor(cor)"
+            [style.background-color]="cor.hex"
+            [matTooltip]="cor.nome">
+            <mat-icon *ngIf="corSelecionada === cor.nome" class="check-icon">check</mat-icon>
+          </div>
+        </div>
+
+        <div class="custom-color-section">
+          <h4>Cor Personalizada</h4>
+          <div class="custom-color-input">
+            <input
+              type="color"
+              #colorPicker
+              (change)="adicionarCorPersonalizada(colorPicker.value)"
+              class="color-input">
+            <button
+              mat-button
+              (click)="colorPicker.click()">
+              <mat-icon>add</mat-icon>
+              Adicionar Cor
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="palette-actions">
+        <button
+          mat-button
+          (click)="fecharPaletaCores()">
+          Cancelar
+        </button>
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="confirmarCor()"
+          [disabled]="!corSelecionada">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

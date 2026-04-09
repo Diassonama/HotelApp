@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "restore": {
+    "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Application/Hotel.Application.csproj": {}
+  },
+  "projects": {
+    "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Application/Hotel.Application.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Application/Hotel.Application.csproj",
+        "projectName": "Hotel.Application",
+        "projectPath": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Application/Hotel.Application.csproj",
+        "packagesPath": "/Users/florindo/.nuget/packages/",
+        "outputPath": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Application/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/florindo/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net6.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net6.0": {
+            "targetAlias": "net6.0",
+            "projectReferences": {
+              "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/Hotel.Domain.csproj": {
+                "projectPath": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/Hotel.Domain.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net6.0": {
+          "targetAlias": "net6.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[6.0.31, 6.0.31]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[6.0.31, 6.0.31]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.301/RuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/Hotel.Domain.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/Hotel.Domain.csproj",
+        "projectName": "Hotel.Domain",
+        "projectPath": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/Hotel.Domain.csproj",
+        "packagesPath": "/Users/florindo/.nuget/packages/",
+        "outputPath": "/Users/florindo/Sistema em Desenvolvimento/HotelApp/backend/Hotel.Domain/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/Users/florindo/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net6.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net6.0": {
+            "targetAlias": "net6.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        }
+      },
+      "frameworks": {
+        "net6.0": {
+          "targetAlias": "net6.0",
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[6.0.31, 6.0.31]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[6.0.31, 6.0.31]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/usr/local/share/dotnet/sdk/8.0.301/RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

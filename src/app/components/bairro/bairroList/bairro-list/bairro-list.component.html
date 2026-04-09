@@ -1,0 +1,87 @@
+
+<div class="row">
+  <div class="col-md-12">
+      <h4 class="espaco titulo"><mat-icon>location_city</mat-icon>Lista de Bairro</h4>
+      <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a >você esta em: Bairro</a></li>
+          <li class="breadcrumb-item active">Lista de Bairro</li>
+        </ol>
+  </div>
+  <p></p>
+  <br>
+
+  <div class="col-md-5 text-right">
+         <div >
+             <input class="form-control ml-2 my_rounded_corners" placeholder="Pesquisar..." type="text" [formControl]="filter" />
+         </div>
+ </div>
+ <div class="col-md-7 text-right" style="padding-right: 10px;">
+          <div  >
+              <button mat-raised-button class="btn btn-success" (click)="onAddDisciplina()" > Novo</button>
+              <!-- (click)="Registar()" -->
+          </div>
+  </div>
+</div>
+
+<!-- <div class="contaniner-fluild" > -->
+
+
+   <!--  <div class="row">
+        <div class="col-10">
+            <form>
+
+               <input class="form-control " placeholder="Pesquisa" type="text" [formControl]="filter" />
+
+            </form>
+        </div>
+        <div class="col-2 text-right" [align]="'right'" >
+            <button name="" id="" class="btn btn-primary" (click)="onAddDisciplina()"><i class="fas fa-plus"></i> Criar</button>
+
+        </div>
+
+    </div> -->
+
+   <!--  <div class="accordion" id="accordionExample"> -->
+        <table class="content-table">
+            <thead>
+                <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Bairro</th>
+                    <th scope="col">Opções</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let D of bairros | slice: (page-1) * pageSize : page * pageSize">
+                    <td scope="row">{{D.IdBairro}}</td>
+                    <td> {{ D.Bairro1}} </td>
+                    <td>
+                        <!-- *ngIf=" permitions.VALIDANTE | authcheck " -->
+
+                        <button type="button" name="" id="" title="Editar" class="btn mr-2" (click)="onEdit(D)" > <i class="fas fa-edit"></i></button>
+                        <button type="button" name="" (click)="onDelete(D.IdBairro)" id="" title="Eliminar" class="btn "> <i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between p-2">
+
+   <ngb-pagination
+  [(page)]="page"
+  [pageSize]="pageSize"
+  [maxSize]="15"
+  [collectionSize]="bairros.length"></ngb-pagination>
+
+            <select class="custom-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="loadBairro()">
+                <option [ngValue]="5">5 items por pagina</option>
+                <option [ngValue]="10">10 items por pagina</option>
+                <option [ngValue]="20">20 items por pagina</option>
+            </select>
+        </div>
+    <!-- </div> -->
+
+
+
+<!-- </div> -->
+
+

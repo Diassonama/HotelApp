@@ -1,0 +1,422 @@
+<!-- Modal de Tipo de Quarto seguindo padrão Aluno-Form -->
+<div class="ultra-modern-modal-container">
+  <!-- Modern Modal Header -->
+  <div class="modern-modal-header">
+    <div class="modal-header-content">
+      <div class="modal-icon">
+        <mat-icon>meeting_room</mat-icon>
+      </div>
+      <div class="modal-text">
+        <h2 class="modal-title">{{ isEditMode ? 'Editar Tipo de Quarto' : 'Novo Tipo de Quarto' }}</h2>
+        <p class="modal-subtitle">Gestão de tipos de acomodação</p>
+      </div>
+    </div>
+    <button mat-icon-button class="modal-close-btn" (click)="fecharModal()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form [formGroup]="tipoQuartoForm" (ngSubmit)="salvar()" class="modal-form">
+    <!-- Corpo do Modal Ultra-Modernizado -->
+    <div class="ultra-modern-modal-body">
+      <div class="form-container-modern">
+
+      <!-- Seção Informações Básicas -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>info</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações Básicas</h3>
+            <p class="section-subtitle">Identificação e características do tipo</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">meeting_room</mat-icon>
+              Nome do Tipo
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="descricao" placeholder="Ex: Standard, Deluxe, Suite..." />
+                <mat-error *ngIf="tipoQuartoForm.get('descricao')?.hasError('required')">
+                  Nome é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+         <!--  <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">people</mat-icon>
+              Capacidade
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput type="number" formControlName="capacidade" placeholder="Ex: 2" />
+                <mat-error *ngIf="tipoQuartoForm.get('capacidade')?.hasError('required')">
+                  Capacidade é obrigatória
+                </mat-error>
+                <mat-error *ngIf="tipoQuartoForm.get('capacidade')?.hasError('min')">
+                  Capacidade deve ser maior que 0
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div> -->
+
+         <!--  <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">description</mat-icon>
+              Descrição
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <textarea matInput formControlName="descricao" rows="3"
+                        placeholder="Descreva as características e comodidades"></textarea>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div> -->
+        </div>
+      </div>
+
+      <!-- Seção Preços Diários -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>calendar_today</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Preços Diários</h3>
+            <p class="section-subtitle">Valores por tipo de ocupação</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-auto-fill" (click)="autoFillAllDaily()"
+                    matTooltip="Preencher automaticamente baseado no preço simples">
+              <mat-icon>auto_fix_high</mat-icon>
+              Auto-fill
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">person</mat-icon>
+              Preço Simples
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorDiariaSingle"
+                       (blur)="formatarMoeda('valorDiariaSingle')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">people</mat-icon>
+              Preço Duplo
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorDiariaDouble"
+                       (blur)="formatarMoeda('valorDiariaDouble')" placeholder="0,00" />
+              </mat-form-field>
+              <button type="button" class="auto-fill-btn" (click)="autoFillDouble()"
+                      matTooltip="Calcular: Simples × 1.5">
+                <mat-icon>calculate</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">groups</mat-icon>
+              Preço Triplo
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorDiariaTriple"
+                       (blur)="formatarMoeda('valorDiariaTriple')" placeholder="0,00" />
+              </mat-form-field>
+              <button type="button" class="auto-fill-btn" (click)="autoFillTriple()"
+                      matTooltip="Calcular: Simples × 2">
+                <mat-icon>calculate</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">groups_3</mat-icon>
+              Preço Quádruplo
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorDiariaQuadruple"
+                       (blur)="formatarMoeda('valorDiariaQuadruple')" placeholder="0,00" />
+              </mat-form-field>
+              <button type="button" class="auto-fill-btn" (click)="autoFillQuadruple()"
+                      matTooltip="Calcular: Simples × 2.5">
+                <mat-icon>calculate</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+      <!-- Seção Preços por Hora -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Preços por Hora</h3>
+            <p class="section-subtitle">Tarifas para períodos curtos</p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-auto-fill" (click)="autoFillHoras()"
+                    matTooltip="Calcular baseado nos preços diários">
+              <mat-icon>schedule</mat-icon>
+              Auto-fill Horas
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              1 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorUmaHora"
+                       (blur)="formatarMoeda('valorUmaHora')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              2 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorDuasHora"
+                       (blur)="formatarMoeda('valorDuasHora')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              3 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorTresHora"
+                       (blur)="formatarMoeda('valorTresHora')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+           <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              4 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorQuatroHora"
+                       (blur)="formatarMoeda('valorQuatroHora')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              Noite
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="valorNoite"
+                       (blur)="formatarMoeda('valorNoite')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Preços por Dia da Semana -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>calendar_today</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Preços por Dia da Semana</h3>
+            <p class="section-subtitle">Valores especiais para cada dia</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Segunda-feira
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="segunda"
+                       (blur)="formatarMoeda('segunda')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Terça-feira
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="terca"
+                       (blur)="formatarMoeda('terca')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Quarta-feira
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="quarta"
+                       (blur)="formatarMoeda('quarta')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Quinta-feira
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="quinta"
+                       (blur)="formatarMoeda('quinta')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Sexta-feira
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="sexta"
+                       (blur)="formatarMoeda('sexta')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Sábado
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="sabado"
+                       (blur)="formatarMoeda('sabado')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">today</mat-icon>
+              Domingo
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <span matPrefix class="currency-prefix">AOA </span>
+                <input matInput formControlName="domingo"
+                       (blur)="formatarMoeda('domingo')" placeholder="0,00" />
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Ultra-Modernizado -->
+  <div class="ultra-modern-modal-footer">
+    <div class="action-bar">
+      <div class="action-buttons">
+        <button type="button" class="btn-modern btn-secondary" (click)="fecharModal()">
+          <mat-icon>close</mat-icon>
+          <span>Cancelar</span>
+        </button>
+
+        <button type="submit" class="btn-modern btn-primary" [disabled]="tipoQuartoForm.invalid || salvando">
+          <span *ngIf="salvando" class="spinner-border spinner-border-sm me-2"></span>
+          <mat-icon *ngIf="!salvando">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+          <span>{{ salvando ? 'Salvando...' : (isEditMode ? 'Atualizar' : 'Guardar') }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+  </form>
+</div>

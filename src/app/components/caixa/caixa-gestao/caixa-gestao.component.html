@@ -1,0 +1,330 @@
+<div class="caixa-container">
+  <!-- Header -->
+  <div class="caixa-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">account_balance</mat-icon>
+        <div class="title-info">
+          <h1>Gestão de Caixa</h1>
+          <p class="subtitle">Controle de entradas e saídas financeiras</p>
+        </div>
+      </div>
+
+      <!-- Resumo Rápido -->
+      <div class="resumo-rapido">
+        <div class="resumo-card entrada">
+          <mat-icon>trending_up</mat-icon>
+          <div class="resumo-info">
+            <span class="label">Entradas</span>
+            <span class="valor">{{ formatarMoeda(resumoFinanceiro.totalEntradas) }}</span>
+          </div>
+        </div>
+
+        <div class="resumo-card saida">
+          <mat-icon>trending_down</mat-icon>
+          <div class="resumo-info">
+            <span class="label">Saídas</span>
+            <span class="valor">{{ formatarMoeda(resumoFinanceiro.totalSaidas) }}</span>
+          </div>
+        </div>
+
+        <div class="resumo-card saldo" [class.positivo]="resumoFinanceiro.saldoAtual >= 0" [class.negativo]="resumoFinanceiro.saldoAtual < 0">
+          <mat-icon>account_balance_wallet</mat-icon>
+          <div class="resumo-info">
+            <span class="label">Saldo Atual</span>
+            <span class="valor">{{ formatarMoeda(resumoFinanceiro.saldoAtual) }}</span>
+          </div>
+        </div>
+
+        <div class="resumo-card hoje">
+          <mat-icon>today</mat-icon>
+          <div class="resumo-info">
+            <span class="label">Hoje</span>
+            <span class="valor">{{ resumoFinanceiro.transacoesHoje }} transações</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <div class="caixa-content">
+    <div class="main-layout">
+
+      <!-- Formulário de Transação -->
+      <div class="form-section">
+        <div class="form-header">
+          <h2>
+            <mat-icon>{{ tipoTransacao === 'entrada' ? 'add_circle' : 'remove_circle' }}</mat-icon>
+            Nova {{ tipoTransacao === 'entrada' ? 'Entrada' : 'Saída' }}
+          </h2>
+
+          <!-- Seletor de Tipo -->
+          <div class="tipo-selector">
+            <button
+              type="button"
+              mat-raised-button
+              [class]="tipoTransacao === 'entrada' ? 'btn-entrada active' : 'btn-entrada'"
+              (click)="onTipoChange('entrada')">
+              <mat-icon>add_circle</mat-icon>
+              Entrada
+            </button>
+            <button
+              type="button"
+              mat-raised-button
+              [class]="tipoTransacao === 'saida' ? 'btn-saida active' : 'btn-saida'"
+              (click)="onTipoChange('saida')">
+              <mat-icon>remove_circle</mat-icon>
+              Saída
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulário -->
+        <form [formGroup]="caixaForm" (ngSubmit)="onSubmit()">
+
+          <!-- Informações Básicas -->
+          <div class="form-section-content">
+            <h4>
+              <mat-icon>info</mat-icon>
+              Informações da Transação
+            </h4>
+
+            <div class="form-row">
+              <!-- Categoria -->
+              <mat-form-field appearance="outline">
+                <mat-label>Categoria</mat-label>
+                <mat-select formControlName="categoria">
+                  <mat-option *ngFor="let categoria of categoriasDisponiveis" [value]="categoria.id">
+                    <div class="categoria-option">
+                      <mat-icon [style.color]="categoria.cor">{{ categoria.icone }}</mat-icon>
+                      {{ categoria.nome }}
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="hasError('categoria', 'required')">
+                  {{ getErrorMessage('categoria') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Valor -->
+              <mat-form-field appearance="outline">
+                <mat-label>Valor</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  formControlName="valor"
+                  placeholder="0,00">
+                <span matSuffix>€</span>
+                <mat-error *ngIf="hasError('valor', 'required')">
+                  {{ getErrorMessage('valor') }}
+                </mat-error>
+                <mat-error *ngIf="hasError('valor', 'min')">
+                  {{ getErrorMessage('valor') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <!-- Descrição -->
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Descrição</mat-label>
+                <input
+                  matInput
+                  formControlName="descricao"
+                  placeholder="Descreva a transação...">
+                <mat-error *ngIf="hasError('descricao', 'required')">
+                  {{ getErrorMessage('descricao') }}
+                </mat-error>
+                <mat-error *ngIf="hasError('descricao', 'minlength')">
+                  {{ getErrorMessage('descricao') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <!-- Data da Transação -->
+              <mat-form-field appearance="outline">
+                <mat-label>Data da Transação</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="picker"
+                  formControlName="dataTransacao">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="hasError('dataTransacao', 'required')">
+                  {{ getErrorMessage('dataTransacao') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Forma de Pagamento -->
+              <mat-form-field appearance="outline">
+                <mat-label>Forma de Pagamento</mat-label>
+                <mat-select formControlName="formaPagamento">
+                  <mat-option *ngFor="let forma of formasPagamento" [value]="forma.value">
+                    <div class="forma-pagamento-option">
+                      <mat-icon>{{ forma.icone }}</mat-icon>
+                      {{ forma.label }}
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="hasError('formaPagamento', 'required')">
+                  {{ getErrorMessage('formaPagamento') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="form-row">
+              <!-- Responsável -->
+              <mat-form-field appearance="outline">
+                <mat-label>Responsável</mat-label>
+                <input
+                  matInput
+                  formControlName="responsavel"
+                  placeholder="Nome do responsável">
+                <mat-error *ngIf="hasError('responsavel', 'required')">
+                  {{ getErrorMessage('responsavel') }}
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Comprovante -->
+              <mat-form-field appearance="outline">
+                <mat-label>Nº Comprovante (Opcional)</mat-label>
+                <input
+                  matInput
+                  formControlName="comprovante"
+                  placeholder="Número do comprovante">
+              </mat-form-field>
+            </div>
+
+            <!-- Observações -->
+            <div class="form-row full-width">
+              <mat-form-field appearance="outline" class="full-width">
+                <mat-label>Observações (Opcional)</mat-label>
+                <textarea
+                  matInput
+                  rows="3"
+                  formControlName="observacoes"
+                  placeholder="Observações adicionais..."></textarea>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Ações do Formulário -->
+          <div class="form-actions">
+            <button
+              type="button"
+              mat-raised-button
+              color="warn"
+              >
+              <mat-icon>clear</mat-icon>
+              Limpar
+            </button>
+
+            <button
+              type="submit"
+              mat-raised-button
+              [class]="tipoTransacao === 'entrada' ? 'btn-primary-entrada' : 'btn-primary-saida'"
+              [disabled]="caixaForm.invalid || isLoading">
+              <mat-icon *ngIf="!isLoading">{{ tipoTransacao === 'entrada' ? 'add' : 'remove' }}</mat-icon>
+              <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+              {{ isLoading ? 'Salvando...' : (tipoTransacao === 'entrada' ? 'Registrar Entrada' : 'Registrar Saída') }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Lista de Transações -->
+      <div class="transacoes-section">
+        <div class="transacoes-header">
+          <h3>
+            <mat-icon>history</mat-icon>
+            Histórico de Transações
+          </h3>
+          <span class="total-transacoes">{{ transacoes.length }} transações</span>
+        </div>
+
+        <div class="transacoes-content">
+          <div class="transacoes-list" *ngIf="transacoes.length > 0; else emptyState">
+            <div
+              *ngFor="let transacao of transacoes"
+              class="transacao-card"
+              [class.entrada]="transacao.tipo === 'entrada'"
+              [class.saida]="transacao.tipo === 'saida'">
+
+              <div class="transacao-header">
+                <div class="tipo-info">
+                  <mat-icon class="tipo-icon">
+                    {{ transacao.tipo === 'entrada' ? 'add_circle' : 'remove_circle' }}
+                  </mat-icon>
+                  <div class="categoria-info">
+                    <mat-icon [style.color]="getCategoriaInfo(transacao.categoria)?.cor">
+                      {{ getCategoriaInfo(transacao.categoria)?.icone }}
+                    </mat-icon>
+                    <span>{{ getCategoriaInfo(transacao.categoria)?.nome }}</span>
+                  </div>
+                </div>
+
+                <div class="valor-info">
+                  <span class="valor">{{ formatarMoeda(transacao.valor) }}</span>
+                  <span class="status">{{ transacao.status }}</span>
+                </div>
+              </div>
+
+              <div class="transacao-content">
+                <h4>{{ transacao.descricao }}</h4>
+
+                <div class="transacao-detalhes">
+                  <div class="detalhe">
+                    <mat-icon>person</mat-icon>
+                    <span>{{ transacao.responsavel }}</span>
+                  </div>
+
+                  <div class="detalhe">
+                    <mat-icon>{{ getFormaPagamentoInfo(transacao.formaPagamento)?.icone }}</mat-icon>
+                    <span>{{ getFormaPagamentoInfo(transacao.formaPagamento)?.label }}</span>
+                  </div>
+
+                  <div class="detalhe">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ formatarData(transacao.dataTransacao) }}</span>
+                  </div>
+
+                  <div class="detalhe" *ngIf="transacao.comprovante">
+                    <mat-icon>receipt</mat-icon>
+                    <span>{{ transacao.comprovante }}</span>
+                  </div>
+                </div>
+
+                <p *ngIf="transacao.observacoes" class="observacoes">
+                  <mat-icon>comment</mat-icon>
+                  {{ transacao.observacoes }}
+                </p>
+              </div>
+
+              <div class="transacao-actions">
+                <button
+                  mat-icon-button
+                  color="warn"
+                  (click)="excluirTransacao(transacao)"
+                  matTooltip="Excluir transação">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ng-template #emptyState>
+            <div class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h4>Nenhuma transação encontrada</h4>
+              <p>Comece registrando sua primeira entrada ou saída de caixa.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

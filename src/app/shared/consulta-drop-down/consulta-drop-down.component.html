@@ -1,0 +1,19 @@
+<div class="modern-search-container">
+  <div class="search-wrapper">
+    <div class="search-input-group">
+      <div class="search-icon">
+        <mat-icon>search</mat-icon>
+      </div>
+      <input
+        type="text"
+        #box
+        data-loader=Titulo
+        (keyup)="EnviarTexto(box.value)"
+        placeholder="Digite para pesquisar..."
+        class="modern-search-input"
+        name="search"
+        autocomplete="off" />
+      <div class="search-border"></div>
+    </div>
+  </div>
+</div>

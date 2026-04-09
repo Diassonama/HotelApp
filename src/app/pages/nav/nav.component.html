@@ -1,0 +1,357 @@
+<nav class="modern-navbar">
+  <div class="navbar-content">
+    <!-- Logo e título -->
+    <div class="navbar-brand">
+      <!-- Toggle para mobile -->
+      <button mat-icon-button class="menu-toggle d-md-none" (click)="sidenav.toggle()" aria-label="Abrir menu lateral">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <!-- Toggle para desktop - colapsar sidebar -->
+      <button mat-icon-button class="sidebar-toggle d-none d-md-flex" (click)="toggleCollapse()"
+              [title]="isCollapsed ? 'Expandir menu' : 'Recolher menu'"
+              [attr.aria-label]="isCollapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'">
+        <mat-icon>{{ isCollapsed ? 'menu_open' : 'menu' }}</mat-icon>
+      </button>
+
+      <div class="brand-logo">
+        <mat-icon class="brand-icon">hotel</mat-icon>
+        <h1 class="brand-title">Gestão de Hotel</h1>
+      </div>
+    </div>
+
+    <!-- Centro da navbar
+    <div class="navbar-center">
+      <div class="search-container d-none d-md-flex">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput placeholder="Buscar...">
+        </mat-form-field>
+      </div>
+    </div>
+-->
+    <!-- Lado direito -->
+    <div class="navbar-actions">
+      <button
+        mat-icon-button
+        class="theme-access-btn"
+        [matMenuTriggerFor]="quickThemeMenu"
+        aria-label="Abrir seletor de tema"
+        title="Mudar tema">
+        <mat-icon>palette</mat-icon>
+      </button>
+
+      <!-- Status do sistema -->
+      <div class="system-status" title="Estado do sistema">
+        <div class="status-indicator">
+          <circle-progress
+            [percent]="result"
+            [radius]="18"
+            [outerStrokeWidth]="2"
+            [innerStrokeWidth]="1"
+            [outerStrokeColor]="result >= 70 ? '#ff4444' : '#4CAF50'"
+            [innerStrokeColor]="result >= 70 ? '#ffaaaa' : '#C8E6C9'"
+            [showSubtitle]="false"
+            [showTitle]="false"
+            [animation]="true"
+            [animationDuration]="100">
+          </circle-progress>
+          <span class="status-text" [class.status-warning]="result >= 70">{{titulo}}</span>
+        </div>
+      </div>
+
+      <!-- Perfil do usuário -->
+      <div class="user-profile" [matMenuTriggerFor]="userMenu" role="button" tabindex="0" aria-label="Abrir menu do utilizador">
+        <div class="user-avatar">
+          <mat-icon>person</mat-icon>
+        </div>
+        <div class="user-info d-none d-md-block">
+
+          <span class="user-name">{{usuario}}</span>
+        </div>
+        <mat-icon class="dropdown-icon">expand_more</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu do usuário -->
+  <mat-menu #quickThemeMenu="matMenu" class="quick-theme-menu" [overlapTrigger]="false" xPosition="before" yPosition="below">
+    <div class="quick-theme-title">Tema da Interface</div>
+    <button
+      mat-menu-item
+      class="quick-theme-item"
+      [class.is-active]="isThemeSelected(theme.type)"
+      *ngFor="let theme of themeOptions"
+      [attr.aria-label]="'Aplicar tema ' + theme.label"
+      [title]="theme.label"
+      (click)="applyThemeSelection(theme.type)">
+      <span class="quick-theme-swatch" [style.background]="getThemePalette(theme)"></span>
+      <span class="quick-theme-label">{{ theme.label }}</span>
+      <mat-icon *ngIf="isThemeSelected(theme.type)" class="quick-theme-check">check_circle</mat-icon>
+    </button>
+
+    <div class="quick-theme-custom">
+      <div class="quick-theme-custom-title">Cor personalizada</div>
+      <label class="quick-theme-color-row" for="toolbarColorPicker">
+        <span class="color-row-label">
+          <mat-icon class="color-row-icon">web</mat-icon>
+          Toolbar
+        </span>
+        <span class="color-row-preview" [style.background]="toolbarColor">
+          <input id="toolbarColorPicker" type="color" [(ngModel)]="toolbarColor" />
+        </span>
+      </label>
+      <label class="quick-theme-color-row" for="sidebarColorPicker">
+        <span class="color-row-label">
+          <mat-icon class="color-row-icon">view_sidebar</mat-icon>
+          Menu lateral
+        </span>
+        <span class="color-row-preview" [style.background]="sidebarColor">
+          <input id="sidebarColorPicker" type="color" [(ngModel)]="sidebarColor" />
+        </span>
+      </label>
+
+      <div class="quick-theme-actions">
+        <button mat-flat-button color="primary" type="button" class="apply-btn" (click)="applyCustomLayoutColors()">Aplicar</button>
+        <button mat-button type="button" class="reset-btn" (click)="resetLayoutToDefaultColors()">Padrão inicial</button>
+      </div>
+    </div>
+  </mat-menu>
+
+  <mat-menu #userMenu="matMenu" class="user-dropdown">
+    <div class="user-menu-header">
+      <div class="user-menu-avatar">
+        <mat-icon>person</mat-icon>
+      </div>
+      <div class="user-menu-info">
+        <div class="user-menu-company">{{Empresa}}</div>
+        <div class="user-menu-email">{{usuario}}</div>
+      </div>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item routerLink="param">
+      <mat-icon>settings</mat-icon>
+      <span>Configuração</span>
+    </button>
+
+    <button mat-menu-item routerLink="alterasenha">
+      <mat-icon>lock</mat-icon>
+      <span>Alterar Senha</span>
+    </button>
+
+   <!--  <button mat-menu-item (click)="resumoClasse('R')">
+      <mat-icon>business</mat-icon>
+      <span>Dados da Empresa</span>
+    </button> -->
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="logout()" class="logout-item">
+      <mat-icon>logout</mat-icon>
+      <span>Sair</span>
+    </button>
+  </mat-menu>
+</nav>
+
+
+
+<!-- Sidebar moderno -->
+<mat-sidenav-container
+  class="modern-sidenav-container"
+  [class.sidebar-expanded]="!isCollapsed"
+  [class.sidebar-collapsed]="isCollapsed">
+
+  <mat-sidenav
+    #sidenav
+    [fixedInViewport]="true"
+    mode="side"
+    opened
+    [class.collapsed]="isCollapsed"
+    class="modern-sidenav"
+    (mouseenter)="onSidenavHover(true)"
+    (mouseleave)="onSidenavHover(false)">
+
+    <!-- Header do sidebar
+    <div class="sidenav-header">
+      <div class="header-content">
+        <button mat-icon-button (click)="toggleCollapse()" class="collapse-btn"
+                [title]="isCollapsed ? 'Expandir menu' : 'Recolher menu'"
+                [class.pulse]="isCollapsed">
+          <mat-icon>{{ isCollapsed ? 'keyboard_arrow_right' : 'keyboard_arrow_left' }}</mat-icon>
+        </button>
+        <div class="logo-section" *ngIf="!isCollapsed">
+          <mat-icon class="logo-icon">hotel</mat-icon>
+          <span class="logo-text">Hotel Manager</span>
+        </div>
+      </div>
+    </div>
+-->
+    <!-- Menu de navegação -->
+    <nav class="sidenav-nav">
+      <!-- Menu items dinâmicos -->
+      <div class="nav-section">
+        <h3 class="section-title" *ngIf="!isCollapsed">Principal</h3>
+        <a
+          *ngFor="let route of userRoutes"
+          [routerLink]="route.menu.path"
+          mat-button
+          class="nav-item"
+          [title]="route.menu.nome"
+          routerLinkActive="active"
+          [matTooltip]="isCollapsed ? route.menu.nome : ''"
+          matTooltipPosition="right">
+          <mat-icon class="nav-icon">{{route.menu.preIcon}}</mat-icon>
+
+          <span class="nav-label" *ngIf="!isCollapsed">{{route.menu.nome}}</span>
+        </a>
+      </div>
+
+      <!-- Seção de Comunicação -->
+     <!--  <div class="nav-section communication-section">
+        <h3 class="section-title" *ngIf="!isCollapsed">Comunicação</h3>
+
+        <a
+          routerLink="/messages"
+          mat-button
+          class="nav-item messages-item"
+          title="Sistema de Mensagens"
+          routerLinkActive="active"
+          [matTooltip]="isCollapsed ? 'Mensagens entre usuários' : ''"
+          matTooltipPosition="right">
+          <mat-icon class="nav-icon">chat</mat-icon>
+          <span class="nav-label" *ngIf="!isCollapsed">Mensagens</span>
+          <span class="nav-badge" *ngIf="!isCollapsed">
+            <app-message-notification></app-message-notification>
+          </span>
+        </a>
+      </div> -->
+
+      <!-- Seção de Relatórios -->
+      <div class="nav-section reports-section">
+        <h3 class="section-title" *ngIf="!isCollapsed">Relatórios & Documentos</h3>
+
+        <mat-expansion-panel class="reports-panel compact-expansion"
+                           [hideToggle]="isCollapsed"
+                           [disabled]="isCollapsed"
+                           [expanded]="false">
+          <mat-expansion-panel-header class="panel-header compact-header"
+                                      [matTooltip]="isCollapsed ? 'Relatórios & Documentos (8 itens)' : ''"
+                                      matTooltipPosition="right">
+            <mat-panel-title class="panel-title compact-panel-title">
+              <mat-icon class="nav-icon">assessment</mat-icon>
+              <span class="nav-label" *ngIf="!isCollapsed">Relatórios & Documentos</span>
+              <div class="compact-badge" *ngIf="!isCollapsed">8</div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <div class="panel-content compact-content" *ngIf="!isCollapsed">
+            <!-- Financeiro -->
+            <div class="category-group">
+              <div class="category-label">
+                <mat-icon class="category-icon">account_balance</mat-icon>
+                <span>Financeiro</span>
+                <span class="item-count">3</span>
+              </div>
+
+              <button mat-button class="compact-item" (click)="abrirMovimentoDiario()">
+                <mat-icon class="item-icon">close</mat-icon>
+                <span class="item-text">Fechamento do Caixa</span>
+                <mat-icon class="chevron">chevron_right</mat-icon>
+              </button>
+
+              <button mat-button class="compact-item" (click)="pesquisaMovimento()">
+                <mat-icon class="item-icon">timeline</mat-icon>
+                <span class="item-text">Movimento do Caixa</span>
+                <mat-icon class="chevron">chevron_right</mat-icon>
+              </button>
+
+              <button *ngIf="perfil == 'ADMINISTRADOR' || perfil == 'SUPERADMIN'"
+                      mat-button class="compact-item admin-item"
+                      (click)="fechamentoPorUsuario()">
+                <mat-icon class="item-icon">supervisor_account</mat-icon>
+                <span class="item-text">Fechamento por Usuário</span>
+
+              </button>
+            </div>
+
+            <!-- Documentos -->
+            <div class="category-group">
+              <div class="category-label">
+                <mat-icon class="category-icon">description</mat-icon>
+                <span>Documentos</span>
+                <span class="item-count">2</span>
+              </div>
+
+              <button mat-button class="compact-item" (click)="segundaViaRecibo()">
+                <mat-icon class="item-icon">receipt_long</mat-icon>
+                <span class="item-text">Recibo 2ª Via</span>
+
+              </button>
+
+              <button mat-button class="compact-item" (click)="notaDeHospedagem()">
+                <mat-icon class="item-icon">hotel</mat-icon>
+                <span class="item-text">Nota de Hospedagem</span>
+
+              </button>
+            </div>
+
+            <!-- Operacional -->
+            <div class="category-group">
+              <div class="category-label">
+                <mat-icon class="category-icon">business_center</mat-icon>
+                <span>Operacional</span>
+                <span class="item-count">3</span>
+              </div>
+
+              <button mat-button class="compact-item" (click)="abrirHistorico()">
+                <mat-icon class="item-icon">people</mat-icon>
+                <span class="item-text">Lista de Ocupação</span>
+
+              </button>
+
+              <button mat-button class="compact-item" (click)="abrirGovernancaArrumacao()">
+                <mat-icon class="item-icon">receipt_long</mat-icon>
+                <span class="item-text">Lista para Arrumação</span>
+
+              </button>
+
+              <button mat-button class="compact-item" (click)="abrirVistoriaQuartos()">
+                <mat-icon class="item-icon">view_list</mat-icon>
+                <span class="item-text">Lista Rack</span>
+
+              </button>
+            </div>
+          </div>
+        </mat-expansion-panel>
+      </div>
+    </nav>
+
+<!--      <a mat-list-item routerLinkActive="list-item-active" routerLink="/parametros">
+      <mat-icon>settings</mat-icon> Configurações
+    </a> -->
+    <!-- Footer do sidebar -->
+    <div class="sidenav-footer" *ngIf="!isCollapsed">
+      <div class="footer-info">
+        <mat-icon>info</mat-icon>
+        <span>v2.0.1</span>
+      </div>
+    </div>
+  </mat-sidenav>
+
+  <!-- Conteúdo principal -->
+  <mat-sidenav-content class="main-content">
+    <button
+      mat-icon-button
+      (click)="toggleSidenav()"
+      class="mobile-menu-btn d-md-none">
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <div class="page-content">
+      <router-outlet></router-outlet>
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+

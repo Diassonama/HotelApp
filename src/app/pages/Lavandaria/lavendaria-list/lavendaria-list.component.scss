@@ -1,0 +1,135 @@
+.lavandaria-list-container {
+  padding: 20px;
+  min-height: calc(100vh - 120px);
+}
+
+.page-header {
+  margin-bottom: 30px;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    .header-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+      color: #007bff;
+    }
+
+    .title-info h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #666;
+      font-size: 14px;
+    }
+  }
+}
+
+.content-section {
+  .table-card {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.pecas-table {
+  width: 100%;
+
+  .cliente-info {
+    .cliente-nome {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .cliente-quarto {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+
+  .peca-info {
+    .peca-nome {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .peca-cor {
+      font-size: 12px;
+      color: #666;
+    }
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 12px;
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+  }
+
+  .acoes-cell {
+    display: flex;
+    gap: 8px;
+  }
+}
+
+.loading-container,
+.no-data-container {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+
+  h3 {
+    margin: 0 0 8px 0;
+    font-weight: 500;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  .lavandaria-list-container {
+    padding: 15px;
+  }
+
+  .page-header .header-content {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .table-container {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,430 @@
+/* Container Principal Modernizado */
+.modern-container {
+  padding: 0 16px 16px 16px;
+  min-height: calc(100vh - 120px);
+  font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Card da Tabela */
+.table-card {
+  margin: 24px 0;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Header do Card */
+.table-header {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  color: #495057;
+  padding: 24px;
+  margin-bottom: 0;
+
+  .mat-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  .mat-card-subtitle {
+    margin: 8px 0 0 40px;
+    opacity: 0.9;
+    font-size: 0.95rem;
+  }
+}
+
+/* Conteúdo da Tabela */
+.table-content {
+  padding: 0;
+  margin: 0;
+}
+
+.table-container {
+  position: relative;
+  overflow-x: auto;
+}
+
+/* Tabela Modernizada */
+.modern-table {
+  width: 100%;
+  background: white;
+
+  .mat-header-cell {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 3px solid #adb5bd;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #495057;
+    padding: 20px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: #adb5bd;
+    }
+  }
+
+  .mat-cell {
+    padding: 20px 16px;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 0.9rem;
+    transition: background-color 0.2s ease;
+  }
+
+  .mat-row:hover {
+    background-color: #f8f9fa;
+    transform: scale(1.01);
+    transition: all 0.2s ease;
+  }
+}
+
+/* Conteúdo das Células */
+.cell-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.company-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.company-name {
+  font-weight: 500;
+  color: #495057;
+  font-size: 0.95rem;
+}
+
+.contact-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6c757d;
+
+  .contact-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #adb5bd;
+  }
+}
+
+.address-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #6c757d;
+
+  .address-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: #adb5bd;
+  }
+}
+
+/* Ações */
+.actions-header {
+  text-align: center;
+  width: 120px;
+}
+
+.actions-cell {
+  text-align: center;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.action-btn {
+  transition: all 0.3s ease;
+
+  &.edit-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+
+    &:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+  }
+}
+
+/* Estado Vazio */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #6c757d;
+
+  .empty-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: #e9ecef;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    margin: 0 0 12px 0;
+    font-weight: 500;
+    color: #495057;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+  }
+}
+
+/* Footer da Tabela */
+.table-footer {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  padding: 20px 24px;
+  border-top: 1px solid #e9ecef;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-size-selector {
+  .page-size-field {
+    width: 140px;
+
+    ::ng-deep .mat-form-field-wrapper {
+      padding-bottom: 0;
+    }
+  }
+}
+
+.pagination-info {
+  .info-text {
+    font-size: 0.85rem;
+    color: #6c757d;
+    font-weight: 500;
+  }
+}
+
+.pagination-controls {
+  ::ng-deep .modern-pagination {
+    .pagination {
+      margin: 0;
+
+      .page-link {
+        border: none;
+        color: #495057;
+        background: transparent;
+        padding: 8px 12px;
+        margin: 0 2px;
+        border-radius: 8px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: rgba(102, 126, 234, 0.1);
+          color: #667eea;
+          transform: translateY(-1px);
+        }
+      }
+
+      .page-item.active .page-link {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        border: none;
+      }
+
+      .page-item.disabled .page-link {
+        background: transparent;
+        color: #adb5bd;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+  .modern-container {
+    padding: 0 8px 8px 8px;
+  }
+
+  .table-header {
+    padding: 16px;
+
+    .mat-card-title {
+      font-size: 1.3rem;
+    }
+
+    .mat-card-subtitle {
+      margin: 6px 0 0 34px;
+      font-size: 0.85rem;
+    }
+  }
+
+  .modern-table {
+    .mat-header-cell,
+    .mat-cell {
+      padding: 12px 8px;
+    }
+  }
+
+  .pagination-container {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .company-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 0.9rem;
+  }
+
+  .company-name {
+    font-size: 0.85rem;
+  }
+
+  .contact-content,
+  .address-content {
+    font-size: 0.8rem;
+  }
+
+  /* Ocultar colunas em telas pequenas */
+  .modern-table {
+    ::ng-deep .mat-column-endereco {
+      display: none;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .table-card {
+    margin: 16px 0;
+    border-radius: 12px;
+  }
+
+  .table-header {
+    padding: 12px;
+  }
+
+  .modern-table {
+    .mat-header-cell,
+    .mat-cell {
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+
+    /* Ocultar mais colunas em telas muito pequenas */
+    ::ng-deep .mat-column-telefone {
+      display: none;
+    }
+  }
+
+  .action-btn {
+    width: 32px;
+    height: 32px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .empty-state {
+    padding: 40px 16px;
+
+    .empty-icon {
+      font-size: 60px;
+      width: 60px;
+      height: 60px;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+    }
+
+    p {
+      font-size: 0.8rem;
+    }
+  }
+}
+
+/* Animações */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.table-card {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.mat-row {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Melhorias de acessibilidade */
+.action-btn:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+}
+
+.modern-table .mat-row:focus {
+  background-color: rgba(102, 126, 234, 0.05);
+  outline: 1px solid #667eea;
+}

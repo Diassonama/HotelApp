@@ -1,0 +1,100 @@
+<!-- Header Modernizado -->
+<div class="modern-modal-header">
+  <div class="header-content">
+    <div class="title-section">
+      <mat-icon class="header-icon">location_city</mat-icon>
+      <h2 class="modal-title">{{ titulo }}</h2>
+    </div>
+    <button type="button"
+            class="close-btn"
+            mat-icon-button
+            aria-label="Close"
+            (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+</div>
+
+<form [formGroup]="TurmaForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()">
+  <!-- Corpo do Modal Modernizado -->
+  <div class="modern-modal-body">
+    <div class="form-container">
+
+      <!-- Seção Informações do Apartamento -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">hotel</mat-icon>
+          <h3 class="section-title">Informações do Apartamento</h3>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Descrição do Quarto</mat-label>
+              <input matInput
+                     formControlName="Codigo"
+                     maxlength="50"
+                     placeholder="Digite a descrição do quarto" />
+              <mat-icon matSuffix>meeting_room</mat-icon>
+              <mat-hint align="end">{{ TurmaForm.get('Codigo')?.value?.length || 0 }}/50</mat-hint>
+              <mat-error *ngIf="TurmaForm.get('Codigo')?.hasError('required')">
+                Apartamento é obrigatório
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Tipo de Quarto</mat-label>
+              <mat-select formControlName="TipoApartamentosId" [errorStateMatcher]="matcher">
+                <mat-option *ngFor="let tipo of tipo" [value]="tipo.id">
+                  <mat-icon>bed</mat-icon>
+                  {{ tipo.descricao }}
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>category</mat-icon>
+              <mat-error *ngIf="TurmaForm.get('TipoApartamentosId')?.hasError('required')">
+                Tipo de quarto é obrigatório
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Modernizado -->
+  <div class="modern-modal-footer">
+    <div class="footer-actions">
+      <button type="button"
+              mat-stroked-button
+              color="primary"
+              class="cancel-btn"
+              (click)="activeModal.close('Save click')">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+
+      <button type="submit"
+              mat-raised-button
+              color="primary"
+              class="submit-btn"
+              [disabled]="!TurmaForm.valid"
+              *ngIf="!isReadOnly">
+        <mat-icon>save</mat-icon>
+        Guardar
+      </button>
+
+      <button type="submit"
+              mat-raised-button
+              color="primary"
+              class="submit-btn"
+              [disabled]="!TurmaForm.valid"
+              *ngIf="isReadOnly">
+        <mat-icon>update</mat-icon>
+        Atualizar
+      </button>
+    </div>
+  </div>
+</form>

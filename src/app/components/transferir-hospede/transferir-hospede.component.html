@@ -1,0 +1,232 @@
+<!-- Modal Header -->
+<div class="modal-header bg-primary text-white border-0">
+  <div class="d-flex align-items-center">
+    <i class="fas fa-exchange-alt fa-2x mr-3"></i>
+    <div>
+      <h4 class="modal-title mb-0 font-weight-bold">Transferir Hóspede</h4>
+      <small class="opacity-75">Mover hóspede para outro quarto</small>
+    </div>
+  </div>
+  <button type="button"
+          class="close text-white"
+          (click)="onCancelar()"
+          aria-label="Fechar">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+
+<!-- Modal Body -->
+<div class="modal-body p-0">
+  <!-- Informações do Hóspede Atual -->
+  <div class="bg-light border-bottom p-4">
+    <h6 class="text-dark font-weight-bold mb-3">
+      <i class="fas fa-user-circle text-primary mr-2"></i>
+      Informações Atuais
+    </h6>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-user text-muted mr-2"></i>
+          <span class="font-weight-medium">{{hospede?.nome}}</span>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-door-open text-muted mr-2"></i>
+          <span>{{hospede?.numeroQuartoAtual}}</span>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex align-items-center mb-2">
+          <i class="fas fa-calendar-check text-muted mr-2"></i>
+          <span>Check-in: {{hospede?.checkinData | date:'dd/MM/yyyy'}} - Prev. Saida: {{hospede?.checkoutData | date:'dd/MM/yyyy'}} </span>
+
+        </div>
+        <div class="d-flex align-items-center">
+          <i class="fas fa-info-circle text-muted mr-2"></i>
+          <span class="badge badge-success">{{hospede?.statusReserva}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário de Transferência -->
+  <div class="p-4">
+    <form [formGroup]="transferenciaForm" (ngSubmit)="onTransferir()">
+
+      <!-- Seleção do Quarto Destino -->
+      <div class="form-group">
+        <label class="font-weight-bold text-dark">
+          <i class="fas fa-bed text-primary mr-2"></i>
+          Quarto Destino *
+        </label>
+
+        <div *ngIf="isLoadingQuartos" class="text-center py-3">
+          <div class="spinner-border spinner-border-sm text-primary mr-2"></div>
+          <span class="text-muted">Carregando quartos disponíveis...</span>
+        </div>
+
+        <select class="form-control"
+                formControlName="quartoDestino"
+                [class.is-invalid]="quartoDestinoControl?.invalid && quartoDestinoControl?.touched"
+                *ngIf="!isLoadingQuartos">
+          <option value="">Selecione o quarto destino</option>
+          <option *ngFor="let quarto of quartosDisponiveis"
+                  [value]="quarto.id">
+            {{quarto.codigo}} - {{quarto.tipoApartamento}}
+          </option>
+        </select>
+
+        <div class="invalid-feedback"
+             *ngIf="quartoDestinoControl?.invalid && quartoDestinoControl?.touched">
+          Por favor, selecione o quarto destino
+        </div>
+
+        <!-- Preview do Quarto Selecionado -->
+        <div *ngIf="quartoSelecionado" class="mt-3 p-3 bg-light rounded border">
+          <div class="row">
+            <div class="col-md-6">
+              <h6 class="font-weight-bold text-success mb-2">
+                <i class="fas fa-check-circle mr-1"></i>
+                Quarto Selecionado
+              </h6>
+              <div class="d-flex align-items-center mb-1">
+                <i class="fas fa-hashtag text-muted mr-2"></i>
+                <span>Número: {{quartoSelecionado.numero}}</span>
+              </div>
+              <div class="d-flex align-items-center mb-1">
+                <i class="fas fa-bed text-muted mr-2"></i>
+                <span>Tipo: {{quartoSelecionado.tipoQuarto}}</span>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="d-flex align-items-center mb-1">
+                <i class="fas fa-users text-muted mr-2"></i>
+                <span>Capacidade: {{quartoSelecionado.capacidade}} pessoas</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="fas fa-money-bill-wave text-muted mr-2"></i>
+                <span class="font-weight-bold text-success">
+                  {{quartoSelecionado.preco | currency:'KZ':'symbol'}}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Motivo da Transferência -->
+      <div class="form-group">
+        <label class="font-weight-bold text-dark">
+          <i class="fas fa-clipboard-list text-primary mr-2"></i>
+          Motivo da Transferência *
+        </label>
+        <select class="form-control"
+                formControlName="motivoTransferencia"
+                [class.is-invalid]="motivoControl?.invalid && motivoControl?.touched">
+          <option value="">Selecione o motivo</option>
+          <option *ngFor="let motivo of motivosTransferencia"
+                  [value]="motivo.id">
+            {{motivo.descricao}}
+          </option>
+        </select>
+        <div class="invalid-feedback"
+             *ngIf="motivoControl?.invalid && motivoControl?.touched">
+          Por favor, selecione o motivo da transferência
+        </div>
+      </div>
+
+      <!-- Data da Transferência -->
+      <div class="form-group">
+        <label class="font-weight-bold text-dark">
+          <i class="fas fa-calendar text-primary mr-2"></i>
+          Data da Transferência *
+        </label>
+        <input type="datetime-local"
+               class="form-control"
+               formControlName="dataTransferencia"
+               [class.is-invalid]="dataTransferenciaControl?.invalid && dataTransferenciaControl?.touched">
+        <div class="invalid-feedback"
+             *ngIf="dataTransferenciaControl?.invalid && dataTransferenciaControl?.touched">
+          Por favor, informe a data da transferência
+        </div>
+      </div>
+
+      <!-- Configurações de Preço -->
+      <div class="form-group">
+        <div class="card border-primary">
+          <div class="card-header bg-primary text-white py-2">
+            <h6 class="mb-0">
+              <i class="fas fa-dollar-sign mr-2"></i>
+              Configurações de Preço
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="custom-control custom-checkbox mb-3">
+              <input type="checkbox"
+                     class="custom-control-input"
+                     id="manterPreco"
+                     formControlName="manterPreco"
+                     (change)="onManterPrecoChange($event.target?.checked || false)">
+              <label class="custom-control-label" for="manterPreco">
+                Manter preço atual da reserva
+              </label>
+            </div>
+
+            <div *ngIf="!manterPrecoControl?.value" class="form-group mb-0">
+              <label class="font-weight-medium">Novo Preço</label>
+              <div class="input-group">
+                <div class="input-group-prepend">
+                  <span class="input-group-text">KZ</span>
+                </div>
+                <input type="number"
+                       class="form-control"
+                       formControlName="novoPreco"
+                       placeholder="0,00"
+                       min="0"
+                       step="0.01">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Observações -->
+      <div class="form-group">
+        <label class="font-weight-bold text-dark">
+          <i class="fas fa-sticky-note text-primary mr-2"></i>
+          Observações
+        </label>
+        <textarea class="form-control"
+                  formControlName="observacoes"
+                  rows="3"
+                  placeholder="Observações adicionais sobre a transferência (opcional)"></textarea>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Footer -->
+<div class="modal-footer bg-light border-0">
+  <div class="d-flex justify-content-between align-items-center w-100">
+    <div class="text-muted">
+      <i class="fas fa-info-circle mr-1"></i>
+      <small>A transferência será registrada no histórico do hóspede</small>
+    </div>
+    <div class="btn-group">
+      <button type="button"
+              class="btn btn-outline-secondary"
+              (click)="onCancelar()"
+              [disabled]="isTransferindo">
+        <i class="fas fa-times mr-1"></i>
+        Cancelar
+      </button>
+      <button type="button"
+              class="btn btn-primary"
+              (click)="onTransferir()"
+              [disabled]="transferenciaForm.invalid || isTransferindo">
+        <div *ngIf="isTransferindo" class="spinner-border spinner-border-sm mr-2"></div>
+        <i *ngIf="!isTransferindo" class="fas fa-exchange-alt mr-1"></i>
+        {{isTransferindo ? 'Transferindo...' : 'Confirmar Transferência'}}
+      </button>
+    </div>
+  </div>
+</div>

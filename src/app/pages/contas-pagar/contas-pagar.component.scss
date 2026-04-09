@@ -1,0 +1,32 @@
+.modal.show {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.badge-warning {
+  background-color: #ffc107;
+  color: #000;
+}
+
+.badge-info {
+  background-color: #17a2b8;
+}
+
+.badge-success {
+  background-color: #28a745;
+}
+
+.badge-danger {
+  background-color: #dc3545;
+}
+
+.badge-secondary {
+  background-color: #6c757d;
+}
+
+.gap-2 {
+  gap: 0.5rem;
+}
+
+.invalid-feedback {
+  display: block;
+}

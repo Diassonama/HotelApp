@@ -1,0 +1,183 @@
+
+
+<!-- <div class="gantt-container">
+  <div class="gantt-controls">
+    <button class="mes-reserva" (click)="mudarMes(-1)">← Mês Anterior</button>
+    <span class="gantt-mes">{{ meses[mesAtual] }} de {{ anoAtual }}</span>
+    <button class="mes-reserva" (click)="mudarMes(1)">Mês Seguinte →</button>
+  </div>
+
+  <div class="gantt-header">
+    <div class="gantt-cell">Quartos11</div>
+    <div *ngFor="let dia of dias" class="gantt-cell">{{ dia }}</div>
+  </div>
+
+  <div class="gantt-body">
+    <div *ngFor="let quarto of quartos" class="gantt-row">
+
+      <div class="gantt-cell">{{ quarto }}</div>
+      <div class="gantt-reserva-container">
+        <div *ngFor="let dia of dias" class="gantt-cell">
+          <ng-container *ngFor="let reserva of reservas">
+            <div *ngIf="reserva.quarto === quarto && dia >= reserva.inicioDia && dia <= reserva.fimDia"
+              class="gantt-reserva2" [ngStyle]="{
+              'grid-column': reserva.inicioDia + ' / span ' + (reserva.fimDia - reserva.inicioDia + 1)
+            }">
+
+
+                <div *ngIf="dia === reserva.inicioDia" class="nome-hospede">
+              {{ reserva.hospede }}
+            </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="add-reserva" (click)="adicionarReserva()">Adicionar Reserva</button>
+</div>
+ -->
+
+
+
+<!-- <div class="gantt-container">
+  <div class="gantt-controls">
+    <button class="mes-reserva" (click)="mudarMes(-1)">← Mês Anterior</button>
+    <span class="gantt-mes">{{ meses[mesAtual] }} de {{ anoAtual }}</span>
+    <button class="mes-reserva" (click)="mudarMes(1)">Mês Seguinte →</button>
+  </div>
+
+  <div class="gantt-header">
+    <div class="gantt-cell">Quartos12</div>
+    <div *ngFor="let dia of dias" class="gantt-cell">{{ dia }}</div>
+  </div>
+
+  <div class="gantt-body">
+    <div *ngFor="let quarto of quartos" class="gantt-row">
+      <div class="gantt-cell">{{ quarto }}</div>
+      <div class="gantt-reserva-container">
+        <div *ngFor="let dia of dias" class="gantt-cell">
+          <ng-container *ngFor="let reserva of reservas">
+            <div *ngIf="reserva.quarto === quarto && dia >= reserva.inicioDia && dia <= reserva.fimDia"
+              class="gantt-reserva" [ngStyle]="{
+              'grid-column': reserva.inicioDia + ' / span ' + (reserva.fimDia - reserva.inicioDia + 1)
+            }">
+
+
+              <ng-container *ngIf="reserva.quarto === quarto && dia === reserva.inicioDia">
+                <div class="gantt-reserva"
+                     [ngStyle]="{
+                       'grid-column': reserva.inicioDia + ' / span ' + (reserva.fimDia - reserva.inicioDia + 1)
+                     }">
+                  <div class="nome-hospede2">
+                    {{ reserva.hospede }}
+                  </div>
+                </div>
+              </ng-container>
+
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+  <button class="add-reserva" (click)="adicionarReserva()">Adicionar Reserva</button>
+</div>
+ -->
+
+
+
+
+
+<!-- <div class="gantt-container">
+  <div class="gantt-controls">
+    <button class="mes-reserva" (click)="mudarMes(-1)">← Mês Anterior</button>
+    <span class="gantt-mes">{{ meses[mesAtual] }} de {{ anoAtual }}</span>
+    <button class="mes-reserva" (click)="mudarMes(1)">Mês Seguinte →</button>
+  </div>
+
+  <div class="gantt-header">
+    <div class="gantt-cell">Quartos14</div>
+    <div *ngFor="let dia of dias" class="gantt-cell">{{ dia }}</div>
+  </div>
+
+  <div class="gantt-body">
+    <div *ngFor="let quarto of quartos" class="gantt-row">
+      <div class="gantt-cell">{{ quarto }}</div>
+      <div class="gantt-reserva-container">
+        <ng-container *ngFor="let reserva of reservas">
+          <div *ngIf="reserva.quarto === quarto" class="gantt-reserva" [ngStyle]="{
+              'grid-column': reserva.inicioDia + ' / span ' + (reserva.fimDia - reserva.inicioDia + 1)
+            }">
+            {{ reserva.hospede }}
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <button class="add-reserva" (click)="adicionarReserva()">Adicionar Reserva</button>
+</div>
+ -->
+
+
+
+
+
+<div class="gantt-container">
+  <div class="gantt-controls">
+    <button class="mes-reserva" (click)="mudarMes(-1)">← Mês Anterior</button>
+    <button class="mes-reserva" (click)="mudarMes(-3)">← 3 meses Anterior</button>
+    <span class="gantt-mes">{{ meses[mesAtual] }} de {{ anoAtual }}</span>
+    <button class="mes-reserva" (click)="mudarMes(1)">Mês Seguinte →</button>
+    <button class="mes-reserva" (click)="mudarMes(3)">Proximos 3 meses →</button>
+  </div>
+
+  <div class="gantt-header">
+    <div class="gantt-cell">Quartos</div>
+    <div *ngFor="let dia of dias" class="gantt-cell">{{ dia }}</div>
+  </div>
+
+  <div class="gantt-body">
+    <div *ngFor="let quarto of quartos" class="gantt-row">
+      <div class="gantt-cell">{{ quarto }}</div>
+      <div class="gantt-reserva-container">
+        <div *ngFor="let dia of dias" class="gantt-cell">
+          <ng-container *ngFor="let reserva of reservas">
+            <div *ngIf="reserva.quarto === quarto && dia >= reserva.inicioDia && dia <= reserva.fimDia"
+              class="gantt-reserva2"
+              [ngStyle]="{
+                'grid-column': reserva.inicioDia + ' / span ' + (reserva.fimDia - reserva.inicioDia + 1)
+              }">
+
+              <!-- Nome do hóspede visível dentro da reserva e apenas no primeiro dia -->
+              <div class="nome-hospede2">
+                {{ reserva.hospede }}
+              </div>
+
+              <span class="tooltip-text">
+               <!--  <i class="fas fa-info-circle">Informação da reserva.</i> -->
+               <strong>Informação da reserva.</strong>
+                <strong>Hóspede:</strong> {{ reserva.hospede }}<br>
+                <strong>Início:</strong> {{ reserva.inicio | date: "dd/MM/YYYY"}}<br>
+                <strong>Fim:</strong> {{ reserva.fim | date: "dd/MM/YYYY"}}
+              </span>
+
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="gantt-header">
+    <div class="gantt-cell"></div>
+    <div *ngFor="let dia of dias" class="gantt-cell"></div>
+  </div>
+
+  <button class="add-reserva" (click)="adicionarReserva()">Adicionar Reserva</button>
+</div>
+
+
+
+
+

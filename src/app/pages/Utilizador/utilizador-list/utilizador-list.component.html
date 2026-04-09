@@ -1,0 +1,232 @@
+<app-cabecario
+  Titulo="Utilizador"
+  labelButton="Novo"
+  (sendDataToParent)="onAdd()"
+  (Texto)="applyFilter($event)">
+</app-cabecario>
+
+<div class="page-container">
+  <!-- Controles e filtros simplificados -->
+  <div class="controls-section">
+    <div class="search-controls">
+      <div class="filter-controls">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Filtrar por perfil</mat-label>
+          <mat-select (selectionChange)="filterByRole($event.value)">
+            <mat-option value="">Todos os perfis</mat-option>
+            <mat-option *ngFor="let role of availableRoles" [value]="role.name">
+              {{ role.name }}
+            </mat-option>
+          </mat-select>
+          <mat-icon matSuffix>filter_list</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="items-per-page">
+          <mat-label>Itens por página</mat-label>
+          <mat-select [(ngModel)]="pageSize" (selectionChange)="updatePageSize()">
+            <mat-option [value]="5">5 itens</mat-option>
+            <mat-option [value]="10">10 itens</mat-option>
+            <mat-option [value]="20">20 itens</mat-option>
+            <mat-option [value]="50">50 itens</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Estatísticas simplificadas -->
+    <div class="stats-cards" *ngIf="user && user.length > 0">
+      <div class="stat-card">
+        <div class="stat-icon bg-primary">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ user.length }}</div>
+          <div class="stat-label">Total de Utilizadores</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon bg-success">
+          <mat-icon>verified_user</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ getActiveUsersCount() }}</div>
+          <div class="stat-label">Utilizadores Ativos</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon bg-info">
+          <mat-icon>settings</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-number">{{ getAdminUsersCount() }}</div>
+          <div class="stat-label">Administradores</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de utilizadores -->
+  <div class="main-content">
+    <div class="users-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon class="title-icon">list</mat-icon>
+          <h3>Lista de Utilizadores</h3>
+        </div>
+        <div class="card-actions">
+          <button mat-icon-button class="refresh-btn" (click)="lista()" title="Atualizar lista">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Loading state -->
+        <div class="loading-container" *ngIf="carregando">
+         <!--  <mat-spinner diameter="40"></mat-spinner> -->
+          <p>Carregando utilizadores...</p>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" *ngIf="!carregando && (!user || user.length === 0)">
+          <div class="empty-icon">
+            <mat-icon>people_outline</mat-icon>
+          </div>
+          <h3>Nenhum utilizador encontrado</h3>
+          <p>Comece adicionando um novo utilizador</p>
+          <button class="btn btn-primary" (click)="onAdd()">
+            <mat-icon>add</mat-icon>
+            Adicionar Primeiro Utilizador
+          </button>
+        </div>
+
+        <!-- Tabela de utilizadores -->
+        <div class="table-container" *ngIf="!carregando && user && user.length > 0">
+          <table class="modern-table">
+            <thead>
+              <tr>
+                <th>
+                  <div class="th-content">
+                    <mat-icon class="th-icon">person</mat-icon>
+                    <span>Utilizador</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <mat-icon class="th-icon">admin_panel_settings</mat-icon>
+                    <span>Perfil de Acesso</span>
+                  </div>
+                </th>
+                <th>
+                  <div class="th-content">
+                    <mat-icon class="th-icon">info</mat-icon>
+                    <span>Status</span>
+                  </div>
+                </th>
+                <th class="text-center">
+                  <div class="th-content">
+                    <mat-icon class="th-icon">settings</mat-icon>
+                    <span>Ações</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let utilizador of getPaginatedUsers(); trackBy: trackByUser; let i = index"
+                  class="table-row"
+                  [class.row-even]="i % 2 === 0">
+                <td>
+                  <div class="user-info">
+                    <div class="user-avatar" [class]="getUserAvatarClass(utilizador)">
+                      <mat-icon>{{ getUserIcon(utilizador) }}</mat-icon>
+                      <div class="avatar-status" [class]="getStatusClass(utilizador)"></div>
+                    </div>
+                    <div class="user-details">
+                      <div class="user-name">{{ utilizador.userName }}</div>
+                      <div class="user-email">{{ utilizador.email || 'Email não informado' }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="role-badge" [class]="getRoleClass(utilizador)">
+                    <mat-icon class="role-icon">{{ getRoleIcon(utilizador) }}</mat-icon>
+                    <span>{{ getRoleName(utilizador) }}</span>
+                  </div>
+                </td>
+                <td>
+                  <div class="status-indicator" [class]="getStatusClass(utilizador)">
+                    <div class="status-dot"></div>
+                    <span>{{ getStatusText(utilizador) }}</span>
+                  </div>
+                </td>
+                <td class="actions-cell">
+                  <div class="action-buttons">
+                    <button mat-icon-button
+                            class="action-btn edit-btn"
+                            (click)="onEdit(utilizador)"
+                            title="Editar utilizador">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+
+                    <button mat-icon-button
+                            class="action-btn more-btn"
+                            [matMenuTriggerFor]="moreMenu"
+                            title="Mais opções">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+
+                    <!-- Menu de opções adicionais -->
+                    <mat-menu #moreMenu="matMenu">
+                      <button mat-menu-item (click)="onResetPassword(utilizador)">
+                        <mat-icon>lock_reset</mat-icon>
+                        <span>Redefinir senha</span>
+                      </button>
+                      <button mat-menu-item (click)="onToggleStatus(utilizador)">
+                        <mat-icon>{{ utilizador.isActive ? 'block' : 'check_circle' }}</mat-icon>
+                        <span>{{ utilizador.isActive ? 'Desativar' : 'Ativar' }}</span>
+                      </button>
+                      <mat-divider></mat-divider>
+                      <button mat-menu-item (click)="onDelete(utilizador)" class="delete-option">
+                        <mat-icon>delete</mat-icon>
+                        <span>Eliminar</span>
+                      </button>
+                    </mat-menu>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer com paginação -->
+      <div class="card-footer" *ngIf="!carregando && user && user.length > 0">
+        <!-- <div class="pagination-info">
+          <span>Mostrando {{ getStartItem() }} a {{ getEndItem() }} de {{ user.length }} utilizadores</span>
+        </div> -->
+<div class="pagination-info">
+    <span>Mostrando {{ getStartItem() }} a {{ getEndItem() }} de {{ filteredUsers.length > 0 ? filteredUsers.length : user.length }} utilizadores</span>
+  </div>
+    <mat-paginator
+    [length]="filteredUsers.length > 0 ? filteredUsers.length : user.length"
+    [pageSize]="pageSize"
+    [pageSizeOptions]="[5, 10, 20, 50]"
+    [pageIndex]="page - 1"
+    (page)="onPageChange($event)"
+    showFirstLastButtons>
+  </mat-paginator>
+      <!--   <mat-paginator
+          [length]="user.length"
+          [pageSize]="pageSize"
+          [pageSizeOptions]="[5, 10, 20, 50]"
+          [pageIndex]="page - 1"
+          (page)="onPageChange($event)"
+          showFirstLastButtons>
+        </mat-paginator> -->
+      </div>
+    </div>
+  </div>
+</div>
+

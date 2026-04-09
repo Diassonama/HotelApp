@@ -1,0 +1,130 @@
+<app-cabecario Titulo="Menu" labelButton="Novo" (sendDataToParent)="onAdd()" (Texto)="applyFilter($event)"></app-cabecario>
+
+<div class="page-container">
+  <mat-card class="main-card">
+    <!-- Conteúdo da Tabela -->
+    <div class="table-container">
+      <mat-table [dataSource]="dataSource" class="modern-table" matSort>
+
+        <!-- Coluna ID -->
+        <ng-container matColumnDef="id">
+          <mat-header-cell *matHeaderCellDef mat-sort-header class="id-column">
+            <mat-icon class="header-icon">tag</mat-icon>
+            ID
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu" class="id-column">
+            <span class="id-badge">{{menu.IdMenu || menu.id}}</span>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Coluna Nome -->
+        <ng-container matColumnDef="nome">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            <mat-icon class="header-icon">label</mat-icon>
+            Nome
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu">
+            <div class="menu-info">
+              <span class="menu-name">{{menu.Nome || menu.nome}}</span>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Coluna Path -->
+        <ng-container matColumnDef="path">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            <mat-icon class="header-icon">link</mat-icon>
+            Caminho
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu">
+            <span class="path-text">{{menu.Path || menu.path}}</span>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Coluna Ícone Anterior -->
+        <ng-container matColumnDef="preIcon">
+          <mat-header-cell *matHeaderCellDef>
+            <mat-icon class="header-icon">arrow_back</mat-icon>
+            Ícone Anterior
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu">
+            <div class="icon-display">
+              <mat-icon class="preview-icon">{{menu.PreIcon || menu.preIcon}}</mat-icon>
+              <span class="icon-name">{{menu.PreIcon || menu.preIcon}}</span>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Coluna Ícone Posterior -->
+        <ng-container matColumnDef="postIcon">
+          <mat-header-cell *matHeaderCellDef>
+            <mat-icon class="header-icon">arrow_forward</mat-icon>
+            Ícone Posterior
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu">
+            <div class="icon-display">
+              <mat-icon class="preview-icon">{{menu.PostIcon || menu.postIcon}}</mat-icon>
+              <span class="icon-name">{{menu.PostIcon || menu.postIcon}}</span>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Coluna Ações -->
+        <ng-container matColumnDef="acoes">
+          <mat-header-cell *matHeaderCellDef class="actions-column">
+            <mat-icon class="header-icon">settings</mat-icon>
+            Ações
+          </mat-header-cell>
+          <mat-cell *matCellDef="let menu" class="actions-column">
+            <div class="action-buttons">
+              <button mat-mini-fab
+                      color="accent"
+                      class="edit-btn"
+                      (click)="onEdit(menu)"
+                      matTooltip="Editar Menu"
+                      matTooltipPosition="above">
+                <mat-icon>edit</mat-icon>
+              </button>
+
+              <button mat-mini-fab
+                      color="warn"
+                      class="delete-btn"
+                      (click)="delete(menu.IdMenu)"
+                      matTooltip="Excluir Menu"
+                      matTooltipPosition="above">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </mat-cell>
+        </ng-container>
+
+        <!-- Definição das linhas -->
+        <mat-header-row *matHeaderRowDef="displayedColumns" class="modern-header"></mat-header-row>
+        <mat-row *matRowDef="let row; columns: displayedColumns;"
+                 class="modern-row"
+                 [class.selected-row]="selectedMenu?.IdMenu === row.IdMenu"></mat-row>
+      </mat-table>
+
+      <!-- Mensagem quando não há dados -->
+      <div *ngIf="dataSource.data.length === 0" class="no-data">
+        <mat-icon class="no-data-icon">menu</mat-icon>
+        <h3>Nenhum menu encontrado</h3>
+        <p>Não há menus cadastrados no sistema.</p>
+      </div>
+    </div>
+
+    <!-- Paginação Modernizada -->
+    <div class="pagination-container">
+     
+
+      <mat-paginator
+        #paginator
+        [length]="dataSource.data.length"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="[5, 10, 20, 50]"
+        [showFirstLastButtons]="true"
+        class="modern-paginator">
+      </mat-paginator>
+    </div>
+  </mat-card>
+</div>

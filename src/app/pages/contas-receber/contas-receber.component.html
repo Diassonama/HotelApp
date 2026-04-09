@@ -1,0 +1,244 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+          <h4 class="mb-0">
+            <i class="fas fa-file-invoice me-2"></i>
+            Contas a Receber
+          </h4>
+          <button type="button" class="btn btn-light" (click)="abrirFormulario()" *ngIf="!mostrarFormulario">
+            <i class="fas fa-plus me-2"></i>Nova Conta
+          </button>
+        </div>
+
+        <div class="card-body">
+          <!-- Filtro por Empresa -->
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <form [formGroup]="filtroForm">
+                <label class="form-label">Filtrar por Empresa</label>
+                <select class="form-select" formControlName="empresaId">
+                  <option value="">Selecione uma empresa...</option>
+                  <option *ngFor="let empresa of empresas" [value]="empresa.id">
+                    {{ empresa.razaoSocial }}
+                  </option>
+                </select>
+              </form>
+            </div>
+          </div>
+
+          <!-- Formulário de Nova Conta -->
+          <div *ngIf="mostrarFormulario" class="mb-4">
+            <div class="card">
+              <div class="card-header bg-light">
+                <h5 class="mb-0">
+                  <i class="fas fa-plus-circle me-2"></i>
+                  Nova Conta a Receber
+                </h5>
+              </div>
+              <div class="card-body">
+                <form [formGroup]="contaForm" (ngSubmit)="onSubmit()">
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Empresa *</label>
+                      <select class="form-select" formControlName="empresaId">
+                        <option value="">Selecione...</option>
+                        <option *ngFor="let empresa of empresas" [value]="empresa.id">
+                          {{ empresa.razaoSocial }}
+                        </option>
+                      </select>
+                      <div class="invalid-feedback" *ngIf="contaForm.get('empresaId')?.invalid && contaForm.get('empresaId')?.touched">
+                        Empresa é obrigatória
+                      </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label">Check-in (Opcional)</label>
+                      <input type="number" class="form-control" formControlName="checkinId"
+                             placeholder="ID do Check-in">
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Valor *</label>
+                      <div class="input-group">
+                        <span class="input-group-text">AOA</span>
+                        <input type="number" class="form-control" formControlName="valor"
+                               placeholder="0.00" step="0.01" min="0">
+                      </div>
+                      <div class="invalid-feedback" *ngIf="contaForm.get('valor')?.invalid && contaForm.get('valor')?.touched">
+                        Valor é obrigatório e deve ser maior que zero
+                      </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Documento *</label>
+                      <input type="text" class="form-control" formControlName="documento"
+                             placeholder="CR0001">
+                      <div class="invalid-feedback" *ngIf="contaForm.get('documento')?.invalid && contaForm.get('documento')?.touched">
+                        Documento é obrigatório
+                      </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">Vencimento</label>
+                      <input type="date" class="form-control" formControlName="vencimento">
+                    </div>
+
+                    <div class="col-12 mb-3">
+                      <label class="form-label">Observação</label>
+                      <textarea class="form-control" formControlName="observacao" rows="2"
+                                placeholder="Observações sobre a conta..."></textarea>
+                    </div>
+                  </div>
+
+                  <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary" (click)="fecharFormulario()">
+                      <i class="fas fa-times me-2"></i>Cancelar
+                    </button>
+                    <button type="submit" class="btn btn-success" [disabled]="loading">
+                      <i class="fas fa-save me-2"></i>
+                      <span *ngIf="!loading">Salvar</span>
+                      <span *ngIf="loading">Salvando...</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista de Contas -->
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Documento</th>
+                  <th>Empresa</th>
+                  <th>Check-in</th>
+                  <th>Valor Total</th>
+                  <th>Recebido</th>
+                  <th>Saldo</th>
+                  <th>Vencimento</th>
+                  <th>Estado</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="loading">
+                  <td colspan="9" class="text-center py-4">
+                    <div class="spinner-border text-success" role="status">
+                      <span class="visually-hidden">Carregando...</span>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="!loading && contas.length === 0">
+                  <td colspan="9" class="text-center py-4 text-muted">
+                    <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                    Selecione uma empresa para visualizar as contas a receber
+                  </td>
+                </tr>
+                <tr *ngFor="let conta of contas">
+                  <td><strong>{{ conta.documento }}</strong></td>
+                  <td>{{ conta.empresa?.razaoSocial }}</td>
+                  <td>{{ conta.checkinsId || '-' }}</td>
+                  <td>{{ formatCurrency(conta.valorTotal) }}</td>
+                  <td>{{ formatCurrency(conta.valorPago) }}</td>
+                  <td><strong class="text-success">{{ formatCurrency(conta.saldo) }}</strong></td>
+                  <td>{{ conta.dataVencimento | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="getEstadoClass(conta.estado)">
+                      {{ conta.estado }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-success"
+                            (click)="abrirPagamento(conta)"
+                            [disabled]="conta.estado === estadoConta.Paga || conta.estado === estadoConta.Cancelada"
+                            title="Receber">
+                      <i class="fas fa-dollar-sign"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pagamento -->
+  <div class="modal fade" [class.show]="mostrarPagamento" [style.display]="mostrarPagamento ? 'block' : 'none'"
+       tabindex="-1" *ngIf="mostrarPagamento">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title">
+            <i class="fas fa-money-bill-wave me-2"></i>
+            Receber Pagamento
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="fecharPagamento()"></button>
+        </div>
+        <div class="modal-body" *ngIf="contaSelecionada">
+          <div class="alert alert-info">
+            <strong>Empresa:</strong> {{ contaSelecionada.empresa?.razaoSocial }}<br>
+            <strong>Documento:</strong> {{ contaSelecionada.documento }}<br>
+            <strong>Saldo a Receber:</strong> <span class="text-success fw-bold">{{ formatCurrency(contaSelecionada.saldo) }}</span>
+          </div>
+
+          <form [formGroup]="pagamentoForm" (ngSubmit)="onReceber()">
+            <div class="mb-3">
+              <label class="form-label">Valor do Recebimento *</label>
+              <div class="input-group">
+                <span class="input-group-text">AOA</span>
+                <input type="number" class="form-control" formControlName="valor"
+                       placeholder="0.00" step="0.01" min="0" [max]="contaSelecionada.saldo">
+              </div>
+              <small class="form-text text-muted">
+                Máximo: {{ formatCurrency(contaSelecionada.saldo) }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Tipo de Pagamento *</label>
+              <select class="form-select" formControlName="tipoPagamentosId">
+                <option value="">Selecione...</option>
+                <option *ngFor="let tipo of tiposPagamento" [value]="tipo.id">
+                  {{ tipo.descricao }}
+                </option>
+              </select>
+            </div>
+
+           <!--  <div class="mb-3">
+              <label class="form-label">Plano de Contas *</label>
+              <select class="form-select" formControlName="planoDeContasId">
+                <option value="">Selecione...</option>
+                <option *ngFor="let plano of planoContas" [value]="plano.id">
+                  {{ plano.descricao }}
+                </option>
+              </select>
+            </div> -->
+
+            <div class="mb-3">
+              <label class="form-label">Observação</label>
+              <textarea class="form-control" formControlName="observacao" rows="2"
+                        placeholder="Observações sobre o recebimento..."></textarea>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button type="button" class="btn btn-secondary" (click)="fecharPagamento()">
+                Cancelar
+              </button>
+              <button type="submit" class="btn btn-success" [disabled]="!pagamentoForm.valid || loading">
+                <i class="fas fa-check me-2"></i>
+                <span *ngIf="!loading">Confirmar Recebimento</span>
+                <span *ngIf="loading">Processando...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-backdrop fade" [class.show]="mostrarPagamento" *ngIf="mostrarPagamento"></div>
+</div>

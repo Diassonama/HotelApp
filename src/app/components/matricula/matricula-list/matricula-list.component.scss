@@ -1,0 +1,103 @@
+div{
+    padding: 8px
+  }
+
+  /* simulate panel state control --
+  this can also be triggered by a
+  class name added to the body tag.
+  Just using a checkbox sibling here
+  for simplicity
+  */
+  [type="checkbox"]:checked ~ .panel-wrap {
+    transform: translateX(0%);
+  }
+
+/*   .breadcrumb{
+    background-color: white;
+    font-weight: 600;
+    margin-right: 65px;
+    white-space: nowrap;
+  } */
+  .espaco{
+    margin: 0 0 1px;
+
+  }
+  /* demo display */
+  *,*:before, *:after {box-sizing: border-box;}
+
+  body {
+    font-family: sans-serif;
+    font-size: 18px;
+  }
+  h3 {
+    margin: 0;
+  }
+  p {
+    line-height: 1.4;
+    margin: 2em 0 0 0;
+  }
+  [type="checkbox"] {
+    font-size: 1em;
+  }
+
+  .example-action-buttons {
+    padding-bottom: 20px;
+  }
+
+  .example-headers-align .mat-expansion-panel-header-title,
+  .example-headers-align .mat-expansion-panel-header-description {
+    flex-basis: 0;
+  }
+
+  .example-headers-align .mat-expansion-panel-header-description {
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .example-headers-align .mat-form-field + .mat-form-field {
+    margin-left: 8px;
+  }
+
+  .my-panel {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+  }
+  .my-panel button {
+      margin: 15px 25px;
+    }
+
+    .titulo
+    {
+      color: #0c0602;
+      font-weight: bold;
+     font-size: x-large;
+
+    }
+    .afastar{
+      padding: 15px
+    }
+    .box-flex.space {
+      margin-bottom: 20px;
+      }
+
+      .box-flex {
+      background: #fff;
+      border: 1px solid #e5e8ea;
+      overflow: hidden;
+      position: relative;
+      -webkit-transition: all 300ms cubic-bezier(0.42, 0, 1, 1);
+      -moz-transition: all 300ms cubic-bezier(0.42, 0, 1, 1);
+      -o-transition: all 300ms cubic-bezier(0.42, 0, 1, 1);
+      transition: all 300ms cubic-bezier(0.42, 0, 1, 1);
+      -webkit-transition-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      -moz-transition-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      -o-transition-timing-function: cubic-bezier(0.42, 0, 1, 1);
+      transition-timing-function: cubic-bezier(0.42, 0, 1, 1);
+
+      padding-bottom: 0px;
+      }
+
+    //
+
+

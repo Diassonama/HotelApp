@@ -1,0 +1,157 @@
+<div class="modal-header modern-header">
+  <div class="header-content">
+    <div class="header-icon">
+      <mat-icon class="primary-icon">menu</mat-icon>
+    </div>
+    <div class="header-text">
+      <h2 class="modal-title">{{ isReadOnly ? 'Editar' : 'Registrar' }} Menu</h2>
+      <p class="modal-subtitle">{{ isReadOnly ? 'Atualize as informações do menu' : 'Crie um novo item de menu' }}</p>
+    </div>
+  </div>
+  <button mat-icon-button class="close-button" (click)="activeModal.dismiss('Cross click')" matTooltip="Fechar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-divider class="custom-divider"></mat-divider>
+
+<form [formGroup]="MenuForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()" class="modern-menu-form">
+  <div class="modal-body modern-body">
+    <div class="form-container">
+
+      <!-- Campo Nome do Menu -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">label</mat-icon>
+          <span class="section-title">Informações Básicas</span>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width elegant-field">
+          <mat-label>Nome do Menu</mat-label>
+          <mat-icon matPrefix class="prefix-icon">menu_book</mat-icon>
+          <input matInput
+                 formControlName="Nome"
+                 maxlength="50"
+                 placeholder="Digite o nome do menu"
+                 class="elegant-input"/>
+          <mat-hint>Nome que aparecerá na navegação</mat-hint>
+          <mat-error *ngIf="MenuForm.get('Nome')?.hasError('required')">
+            <mat-icon class="error-icon">error</mat-icon>
+            Nome do menu é obrigatório
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Campo Caminho -->
+      <div class="form-section">
+        <mat-form-field appearance="outline" class="full-width elegant-field">
+          <mat-label>Caminho da Rota</mat-label>
+          <mat-icon matPrefix class="prefix-icon">link</mat-icon>
+          <input matInput
+                 formControlName="Path"
+                 maxlength="50"
+                 placeholder="/exemplo-rota"
+                 class="elegant-input path-input"/>
+          <mat-hint>Rota para navegação (ex: /dashboard, /usuarios)</mat-hint>
+          <mat-error *ngIf="MenuForm.get('Path')?.hasError('required')">
+            <mat-icon class="error-icon">error</mat-icon>
+            Caminho é obrigatório
+          </mat-error>
+        </mat-form-field>
+      </div>
+
+      <!-- Seção de Ícones -->
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">palette</mat-icon>
+          <span class="section-title">Configuração de Ícones</span>
+        </div>
+
+        <div class="icons-grid">
+          <mat-form-field appearance="outline" class="elegant-field">
+            <mat-label>Ícone Inicial</mat-label>
+            <mat-icon matPrefix class="prefix-icon">start</mat-icon>
+            <input matInput
+                   formControlName="PreIcon"
+                   placeholder="home"
+                   class="elegant-input icon-input"/>
+            <mat-hint>Ícone Material Design</mat-hint>
+            <mat-error *ngIf="MenuForm.get('PreIcon')?.hasError('required')">
+              <mat-icon class="error-icon">error</mat-icon>
+              Ícone inicial é obrigatório
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="elegant-field">
+            <mat-label>Ícone Final</mat-label>
+            <mat-icon matPrefix class="prefix-icon">end</mat-icon>
+            <input matInput
+                   formControlName="PostIcon"
+                   placeholder="arrow_forward"
+                   class="elegant-input icon-input"/>
+            <mat-hint>Ícone Material Design</mat-hint>
+            <mat-error *ngIf="MenuForm.get('PostIcon')?.hasError('required')">
+              <mat-icon class="error-icon">error</mat-icon>
+              Ícone final é obrigatório
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Preview Section -->
+      <div class="form-section preview-section" *ngIf="MenuForm.get('Nome')?.value || MenuForm.get('PreIcon')?.value">
+        <div class="section-header">
+          <mat-icon class="section-icon">visibility</mat-icon>
+          <span class="section-title">Pré-visualização</span>
+        </div>
+
+        <div class="menu-preview">
+          <div class="preview-item">
+            <mat-icon class="preview-pre-icon">{{MenuForm.get('PreIcon')?.value || 'menu'}}</mat-icon>
+            <span class="preview-name">{{MenuForm.get('Nome')?.value || 'Nome do Menu'}}</span>
+            <mat-icon class="preview-post-icon">{{MenuForm.get('PostIcon')?.value || 'arrow_forward'}}</mat-icon>
+          </div>
+          <div class="preview-path">{{MenuForm.get('Path')?.value || '/caminho-da-rota'}}</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="modal-footer modern-footer">
+    <div class="footer-actions">
+      <button mat-stroked-button
+              type="button"
+              class="cancel-button"
+              (click)="activeModal.close('Save click')"
+              matTooltip="Cancelar alterações">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+
+      <button mat-flat-button
+              color="primary"
+              type="submit"
+              class="save-button"
+              [disabled]="!MenuForm.valid"
+              *ngIf="!isReadOnly"
+              matTooltip="Salvar novo menu">
+        <mat-icon>save</mat-icon>
+        Guardar Menu
+      </button>
+
+      <button mat-flat-button
+              color="primary"
+              type="submit"
+              class="update-button"
+              [disabled]="!MenuForm.valid"
+              *ngIf="isReadOnly"
+              matTooltip="Atualizar menu existente">
+        <mat-icon>update</mat-icon>
+        Atualizar Menu
+      </button>
+    </div>
+  </div>
+</form>
+
+

@@ -1,0 +1,604 @@
+
+
+.gantt-controls {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px;
+  background: #f4f4f4;
+  margin-bottom: 5px;
+ // width: 100%;
+}
+
+
+.gantt-mes {
+  font-weight: bold;
+}
+
+
+ .gantt-cell {
+  border: 0.001px solid #ddd;
+  text-align: center;
+  //width: 100%;
+
+ min-width: 30px;
+  display: flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+ // position: relative;
+  //background-color: white;
+  z-index: 1;
+}
+
+/*
+.gantt-cell {
+  padding: 5px;
+  border: 1px solid #ddd;
+  text-align: center;
+  background-color: white;
+  position: relative;
+  z-index: 1;
+}
+
+*/
+
+
+
+
+
+.add-reserva {
+  background: #28a745;
+  color: white;
+  padding: 10px;
+  border: none;
+  cursor: pointer;
+  margin-top: 10px;
+
+}
+.mes-reserva {
+  background: #4863dd;
+  color: white;
+  padding: 10px;
+  border: none;
+
+  cursor: pointer;
+  margin-top: 10px;
+
+}
+
+
+
+
+
+
+.gantt-reserva3 {
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: span 1; /* Expandido dinamicamente */
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.sem-reserva {
+  background-color: #f8f8f8; /* Cor da grid onde não há reserva */
+}
+
+.reserva-nome {
+  width: 100%;
+  text-align: center;
+}
+.nome-hospede {
+  display: block; /* Exibir o nome do hóspede */
+  width: 100%; /* Garantir que o nome ocupe toda a largura da reserva */
+  text-align: center; /* Centralizar o nome */
+}
+
+
+ .gantt-header {
+  display: flex;
+  background-color: #f4f4f4;
+  font-weight: bold;
+}
+
+
+.header {
+  background-color: #ccc;
+  text-align: center;
+  padding: 5px;
+}
+
+.gantt-row {
+  display: flex;
+  grid-template-columns: 150px repeat(31, 30px);
+}
+
+
+
+
+
+
+
+
+
+/* .gantt-reserva {
+  background-color: #8B4513;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 5px;
+  height: 100%;
+} */
+
+
+.gantt-container {
+  width: 100%;
+  max-width: 100% ; //calc(31 * var(--largura-dia));
+// max-width: 100vw;
+ display: flex;
+ flex-direction: column;
+ margin: 0;
+
+ /*  overflow-x: auto; */
+/*   width: 100%;
+  display: flex;
+  flex-direction: column; */
+ /*  overflow-x: auto; */
+}
+/* .gantt-container {
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+   overflow-x: auto;
+   width: 100%;
+} */
+
+.gantt-header {
+  display: flex;
+  grid-template-columns: 150px repeat(31, 30px); /* Primeira coluna fixa + 31 dias */
+  background: #ddd;
+  font-weight: normal;
+}
+
+
+
+
+
+
+
+.gantt-quarto-header {
+  font-weight: bold;
+  background: #eee;
+}
+
+.gantt-quarto {
+  background: #f4f4f4;
+  font-weight: bold;
+}
+
+.gantt-reserva-container {
+  display: grid;
+  grid-template-columns: repeat(31, 30px);
+  position: relative;
+}
+/* .gantt-header .gantt-cell:first-child {
+ // width: 80px;
+  min-width: 80px;
+  font-weight: bold;
+  text-align: center;
+  padding-left: 14px;
+} */
+
+/*  .gantt-cell:first-child {
+  min-width: 80px;
+  font-weight:normal;
+  text-align: left;
+  padding-left: 14px;
+} */
+
+.gantt-cell:first-child {
+  min-width: 70px;
+ //min-width: clamp(60px, 8vw, 100px);
+  max-width: 100%; /* Garante que não ultrapasse o contêiner */
+  font-weight: bold;
+  text-align: left;
+  padding-left: 14px;
+  white-space: nowrap; /* Evita quebra de linha */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ajustes para telas menores */
+@media (max-width: 768px) {
+  .gantt-cell:first-child {
+    min-width: 60px; /* Reduz a largura mínima em telas menores */
+    padding-left: 8px;
+    font-size: 14px; /* Ajusta o tamanho da fonte */
+  }
+}
+
+@media (max-width: 480px) {
+  .gantt-cell:first-child {
+    min-width: 50px;
+    padding-left: 5px;
+    font-size: 12px; /* Reduz ainda mais o tamanho da fonte */
+  }
+}
+
+/* Dias do mês */
+.gantt-header .dias-container {
+  display: flex;
+  flex: 1;
+}
+
+
+
+
+/* ------------------------- */
+
+
+/* .gantt-header, .gantt-body {
+  display: grid;
+  grid-template-columns: 150px repeat(auto-fit, minmax(32px, 1fr));
+} */
+
+/* .gantt-row {
+  display: grid;
+  grid-template-columns: 150px repeat(auto-fit, minmax(32px, 1fr));
+} */
+
+
+
+
+
+
+.gantt-container2 {
+  display: grid;
+  grid-template-columns: auto repeat(31, 1fr); /* Um número de colunas baseado na quantidade de dias */
+}
+
+.gantt-header2 {
+  display: grid;
+  grid-template-columns: auto repeat(31, 1fr);
+}
+
+.gantt-cell2 {
+  padding: 5px;
+  border: 1px solid #ccc;
+  text-align: center;
+}
+
+.gantt-reserva-container2 {
+  position: relative;
+}
+
+.nome-hospede2 {
+  flex-grow: 1;  /* Faz o nome ocupar o espaço disponível */
+  text-align: left;
+  font-size: 12px;
+  font-weight: normal;
+  color: white;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  //transform: translateY(-50%); /* Centraliza verticalmente */
+  left: 10px; /* Ajuste do nome para ficar um pouco afastado da borda */
+}
+
+.nome-hospede32 {
+  flex-grow: 1;
+ // padding: 14px;
+  position: absolute;
+/*   width: 100%;
+  height: 100%; */
+  text-align: left;
+  font-weight: normal;
+  font-size: 12px;
+  font-weight: normal;
+  color: white;
+
+  //top: 50%;
+ // transform: translateY(-50%);
+
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 3; /* Faz o nome ficar acima da reserva */
+  position: relative;
+}
+
+
+
+
+
+
+.gantt-container3 {
+  display: grid;
+  grid-template-columns: auto repeat(30, 1fr); /* 30 dias */
+  position: relative;
+}
+
+.gantt-header3 {
+  display: grid;
+  grid-template-columns: auto repeat(30, 1fr);
+}
+
+.gantt-body3 {
+  display: grid;
+  grid-template-columns: auto repeat(30, 1fr);
+  position: relative;
+}
+
+.gantt-row3 {
+  display: grid;
+  grid-template-columns: auto repeat(30, 1fr);
+  position: relative;
+}
+
+.gantt-cell3 {
+  padding: 5px;
+  border: 1px solid #ddd;
+  text-align: center;
+  background-color: white;
+  position: relative;
+}
+
+.sem-reserva {
+  background-color: #f8f8f8; /* Cor da grid onde não há reserva */
+}
+
+.gantt-reserva-container3 {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  position: relative;
+  width: 100%;
+}
+
+/* .gantt-reserva2 {
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: left;
+  justify-content: left;
+  grid-column: span 1;
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+} */
+
+
+
+.gantt-reserva2 {
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: center;  /* Alinha o nome verticalmente */
+  justify-content: flex-start;  /* Nome alinhado à esquerda */
+  padding-left: 5px;  /* Espaço entre o nome e a borda da reserva */
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  position: absolute; /* Para sobrepor corretamente */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+
+.gantt-reserva {
+  background-color: #8B4513;
+  color: white;
+  font-size: 12px;
+  font-weight: normal;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 5px;
+  height: 30px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+ // grid-column: var(--inicio) / span var(--duracao); /* Ajusta automaticamente */
+  //width: 100%; /* Faz a reserva ocupar toda a grade */
+ // position: relative;
+}
+
+/* .gantt-reserva2 {
+  background-color: #7a4b2b;
+  color: white;
+
+  // position: absolute;
+ // display: block;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  grid-column: span 1;
+  height: 100%;
+  width: 100%;
+  grid-column: var(--inicio) / span var(--duracao);
+ // z-index: 2;
+
+
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+} */
+
+
+
+.nome-hospede3 {
+  font-weight: normal;
+  text-align: center;
+  width: 100%;
+}
+
+
+.gantt-reserva4 {
+  background-color: #4CAF50;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  grid-column: span 1;
+  border-radius: 5px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+
+
+
+.tooltip:hover {
+  background-color: #45a049;
+}
+
+/* Estilo do texto do tooltip */
+
+
+
+
+
+.tooltip-text {
+  visibility: hidden;
+  background-color: #81aae8;
+  color: #fff;
+  text-align: left;
+  border-radius: 5px;
+  padding: 10px;
+  position: absolute;
+  z-index: 1;
+  bottom: 125%; /* Posiciona o tooltip acima da reserva */
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  width: auto;
+  max-width: 250px;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: nowrap; /* Impede que o nome do hóspede quebre */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+
+.gantt-reserva2:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+.container-fluid {
+  padding: 0 15px;
+}
+.tooltip:hover .tooltip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+.tooltip .tooltip-text::after {
+  content: '';
+  position: absolute;
+  top: 100%; /* Posição da seta */
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #333 transparent transparent transparent;
+}
+
+
+/* Seta do tooltip */
+.tooltip-text::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -10px;
+  border-width: 10px;
+  border-style: solid;
+  border-color: #333 transparent transparent transparent;
+}
+
+/* Estilo do ícone de informação */
+.tooltip-text i {
+  font-size: 16px;
+  margin-bottom: 5px;
+}
+
+
+@media (max-width: 768px) {
+  .gantt-header {
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  }
+
+  .gantt-body {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .gantt-row {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .tooltip-text {
+    max-width: 200px;
+    font-size: 10px;
+  }
+
+  .gantt-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .gantt-header {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+
+  .gantt-body {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .gantt-row {
+    grid-template-columns: 100px 1fr;
+  }
+
+  .tooltip-text {
+    font-size: 8px;
+    max-width: 150px;
+  }
+
+  .gantt-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .gantt-mes {
+    font-size: 16px;
+  }
+}
+
+
+
+
+
+
+
+

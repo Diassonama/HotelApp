@@ -1,0 +1,72 @@
+
+<!-- Header Ultra-Modernizado Cinza -->
+<div class="ultra-modern-header-gray">
+  <!-- Hero Section com Título -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <mat-icon>location_city</mat-icon>
+      </div>
+      <div class="hero-text">
+        <h1 class="hero-title">{{Titulo}}</h1>
+        <p class="hero-subtitle">Critério de pesquisa</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Breadcrumb Moderno -->
+  <div class="breadcrumb-section">
+    <breadcrumb #parent>
+      <nav class="ultra-breadcrumb">
+        <div >
+          <ng-template ngFor let-route [ngForOf]="parent.breadcrumbs">
+            <div class="breadcrumb-item" *ngIf="!route.terminal">
+              <mat-icon class="breadcrumb-icon">folder</mat-icon>
+              <span class="breadcrumb-text">{{ route.displayName }}</span>
+              <mat-icon class="breadcrumb-arrow">chevron_right</mat-icon>
+            </div>
+            <div class="breadcrumb-current" *ngIf="route.terminal">
+              <mat-icon class="current-icon">location_on</mat-icon>
+              <span class="current-text">{{ route.displayName }}</span>
+            </div>
+          </ng-template>
+        </div>
+      </nav>
+    </breadcrumb>
+  </div>
+
+  <!-- Action Bar Modernizada -->
+  <div class="action-bar">
+    <!-- Área de Pesquisa Avançada -->
+    <div class="search-section">
+      <div class="search-group">
+        <div class="search-label">
+          <span>Pesquisar {{Titulo}}</span>
+        </div>
+        <div class="search-input-wrapper">
+          <mat-form-field appearance="outline" class="ultra-search-field">
+            <input matInput
+                   #searchBox
+                   (keyup)="EnviarTexto(searchBox.value)"
+                   placeholder="Digite para buscar..."
+                   type="text"
+                   autocomplete="off">
+            <mat-icon matSuffix class="search-suffix-icon">search</mat-icon>
+          </mat-form-field>
+          <div class="search-border"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área de Ações -->
+    <div class="actions-section">
+      <button mat-raised-button
+              class="ultra-add-btn-gray"
+              (click)="EnviarDataToParent()">
+        <mat-icon class="add-icon">add_circle</mat-icon>
+        <span class="add-text">{{labelButton}}</span>
+      </button>
+    </div>
+  </div>
+</div>
+

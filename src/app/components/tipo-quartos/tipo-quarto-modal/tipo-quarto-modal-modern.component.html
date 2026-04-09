@@ -1,0 +1,438 @@
+<div class="modern-tipo-quarto-form">
+  <!-- Header Moderno -->
+  <div class="modern-modal-header">
+    <div class="modal-header-content">
+      <div class="modal-icon">
+        <mat-icon>hotel</mat-icon>
+      </div>
+      <div class="modal-text">
+        <h2 class="modal-title">{{isEdit ? 'Editar' : 'Novo'}} Tipo de Quarto</h2>
+        <p class="modal-subtitle">{{isEdit ? 'Altere as informações' : 'Configure os valores'}} do tipo de quarto</p>
+      </div>
+    </div>
+    <button mat-icon-button class="modal-close-btn" (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Conteúdo do Formulário -->
+  <form [formGroup]="tipoQuartoForm" (ngSubmit)="onSubmit()">
+    <div class="modern-modal-body">
+
+      <!-- Seção: Informações Básicas -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>info</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações Básicas</h3>
+            <p class="section-subtitle">Identificação e descrição do tipo de quarto</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">hotel</mat-icon>
+              Descrição do Tipo de Quarto
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput
+                       formControlName="Descricao"
+                       placeholder="Ex: Standard, Deluxe, Suite Executive..."
+                       maxlength="100">
+                <mat-error *ngIf="isFieldInvalid('Descricao')">
+                  {{getFieldError('Descricao')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Valores de Diárias -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>calendar_today</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Valores das Diárias</h3>
+            <p class="section-subtitle">Configure os preços por tipo de ocupação</p>
+          </div>
+          <div class="section-actions">
+            <button type="button"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="aplicarValorDiarias()"
+                    class="auto-fill-all-btn">
+              <mat-icon>auto_fix_high</mat-icon>
+              Auto Preencher Tudo
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <!-- Single -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">person</mat-icon>
+              Diária Single
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorDiariaSingle"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorDiariaSingle')">
+                  {{getFieldError('ValorDiariaSingle')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- Double -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">people</mat-icon>
+              Diária Double
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorDiariaDouble"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorDiariaDouble')">
+                  {{getFieldError('ValorDiariaDouble')}}
+                </mat-error>
+              </mat-form-field>
+              <button type="button"
+                      mat-icon-button
+                      color="primary"
+                      (click)="autoFillDouble()"
+                      class="auto-fill-btn"
+                      matTooltip="Calcular baseado no Single (+50%)">
+                <mat-icon>auto_fix_high</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- Triple -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">group</mat-icon>
+              Diária Triple
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorDiariaTriple"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorDiariaTriple')">
+                  {{getFieldError('ValorDiariaTriple')}}
+                </mat-error>
+              </mat-form-field>
+              <button type="button"
+                      mat-icon-button
+                      color="primary"
+                      (click)="autoFillTriple()"
+                      class="auto-fill-btn"
+                      matTooltip="Calcular baseado no Single (+100%)">
+                <mat-icon>auto_fix_high</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- Quádrupla -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">groups</mat-icon>
+              Diária Quádrupla
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorDiariaQuadruple"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorDiariaQuadruple')">
+                  {{getFieldError('ValorDiariaQuadruple')}}
+                </mat-error>
+              </mat-form-field>
+              <button type="button"
+                      mat-icon-button
+                      color="primary"
+                      (click)="autoFillQuadruple()"
+                      class="auto-fill-btn"
+                      matTooltip="Calcular baseado no Single (+150%)">
+                <mat-icon>auto_fix_high</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumo Visual das Diárias -->
+        <div class="pricing-summary-modern" *ngIf="tipoQuartoForm.get('ValorDiariaSingle')?.value > 0">
+          <div class="summary-header">
+            <mat-icon>insights</mat-icon>
+            <span>Resumo de Preços - Diárias</span>
+          </div>
+          <div class="summary-cards">
+            <div class="summary-card">
+              <div class="card-icon"><mat-icon>person</mat-icon></div>
+              <div class="card-content">
+                <span class="card-label">Single</span>
+                <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorDiariaSingle')?.value || 0)}}</span>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="card-icon"><mat-icon>people</mat-icon></div>
+              <div class="card-content">
+                <span class="card-label">Double</span>
+                <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorDiariaDouble')?.value || 0)}}</span>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="card-icon"><mat-icon>group</mat-icon></div>
+              <div class="card-content">
+                <span class="card-label">Triple</span>
+                <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorDiariaTriple')?.value || 0)}}</span>
+              </div>
+            </div>
+            <div class="summary-card">
+              <div class="card-icon"><mat-icon>groups</mat-icon></div>
+              <div class="card-content">
+                <span class="card-label">Quádrupla</span>
+                <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorDiariaQuadruple')?.value || 0)}}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Valores por Hora -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Valores por Hora</h3>
+            <p class="section-subtitle">Configure tarifas para períodos curtos</p>
+          </div>
+          <div class="section-actions">
+            <button type="button"
+                    mat-stroked-button
+                    color="primary"
+                    (click)="aplicarValorHoras()"
+                    class="auto-fill-all-btn">
+              <mat-icon>auto_fix_high</mat-icon>
+              Auto Preencher Horas
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <!-- 1 Hora -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              1 Hora
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorUmaHora"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorUmaHora')">
+                  {{getFieldError('ValorUmaHora')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- 2 Horas -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              2 Horas
+            </label>
+            <div class="input-wrapper-with-action">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorDuasHora"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorDuasHora')">
+                  {{getFieldError('ValorDuasHora')}}
+                </mat-error>
+              </mat-form-field>
+              <button type="button"
+                      mat-icon-button
+                      color="primary"
+                      (click)="autoFillHoras()"
+                      class="auto-fill-btn"
+                      matTooltip="Calcular todas as horas baseado em 1h">
+                <mat-icon>auto_fix_high</mat-icon>
+              </button>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- 3 Horas -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              3 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorTresHora"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorTresHora')">
+                  {{getFieldError('ValorTresHora')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- 4 Horas -->
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">schedule</mat-icon>
+              4 Horas
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorQuatroHora"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorQuatroHora')">
+                  {{getFieldError('ValorQuatroHora')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <!-- Pernoite -->
+          <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">hotel_class</mat-icon>
+              Valor Pernoite
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field currency">
+                <span matPrefix class="currency-prefix">AOA</span>
+                <input matInput
+                       type="number"
+                       step="0.01"
+                       min="0"
+                       formControlName="ValorNoite"
+                       placeholder="0,00">
+                <mat-error *ngIf="isFieldInvalid('ValorNoite')">
+                  {{getFieldError('ValorNoite')}}
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumo Visual das Horas -->
+        <div class="pricing-summary-modern" *ngIf="tipoQuartoForm.get('ValorUmaHora')?.value > 0">
+          <div class="summary-header">
+            <mat-icon>schedule</mat-icon>
+            <span>Resumo de Preços - Por Hora</span>
+          </div>
+          <div class="summary-cards horizontal">
+            <div class="summary-card mini">
+              <span class="card-label">1h</span>
+              <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorUmaHora')?.value || 0)}}</span>
+            </div>
+            <div class="summary-card mini">
+              <span class="card-label">2h</span>
+              <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorDuasHora')?.value || 0)}}</span>
+            </div>
+            <div class="summary-card mini">
+              <span class="card-label">3h</span>
+              <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorTresHora')?.value || 0)}}</span>
+            </div>
+            <div class="summary-card mini">
+              <span class="card-label">4h</span>
+              <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorQuatroHora')?.value || 0)}}</span>
+            </div>
+            <div class="summary-card mini highlight">
+              <span class="card-label">Pernoite</span>
+              <span class="card-value">{{formatarMoeda(tipoQuartoForm.get('ValorNoite')?.value || 0)}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Footer com Ações -->
+    <div class="modern-modal-footer">
+      <div class="footer-actions">
+        <button type="button"
+                mat-stroked-button
+                (click)="onCancel()"
+                class="cancel-btn">
+          <mat-icon>cancel</mat-icon>
+          Cancelar
+        </button>
+
+        <button type="submit"
+                mat-raised-button
+                color="primary"
+                [disabled]="!tipoQuartoForm.valid || isLoading"
+                class="submit-btn">
+          <mat-icon *ngIf="!isLoading">{{isEdit ? 'save' : 'add'}}</mat-icon>
+          <mat-spinner diameter="20" *ngIf="isLoading" class="btn-spinner"></mat-spinner>
+          {{isLoading ? 'Salvando...' : (isEdit ? 'Salvar Alterações' : 'Criar Tipo de Quarto')}}
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

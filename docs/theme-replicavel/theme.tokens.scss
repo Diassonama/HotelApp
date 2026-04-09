@@ -1,0 +1,107 @@
+/* ==========================================================
+   theme.tokens.scss
+   Kit reutilizável de tokens do tema - baseado no GescolarApp
+   ----------------------------------------------------------
+   Uso num projeto novo:
+     @import "./styles/theme.tokens";
+   ========================================================== */
+
+/* ── Tokens base (fallback) ──────────────────────────────── */
+:root {
+  --color-primary:          #3b82f6;
+  --color-primary-hover:    #2563eb;
+  --color-primary-light:    #dbeafe;
+  --color-secondary:        #64748b;
+  --color-accent:           #06b6d4;
+  --color-success:          #22c55e;
+  --color-warning:          #f59e0b;
+  --color-danger:           #ef4444;
+  --color-background:       #f8fafc;
+  --color-surface:          #ffffff;
+  --color-surface-raised:   #f1f5f9;
+  --color-text-main:        #0f172a;
+  --color-text-muted:       #64748b;
+  --color-text-subtle:      #94a3b8;
+  --color-border:           #e2e8f0;
+  --color-border-focus:     #3b82f6;
+}
+
+/* ── Tema: Padrão ────────────────────────────────────────── */
+body.theme-default {
+  --color-primary:          #3b82f6;
+  --color-primary-hover:    #2563eb;
+  --color-primary-light:    #dbeafe;
+  --color-secondary:        #64748b;
+  --color-accent:           #06b6d4;
+  --color-success:          #22c55e;
+  --color-warning:          #f59e0b;
+  --color-danger:           #ef4444;
+  --color-background:       #f8fafc;
+  --color-surface:          #ffffff;
+  --color-surface-raised:   #f1f5f9;
+  --color-text-main:        #0f172a;
+  --color-text-muted:       #64748b;
+  --color-text-subtle:      #94a3b8;
+  --color-border:           #e2e8f0;
+  --color-border-focus:     #3b82f6;
+}
+
+/* ── Tema: Claro ─────────────────────────────────────────── */
+body.theme-light {
+  --color-primary:          #4f46e5;
+  --color-primary-hover:    #4338ca;
+  --color-primary-light:    #e0e7ff;
+  --color-secondary:        #6366f1;
+  --color-accent:           #0ea5e9;
+  --color-success:          #16a34a;
+  --color-warning:          #d97706;
+  --color-danger:           #dc2626;
+  --color-background:       #f0f4ff;
+  --color-surface:          #ffffff;
+  --color-surface-raised:   #e8eeff;
+  --color-text-main:        #1e1b4b;
+  --color-text-muted:       #4338ca;
+  --color-text-subtle:      #a5b4fc;
+  --color-border:           #c7d2fe;
+  --color-border-focus:     #4f46e5;
+}
+
+/* ── Tema: Escuro ────────────────────────────────────────── */
+body.theme-dark {
+  --color-primary:          #a78bfa;
+  --color-primary-hover:    #8b5cf6;
+  --color-primary-light:    #2e1065;
+  --color-secondary:        #38bdf8;
+  --color-accent:           #34d399;
+  --color-success:          #4ade80;
+  --color-warning:          #fbbf24;
+  --color-danger:           #f87171;
+  --color-background:       #080d1a;
+  --color-surface:          #0f172a;
+  --color-surface-raised:   #1e293b;
+  --color-text-main:        #f1f5f9;
+  --color-text-muted:       #94a3b8;
+  --color-text-subtle:      #475569;
+  --color-border:           #1e293b;
+  --color-border-focus:     #a78bfa;
+}
+
+/* ── Tema: Roxo ──────────────────────────────────────────── */
+body.theme-purple {
+  --color-primary:          #7c3aed;
+  --color-primary-hover:    #6d28d9;
+  --color-primary-light:    #ede9fe;
+  --color-secondary:        #a855f7;
+  --color-accent:           #ec4899;
+  --color-success:          #059669;
+  --color-warning:          #d97706;
+  --color-danger:           #e11d48;
+  --color-background:       #f5f3ff;
+  --color-surface:          #ffffff;
+  --color-surface-raised:   #ede9fe;
+  --color-text-main:        #2e1065;
+  --color-text-muted:       #6d28d9;
+  --color-text-subtle:      #a78bfa;
+  --color-border:           #ddd6fe;
+  --color-border-focus:     #7c3aed;
+}

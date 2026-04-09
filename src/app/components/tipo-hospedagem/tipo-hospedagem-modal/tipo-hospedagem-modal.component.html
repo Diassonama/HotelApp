@@ -1,0 +1,143 @@
+<!-- Modal de Tipo de Hospedagem seguindo padrão moderno -->
+<div class="ultra-modern-modal-container">
+  <!-- Modern Modal Header -->
+  <div class="modern-modal-header">
+    <div class="modal-header-content">
+      <div class="modal-icon">
+        <mat-icon>hotel_class</mat-icon>
+      </div>
+      <div class="modal-text">
+        <h2 class="modal-title">{{ isEditMode ? 'Editar Tipo de Hospedagem' : 'Novo Tipo de Hospedagem' }}</h2>
+        <p class="modal-subtitle">Gestão de tipos de hospedagem</p>
+      </div>
+    </div>
+    <button mat-icon-button class="modal-close-btn" (click)="fecharModal()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form [formGroup]="tipoHospedagemForm" (ngSubmit)="salvar()" class="modal-form">
+    <!-- Corpo do Modal Ultra-Modernizado -->
+    <div class="ultra-modern-modal-body">
+      <div class="form-container-modern">
+
+        <!-- Seção Informações Básicas -->
+        <div class="form-section-modern">
+          <div class="section-header">
+            <div class="section-icon">
+              <mat-icon>info</mat-icon>
+            </div>
+            <div class="section-text">
+              <h3 class="section-title">Informações Básicas</h3>
+              <p class="section-subtitle">Identificação e características do tipo de hospedagem</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group-modern">
+              <label class="modern-label">
+               <!--  <mat-icon class="label-icon">hotel_class</mat-icon> -->
+                Descrição
+              </label>
+              <div class="input-wrapper">
+                <mat-form-field appearance="outline" class="modern-field">
+                  <input matInput formControlName="Descricao" placeholder="Ex: Diária, Pernoite, Mensal..." />
+                  <mat-error *ngIf="tipoHospedagemForm.get('Descricao')?.hasError('required')">
+                    Descrição é obrigatória
+                  </mat-error>
+                  <mat-error *ngIf="tipoHospedagemForm.get('Descricao')?.hasError('maxlength')">
+                    Descrição muito longa (máximo 100 caracteres)
+                  </mat-error>
+                </mat-form-field>
+                <div class="input-border"></div>
+              </div>
+            </div>
+
+            <div class="input-group-modern">
+              <label class="modern-label">
+                <mat-icon class="label-icon">attach_money</mat-icon>
+                Valor
+              </label>
+              <div class="input-wrapper">
+                <mat-form-field appearance="outline" class="modern-field">
+                  <span matPrefix class="currency-prefix">AOA </span>
+                  <input matInput formControlName="Valor"
+                         (blur)="formatarMoeda('Valor')"
+                         placeholder="0,00"
+                         type="number"
+                         min="0"
+                         step="0.01" />
+                  <mat-error *ngIf="tipoHospedagemForm.get('Valor')?.hasError('required')">
+                    Valor é obrigatório
+                  </mat-error>
+                  <mat-error *ngIf="tipoHospedagemForm.get('Valor')?.hasError('min')">
+                    Valor deve ser maior ou igual a 0
+                  </mat-error>
+                </mat-form-field>
+                <div class="input-border"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção Informações Adicionais -->
+        <div class="form-section-modern">
+          <div class="section-header">
+            <div class="section-icon">
+              <mat-icon>description</mat-icon>
+            </div>
+            <div class="section-text">
+              <h3 class="section-title">Informações Adicionais</h3>
+              <p class="section-subtitle">Detalhes complementares sobre o tipo de hospedagem</p>
+            </div>
+          </div>
+
+          <div class="info-cards">
+            <div class="info-card">
+              <mat-icon>schedule</mat-icon>
+              <div class="info-content">
+                <h4>Período</h4>
+                <p>Configure o período de cobrança para este tipo de hospedagem</p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <mat-icon>monetization_on</mat-icon>
+              <div class="info-content">
+                <h4>Valor Base</h4>
+                <p>O valor definido será usado como referência para cálculos</p>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <mat-icon>settings</mat-icon>
+              <div class="info-content">
+                <h4>Configuração</h4>
+                <p>Este tipo estará disponível para seleção em reservas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer Ultra-Modernizado -->
+    <div class="ultra-modern-modal-footer">
+      <div class="action-bar">
+        <div class="action-buttons">
+          <button type="button" class="btn-modern btn-secondary" (click)="fecharModal()">
+            <mat-icon>close</mat-icon>
+            <span>Cancelar</span>
+          </button>
+
+          <button type="submit" class="btn-modern btn-primary" [disabled]="tipoHospedagemForm.invalid || salvando">
+            <span *ngIf="salvando" class="spinner-border spinner-border-sm me-2"></span>
+            <mat-icon *ngIf="!salvando">{{ isEditMode ? 'save' : 'add' }}</mat-icon>
+            <span>{{ salvando ? 'Salvando...' : (isEditMode ? 'Atualizar' : 'Guardar') }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

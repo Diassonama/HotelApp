@@ -1,0 +1,338 @@
+.reserva-form-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.form-card {
+  margin-bottom: 20px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+
+  mat-card-header {
+    background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+    color: white;
+    padding: 24px;
+    margin: -24px -24px 24px -24px;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    mat-card-subtitle {
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+  }
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 32px 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e0e0e0;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #424242;
+    font-weight: 600;
+
+    mat-icon {
+      color: #1e88e5;
+    }
+  }
+
+  .add-button {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-weight: 500;
+
+    &:hover {
+      background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    }
+
+    mat-icon {
+      margin-right: 4px;
+    }
+  }
+}
+
+.form-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+
+  .form-field {
+    flex: 1;
+    min-width: 250px;
+
+    &.half-width {
+      flex: 0 0 calc(50% - 8px);
+    }
+
+    &.third-width {
+      flex: 0 0 calc(33.333% - 11px);
+    }
+  }
+}
+
+.checkbox-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-top: 16px;
+
+  mat-checkbox {
+    .mat-checkbox-label {
+      font-weight: 500;
+    }
+  }
+}
+
+.apartamentos-container {
+  .apartamento-card {
+    margin-bottom: 24px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+
+    &:hover {
+      border-color: #1e88e5;
+      box-shadow: 0 4px 12px rgba(30, 136, 229, 0.2);
+    }
+
+    mat-card-header {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      color: #424242;
+      padding: 16px 24px;
+      margin: -16px -24px 16px -24px;
+
+      .apartamento-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+
+        mat-icon {
+          color: #1e88e5;
+          margin-right: 8px;
+        }
+
+        .remove-button {
+          background: #f44336;
+          color: white;
+          width: 36px;
+          height: 36px;
+
+          &:hover {
+            background: #d32f2f;
+            transform: scale(1.1);
+          }
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+          }
+        }
+      }
+    }
+
+    .apartamento-content {
+      padding: 24px;
+    }
+  }
+}
+
+.summary-card {
+  background: linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%);
+  border: 2px solid #4caf50;
+  margin-top: 32px;
+
+  mat-card-header {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: white;
+    padding: 16px 24px;
+    margin: -16px -24px 16px -24px;
+
+    mat-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 600;
+      margin: 0;
+    }
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(76, 175, 80, 0.2);
+
+    &:last-child {
+      border-bottom: none;
+      padding-top: 16px;
+    }
+
+    .summary-label {
+      font-weight: 500;
+      color: #2e7d32;
+    }
+
+    .summary-value {
+      font-weight: 600;
+      color: #1b5e20;
+
+      &.total-amount {
+        font-size: 20px;
+        color: #4caf50;
+      }
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 24px;
+  background: #f8f9fa;
+  margin: 24px -24px -24px -24px;
+
+  button {
+    min-width: 120px;
+    height: 48px;
+    border-radius: 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    &[color="primary"] {
+      background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: linear-gradient(135deg, #1565c0 0%, #0d47a1 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(30, 136, 229, 0.4);
+      }
+
+      &:disabled {
+        background: #bdbdbd;
+        color: #757575;
+      }
+    }
+
+    &[color="basic"] {
+      background: white;
+      color: #757575;
+      border: 2px solid #e0e0e0;
+
+      &:hover {
+        background: #f5f5f5;
+        border-color: #bdbdbd;
+      }
+    }
+
+    mat-icon {
+      margin-right: 8px;
+    }
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  .reserva-form-container {
+    padding: 10px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 12px;
+
+    .form-field {
+      min-width: 100%;
+    }
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .apartamento-card {
+    .apartamento-title {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+  }
+
+  .form-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+// Melhorias visuais para Material Design
+::ng-deep {
+  .mat-form-field-appearance-outline {
+    .mat-form-field-outline {
+      border-radius: 8px;
+    }
+
+    &.mat-focused .mat-form-field-outline-thick {
+      border-color: #1e88e5;
+    }
+  }
+
+  .mat-checkbox-checked .mat-checkbox-background {
+    background-color: #1e88e5;
+  }
+
+  .mat-select-panel {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .mat-snack-bar-container {
+    border-radius: 8px;
+  }
+}

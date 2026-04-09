@@ -1,0 +1,315 @@
+<div class="lavandaria-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">view_list</mat-icon>
+        <div class="title-info">
+          <h1>Gestão de Peças - Lavandaria</h1>
+          <p class="subtitle">Controle todas as peças e clientes</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          mat-raised-button
+          color="primary"
+          routerLink="/lavandaria/nova">
+          <mat-icon>add</mat-icon>
+          Nova Peça
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <mat-card class="filters-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>filter_list</mat-icon>
+          Filtros
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="filters-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Cliente/Hóspede</mat-label>
+            <mat-select
+              [(value)]="filtros.cliente"
+              (selectionChange)="onClienteChange()">
+              <mat-option value="">Todos os clientes</mat-option>
+              <mat-option
+                *ngFor="let cliente of clientes; trackBy: trackByCliente"
+                [value]="cliente.id.toString()">
+                {{ cliente.nome }}
+                <span class="cliente-quarto" *ngIf="cliente.quarto">- Quarto {{ cliente.quarto }}</span>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select [(value)]="filtros.status" (selectionChange)="aplicarFiltros()">
+              <mat-option value="">Todos</mat-option>
+              <mat-option value="pendente">Pendente</mat-option>
+              <mat-option value="em-processo">Em Processo</mat-option>
+              <mat-option value="finalizado">Finalizado</mat-option>
+              <mat-option value="entregue">Entregue</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Buscar</mat-label>
+            <input
+              matInput
+              [(ngModel)]="filtros.busca"
+              (input)="aplicarFiltros()"
+              placeholder="Ficha, nome, cor...">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data Início</mat-label>
+            <input
+              matInput
+              type="date"
+              [(ngModel)]="filtros.dataInicio"
+              (change)="aplicarFiltros()">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Data Fim</mat-label>
+            <input
+              matInput
+              type="date"
+              [(ngModel)]="filtros.dataFim"
+              (change)="aplicarFiltros()">
+          </mat-form-field>
+
+          <div class="filter-actions">
+            <button
+              mat-stroked-button
+              (click)="limparFiltros()">
+              <mat-icon>clear</mat-icon>
+              Limpar
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Resumo -->
+  <div class="summary-section" *ngIf="pecasFiltradas.length > 0">
+    <div class="summary-cards">
+      <div class="summary-card">
+        <mat-icon>view_list</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ pecasFiltradas.length }}</span>
+          <span class="summary-label">Total de Peças</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <mat-icon>euro</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ formatarMoeda(pecasFiltradas.reduce((sum, p) => sum + p.valorEstimado, 0)) }}</span>
+          <span class="summary-label">Valor Total</span>
+        </div>
+      </div>
+
+      <div class="summary-card" *ngIf="clienteSelecionado">
+        <mat-icon>person</mat-icon>
+        <div class="summary-info">
+          <span class="summary-value">{{ clienteSelecionado.nome }}</span>
+          <span class="summary-label">Cliente Selecionado</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ações em massa -->
+    <div class="bulk-actions">
+      <button
+        mat-raised-button
+        color="accent"
+        (click)="gerarRelatorioGeral()"
+        [disabled]="gerandoPDF">
+        <mat-icon>picture_as_pdf</mat-icon>
+        Relatório Geral
+      </button>
+
+      <button
+        mat-raised-button
+        color="accent"
+        (click)="gerarRelatorioCliente()"
+        [disabled]="!clienteSelecionado || gerandoPDF">
+        <mat-icon>person</mat-icon>
+        Relatório do Cliente
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabela -->
+  <div class="table-section">
+    <mat-card class="table-card">
+      <mat-card-content>
+        <div class="table-container">
+          <table mat-table [dataSource]="pecasFiltradas" class="pecas-table">
+
+            <!-- Coluna Ficha -->
+            <ng-container matColumnDef="numeroFicha">
+              <th mat-header-cell *matHeaderCellDef>Ficha</th>
+              <td mat-cell *matCellDef="let peca">
+                <span class="ficha-numero">{{ peca.numeroFicha }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Cliente -->
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="cliente-info">
+                  <span class="cliente-nome">{{ getClienteNome(peca.clienteId) }}</span>
+                  <span class="cliente-quarto" *ngIf="clientes.find(c => c.id === peca.clienteId)?.quarto">
+                    Quarto {{ clientes.find(c => c.id === peca.clienteId)?.quarto }}
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Nome -->
+            <ng-container matColumnDef="nome">
+              <th mat-header-cell *matHeaderCellDef>Peça</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="peca-info">
+                  <span class="peca-nome">{{ peca.nome }}</span>
+                  <span class="peca-marca" *ngIf="peca.marca">{{ peca.marca }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Cor -->
+            <ng-container matColumnDef="cor">
+              <th mat-header-cell *matHeaderCellDef>Cor</th>
+              <td mat-cell *matCellDef="let peca">
+                <span class="cor-badge">{{ peca.cor }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Tamanho -->
+            <ng-container matColumnDef="tamanho">
+              <th mat-header-cell *matHeaderCellDef>Tamanho</th>
+              <td mat-cell *matCellDef="let peca">{{ peca.tamanho }}</td>
+            </ng-container>
+
+            <!-- Coluna Categoria -->
+            <ng-container matColumnDef="categoria">
+              <th mat-header-cell *matHeaderCellDef>Categoria</th>
+              <td mat-cell *matCellDef="let peca">{{ peca.categoria }}</td>
+            </ng-container>
+
+            <!-- Coluna Prioridade -->
+            <ng-container matColumnDef="prioridade">
+              <th mat-header-cell *matHeaderCellDef>Prioridade</th>
+              <td mat-cell *matCellDef="let peca">
+                <span
+                  class="prioridade-badge"
+                  [style.background-color]="getPrioridadeColor(peca.prioridade)">
+                  {{ peca.prioridade }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Valor -->
+            <ng-container matColumnDef="valorEstimado">
+              <th mat-header-cell *matHeaderCellDef>Valor</th>
+              <td mat-cell *matCellDef="let peca">
+                <span class="valor">{{ formatarMoeda(peca.valorEstimado) }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Data -->
+            <ng-container matColumnDef="dataEntrada">
+              <th mat-header-cell *matHeaderCellDef>Data Entrada</th>
+              <td mat-cell *matCellDef="let peca">{{ formatarData(peca.dataEntrada) }}</td>
+            </ng-container>
+
+            <!-- Coluna Status -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let peca">
+                <mat-select
+                  [value]="peca.status"
+                  (selectionChange)="atualizarStatus(peca, $event.value)"
+                  class="status-select">
+                  <mat-option value="pendente">Pendente</mat-option>
+                  <mat-option value="em-processo">Em Processo</mat-option>
+                  <mat-option value="finalizado">Finalizado</mat-option>
+                  <mat-option value="entregue">Entregue</mat-option>
+                </mat-select>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Ações -->
+            <ng-container matColumnDef="acoes">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="acoes-cell">
+                  <button
+                    mat-icon-button
+                    (click)="editarPeca(peca)"
+                    matTooltip="Editar">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    (click)="gerarTicketPeca(peca)"
+                    [disabled]="gerandoPDF"
+                    matTooltip="Ticket PDF">
+                    <mat-icon>local_printshop</mat-icon>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    (click)="gerarNotaFiscalPeca(peca)"
+                    [disabled]="gerandoPDF || !peca.clienteId"
+                    matTooltip="Nota Fiscal PDF">
+                    <mat-icon>description</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+
+          <!-- Loading -->
+          <div class="loading-container" *ngIf="carregandoPecas">
+            <mat-spinner></mat-spinner>
+            <p>Carregando peças...</p>
+          </div>
+
+          <!-- Sem dados -->
+          <div class="no-data-container" *ngIf="!carregandoPecas && pecasFiltradas.length === 0">
+            <mat-icon>inbox</mat-icon>
+            <h3>Nenhuma peça encontrada</h3>
+            <p>Não há peças que correspondam aos filtros aplicados.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="gerandoPDF">
+    <div class="loading-content">
+      <mat-spinner diameter="60"></mat-spinner>
+      <h3>Gerando PDF</h3>
+      <p>Aguarde enquanto o documento é gerado...</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,269 @@
+### ========================================
+### CONTAS A PAGAR E RECEBER - API Testing
+### Base URL: http://localhost:5055
+### ========================================
+
+@baseUrl = http://localhost:5055
+@token = Bearer YOUR_TOKEN_HERE
+
+### ========================================
+### CONTAS A PAGAR
+### ========================================
+
+### 1. Criar Conta a Pagar
+POST {{baseUrl}}/api/Contas/pagar
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 1,
+  "fornecedorNome": "Fornecedor Teste Ltda",
+  "valor": 5000.00,
+  "vencimento": "2026-02-28",
+  "documento": "CP0001",
+  "observacao": "Pagamento de serviços de manutenção"
+}
+
+### 2. Listar Contas a Pagar Pendentes
+GET {{baseUrl}}/api/Contas/pagar/pendentes
+Authorization: {{token}}
+
+### 3. Pagar Conta a Pagar (ID = 1)
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 2500.00,
+  "tipoPagamentosId": 1,
+  "caixasId": 1,
+  "planoDeContasId": 1,
+  "observacao": "Pagamento parcial - 50%",
+  "utilizadoresId": "user-123"
+}
+
+### 4. Pagar Conta a Pagar Completo (ID = 2)
+POST {{baseUrl}}/api/Contas/pagar/2/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 5000.00,
+  "tipoPagamentosId": 2,
+  "caixasId": 1,
+  "planoDeContasId": 2,
+  "observacao": "Pagamento total",
+  "utilizadoresId": "user-123"
+}
+
+### ========================================
+### CONTAS A RECEBER
+### ========================================
+
+### 5. Criar Conta a Receber (com Check-in)
+POST {{baseUrl}}/api/Contas/receber
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 1,
+  "checkinId": 10,
+  "valor": 15000.00,
+  "vencimento": "2026-03-15",
+  "documento": "CR0001",
+  "observacao": "Hospedagem empresarial - 5 diárias"
+}
+
+### 6. Criar Conta a Receber (sem Check-in)
+POST {{baseUrl}}/api/Contas/receber
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 2,
+  "valor": 8000.00,
+  "vencimento": "2026-02-20",
+  "documento": "CR0002",
+  "observacao": "Serviços diversos"
+}
+
+### 7. Listar Contas a Receber por Empresa (ID = 1)
+GET {{baseUrl}}/api/Contas/receber/empresa/1
+Authorization: {{token}}
+
+### 8. Buscar Conta a Receber por Check-in (ID = 10)
+GET {{baseUrl}}/api/Contas/receber/checkin/10
+Authorization: {{token}}
+
+### 9. Receber Pagamento de Conta a Receber (ID = 1)
+POST {{baseUrl}}/api/Contas/receber/1/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 7500.00,
+  "tipoPagamentosId": 1,
+  "caixasId": 1,
+  "planoDeContasId": 1,
+  "observacao": "Recebimento parcial - 50%",
+  "utilizadoresId": "user-123"
+}
+
+### 10. Receber Pagamento Completo (ID = 2)
+POST {{baseUrl}}/api/Contas/receber/2/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 8000.00,
+  "tipoPagamentosId": 2,
+  "caixasId": 1,
+  "planoDeContasId": 2,
+  "observacao": "Recebimento total",
+  "utilizadoresId": "user-123"
+}
+
+### ========================================
+### CENÁRIOS DE TESTE
+### ========================================
+
+### Cenário 1: Criar conta a pagar sem empresa
+POST {{baseUrl}}/api/Contas/pagar
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "fornecedorNome": "Fornecedor Autônomo",
+  "valor": 1200.00,
+  "vencimento": "2026-02-10",
+  "documento": "CP0003",
+  "observacao": "Serviços freelance"
+}
+
+### Cenário 2: Criar conta com vencimento passado
+POST {{baseUrl}}/api/Contas/pagar
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 3,
+  "fornecedorNome": "Fornecedor Atrasado",
+  "valor": 3000.00,
+  "vencimento": "2026-01-15",
+  "documento": "CP0004",
+  "observacao": "Conta vencida"
+}
+
+### Cenário 3: Pagamento parcial múltiplo
+# Primeiro pagamento
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 1000.00,
+  "tipoPagamentosId": 1,
+  "caixasId": 1,
+  "planoDeContasId": 1,
+  "observacao": "1º pagamento",
+  "utilizadoresId": "user-123"
+}
+
+###
+# Segundo pagamento
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 1500.00,
+  "tipoPagamentosId": 1,
+  "caixasId": 1,
+  "planoDeContasId": 1,
+  "observacao": "2º pagamento",
+  "utilizadoresId": "user-123"
+}
+
+### Cenário 4: Criar conta a receber vinculada a checkout
+POST {{baseUrl}}/api/Contas/receber
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 1,
+  "checkinId": 25,
+  "valor": 25000.00,
+  "vencimento": "2026-02-28",
+  "documento": "CR0005",
+  "observacao": "Checkout - Hospedagem de 10 pessoas por 3 dias"
+}
+
+### ========================================
+### TESTES DE VALIDAÇÃO
+### ========================================
+
+### Teste: Valor inválido (negativo)
+POST {{baseUrl}}/api/Contas/pagar
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "fornecedorNome": "Teste Validação",
+  "valor": -100.00,
+  "documento": "CP9999",
+  "observacao": "Teste de validação - deve falhar"
+}
+
+### Teste: Pagamento maior que saldo
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "valor": 999999.00,
+  "tipoPagamentosId": 1,
+  "caixasId": 1,
+  "planoDeContasId": 1,
+  "observacao": "Teste - deve falhar",
+  "utilizadoresId": "user-123"
+}
+
+### Teste: Empresa inexistente
+POST {{baseUrl}}/api/Contas/receber
+Content-Type: application/json
+Authorization: {{token}}
+
+{
+  "empresaId": 99999,
+  "valor": 1000.00,
+  "documento": "CR9999",
+  "observacao": "Teste - deve falhar"
+}
+
+### ========================================
+### QUERIES ÚTEIS
+### ========================================
+
+### Listar todas as pendentes de empresa específica
+GET {{baseUrl}}/api/Contas/receber/empresa/1
+Authorization: {{token}}
+
+### Verificar conta de um checkin específico
+GET {{baseUrl}}/api/Contas/receber/checkin/10
+Authorization: {{token}}
+
+### Ver todas as contas a pagar pendentes
+GET {{baseUrl}}/api/Contas/pagar/pendentes
+Authorization: {{token}}
+
+### ========================================
+### NOTAS
+### ========================================
+# 1. Substitua {{token}} pelo token JWT válido
+# 2. Ajuste os IDs conforme seu banco de dados
+# 3. TipoPagamentosId: 1=Dinheiro, 2=Cartão, 3=Transferência (verifique seu banco)
+# 4. CaixasId: ID do caixa aberto atual
+# 5. PlanoDeContasId: ID do plano de contas apropriado
+# 6. UtilizadoresId: ID do usuário autenticado
+# 7. Vencimento no formato: "YYYY-MM-DD"
+# 8. Valores decimais com ponto: 1000.50

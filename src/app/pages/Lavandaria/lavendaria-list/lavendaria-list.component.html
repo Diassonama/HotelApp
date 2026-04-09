@@ -1,0 +1,130 @@
+<div class="lavandaria-list-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-title">
+        <mat-icon class="header-icon">view_list</mat-icon>
+        <div class="title-info">
+          <h1>Lista de Peças</h1>
+          <p class="subtitle">Gerencie todas as peças da lavandaria</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button mat-raised-button color="primary" routerLink="/lavandaria/nova">
+          <mat-icon>add</mat-icon>
+          Nova Peça
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo -->
+  <div class="content-section">
+    <mat-card class="table-card">
+      <mat-card-content>
+        <div class="table-container">
+          <!-- CORRIGIR: Usar dataSource em vez de pecas -->
+          <table mat-table [dataSource]="dataSource" class="pecas-table">
+
+            <!-- Coluna Ficha -->
+            <ng-container matColumnDef="numeroFicha">
+              <th mat-header-cell *matHeaderCellDef>Ficha</th>
+              <td mat-cell *matCellDef="let peca">
+                <strong>{{ peca.numeroFicha }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Cliente -->
+            <ng-container matColumnDef="cliente">
+              <th mat-header-cell *matHeaderCellDef>Cliente</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="cliente-info">
+                  <div class="cliente-nome">{{ peca.cliente }}</div>
+                  <div class="cliente-quarto">Quarto {{ peca.quarto }}</div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Peça -->
+            <ng-container matColumnDef="peca">
+              <th mat-header-cell *matHeaderCellDef>Peça</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="peca-info">
+                  <div class="peca-nome">{{ peca.peca }}</div>
+                  <div class="peca-cor">{{ peca.cor }}</div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Status -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let peca">
+                <span
+                  class="status-badge"
+                  [style.background-color]="getStatusColor(peca.status)">
+                  {{ peca.status }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Valor -->
+            <ng-container matColumnDef="valor">
+              <th mat-header-cell *matHeaderCellDef>Valor</th>
+              <td mat-cell *matCellDef="let peca">
+                <strong>{{ formatarMoeda(peca.valor) }}</strong>
+              </td>
+            </ng-container>
+
+            <!-- Coluna Ações -->
+            <ng-container matColumnDef="acoes">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let peca">
+                <div class="acoes-cell">
+                  <button
+                    mat-icon-button
+                    (click)="editarPeca(peca)"
+                    matTooltip="Editar">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    (click)="gerarPDF(peca)"
+                    matTooltip="Gerar PDF">
+                    <mat-icon>picture_as_pdf</mat-icon>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    color="warn"
+                    (click)="excluirPeca(peca)"
+                    matTooltip="Excluir">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+
+          <!-- Loading -->
+          <div class="loading-container" *ngIf="loading">
+            <mat-spinner></mat-spinner>
+            <p>Carregando peças...</p>
+          </div>
+
+          <!-- Sem dados -->
+          <div class="no-data-container" *ngIf="!loading && dataSource.data.length === 0">
+            <mat-icon>inbox</mat-icon>
+            <h3>Nenhuma peça encontrada</h3>
+            <p>Não há peças cadastradas no momento.</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

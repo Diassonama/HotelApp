@@ -1,0 +1,502 @@
+/**
+ * 🎨 Segunda Via Recibo Component Styles
+ * Baseado no caixa-pesquisa.component com adaptações específicas
+ */
+
+.modal-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 450px;
+  max-height: 90vh;
+  width: 100%;
+  max-width: 700px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+// 📋 Header Styles
+.modal-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 1.5rem 2rem;
+  border-bottom: none;
+  color: white;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .header-icon {
+      .primary-icon {
+        font-size: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        opacity: 0.9;
+      }
+    }
+
+    .header-text {
+      .modal-title {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: white;
+      }
+
+      .modal-subtitle {
+        margin: 0.25rem 0 0 0;
+        font-size: 0.875rem;
+        opacity: 0.9;
+        color: rgba(255, 255, 255, 0.9);
+      }
+    }
+  }
+
+  .btn-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: scale(1.1);
+    }
+
+    mat-icon {
+      font-size: 1.2rem;
+    }
+  }
+}
+
+// 📝 Body Styles
+.modal-body {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+  background: #f8fafc;
+}
+
+.form-card {
+  background: white;
+  border-radius: 8px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+}
+
+// 🎯 Form Sections
+.form-section {
+  margin-bottom: 2rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #e2e8f0;
+
+    .section-icon {
+      color: #667eea;
+      font-size: 1.5rem;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: #2d3748;
+    }
+  }
+}
+
+// 🔢 Check-in Input Styles
+.form-group {
+  margin-bottom: 1.5rem;
+
+  .form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: 0.5rem;
+
+    .label-icon {
+      font-size: 1rem;
+      color: #667eea;
+    }
+
+    .required {
+      color: #e53e3e;
+      font-weight: 600;
+    }
+  }
+
+  .modern-input {
+    width: 100%;
+
+    ::ng-deep .mat-form-field-appearance-outline {
+      .mat-form-field-outline {
+        border-radius: 8px;
+      }
+
+      .mat-form-field-outline-thick {
+        border-width: 2px;
+      }
+
+      &.mat-focused .mat-form-field-outline-thick {
+        border-color: #667eea;
+      }
+    }
+  }
+}
+
+// 🔍 Check-in Preview Styles
+.checkin-preview {
+  background: linear-gradient(135deg, #48bb7820 0%, #38a16920 100%);
+  border: 1px solid #48bb7840;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+
+    mat-icon {
+      color: #48bb78;
+      font-size: 1rem;
+    }
+
+    span {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: #2d3748;
+    }
+  }
+
+  .preview-content {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    .checkin-icon {
+      color: #667eea;
+      font-size: 1.5rem;
+    }
+
+    .checkin-number {
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 1.125rem;
+    }
+  }
+}
+
+// ℹ️ Info Styles
+.report-info {
+  background: linear-gradient(135deg, #3182ce20 0%, #2c5aa020 100%);
+  border: 1px solid #3182ce40;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+
+  .info-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .info-icon {
+      color: #3182ce;
+      font-size: 1.25rem;
+    }
+
+    h4 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #2d3748;
+    }
+  }
+
+  .info-content {
+    display: grid;
+    gap: 0.75rem;
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      mat-icon {
+        color: #3182ce;
+        font-size: 1rem;
+      }
+
+      span {
+        color: #4a5568;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+// 💡 Tips Styles
+.form-tips {
+  background: linear-gradient(135deg, #ed8f3320 0%, #d69e2e20 100%);
+  border: 1px solid #ed8f3340;
+  border-radius: 8px;
+  padding: 1.5rem;
+
+  .tips-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #2d3748;
+
+    mat-icon {
+      color: #ed8f33;
+      font-size: 1.25rem;
+    }
+  }
+
+  .tips-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+
+    li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+
+      mat-icon {
+        color: #48bb78;
+        font-size: 1rem;
+        margin-top: 0.125rem;
+      }
+
+      font-size: 0.875rem;
+      color: #4a5568;
+      line-height: 1.4;
+    }
+  }
+}
+
+// 🦶 Footer Styles
+.modal-footer {
+  background: white;
+  border-top: 1px solid #e2e8f0;
+  padding: 1.5rem 2rem;
+
+  .footer-content {
+    margin-bottom: 1rem;
+
+    .form-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+
+      &.warning {
+        background: #fed7d7;
+        color: #c53030;
+        border: 1px solid #feb2b2;
+      }
+
+      &.success {
+        background: #c6f6d5;
+        color: #276749;
+        border: 1px solid #9ae6b4;
+      }
+
+      .status-icon {
+        font-size: 1rem;
+
+        &.warning {
+          color: #c53030;
+        }
+
+        &.success {
+          color: #48bb78;
+        }
+      }
+    }
+  }
+
+  .button-group {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 6px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 140px;
+      justify-content: center;
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      &.btn-secondary {
+        background: #e2e8f0;
+        color: #4a5568;
+
+        &:hover:not(:disabled) {
+          background: #cbd5e0;
+        }
+      }
+
+      &.btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+
+        &:hover:not(:disabled) {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        &.loading {
+          pointer-events: none;
+        }
+      }
+
+      mat-icon {
+        font-size: 1.125rem;
+      }
+    }
+  }
+}
+
+// 🔄 Loading Overlay
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+
+  .loading-content {
+    text-align: center;
+    padding: 2rem;
+
+    p {
+      margin: 1rem 0 0.5rem 0;
+      font-weight: 500;
+      color: #2d3748;
+    }
+
+    small {
+      color: #718096;
+    }
+  }
+}
+
+// 📱 Responsive Design
+@media (max-width: 768px) {
+  .modal-container {
+    max-width: 95vw;
+    max-height: 95vh;
+  }
+
+  .modal-header {
+    padding: 1rem 1.5rem;
+
+    .header-content {
+      .header-icon .primary-icon {
+        font-size: 2rem;
+        width: 2rem;
+        height: 2rem;
+      }
+
+      .header-text {
+        .modal-title {
+          font-size: 1.25rem;
+        }
+
+        .modal-subtitle {
+          font-size: 0.8rem;
+        }
+      }
+    }
+  }
+
+  .modal-body {
+    padding: 1.5rem;
+  }
+
+  .form-card {
+    padding: 1rem;
+  }
+
+  .modal-footer {
+    padding: 1rem 1.5rem;
+
+    .button-group {
+      flex-direction: column;
+
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+}
+
+// 🎨 Error Styles
+::ng-deep .mat-error {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+
+  .error-icon {
+    font-size: 0.875rem;
+  }
+}
+
+// 🔧 Material Form Field Customization
+::ng-deep .mat-form-field-wrapper {
+  padding-bottom: 0;
+}

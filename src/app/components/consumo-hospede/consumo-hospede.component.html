@@ -1,0 +1,563 @@
+<div class="app-content content">
+  <!-- Header da página -->
+  <div class="hero-header">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <mat-icon>restaurant</mat-icon>
+      </div>
+      <div class="hero-text">
+        <h1 class="hero-title">Lançamento de Consumo</h1>
+        <p class="hero-subtitle">Registre consumo do frigobar e restaurante dos hóspedes</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container principal -->
+  <div class="consumo-container">
+    <div class="content-grid">
+
+      <!-- Painel de Seleção -->
+      <div class="selection-panel">
+        <div class="section-card">
+          <div class="card-header-modern">
+            <div class="header-icon">
+              <mat-icon>person_search</mat-icon>
+            </div>
+            <div class="header-text">
+              <h3 class="section-title">Seleção do Cliente</h3>
+              <p class="section-subtitle">Escolha entre hóspede ou cliente diverso - Venda: {{numeroVenda}}</p>
+            </div>
+          </div>
+
+          <div class="card-body-modern">
+            <form [formGroup]="selecaoForm" class="selection-form">
+              <div class="form-grid">
+                <!-- Tipo de Seleção -->
+                <div class="input-group-modern full-width">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">group</mat-icon>
+                    Tipo de Cliente
+                  </label>
+                  <div class="radio-group">
+                    <mat-radio-group formControlName="tipoSelecao" class="modern-radio-group">
+                      <mat-radio-button value="hospede" class="radio-option">
+                        <div class="radio-content">
+                          <mat-icon>hotel</mat-icon>
+                          <span>Hóspede</span>
+                        </div>
+                      </mat-radio-button>
+                      <mat-radio-button value="cliente" class="radio-option">
+                        <div class="radio-content">
+                          <mat-icon>person</mat-icon>
+                          <span>Cliente Diverso</span>
+                        </div>
+                      </mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                </div>
+
+                <!-- Seleção de Apartamento (apenas para hóspedes) -->
+                <div class="input-group-modern" *ngIf="isTipoHospede">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">hotel</mat-icon>
+                    Apartamento
+                  </label>
+                  <div class="select-wrapper">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-select formControlName="apartamentoId" placeholder="Selecione o apartamento">
+                        <mat-option *ngFor="let apt of apartamentos" [value]="apt.id">
+                          Apt. {{apt.numero}} - {{apt.tipoApartamento}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <!-- Seleção de Hóspede (apenas para hóspedes) -->
+                <div class="input-group-modern" *ngIf="isTipoHospede">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">person</mat-icon>
+                    Hóspede
+                  </label>
+                  <div class="select-wrapper">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-select formControlName="hospedeId" placeholder="Selecione o hóspede"
+                                  [disabled]="!hospedes.length">
+                        <mat-option *ngFor="let hospede of hospedes" [value]="hospede.id">
+                          {{hospede.nome}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <!-- Seleção de Cliente Diverso (apenas para clientes) -->
+                <div class="input-group-modern" *ngIf="isTipoCliente">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">person</mat-icon>
+                    Cliente
+                  </label>
+                  <div class="select-wrapper">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-select formControlName="clienteId" placeholder="Selecione um cliente">
+                        <mat-option *ngFor="let cliente of clientes" [value]="cliente.id">
+                          {{cliente.nome}} - {{cliente.tipo}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Informações da seleção atual -->
+              <div class="hospede-info" *ngIf="hospedeAtual">
+                <div class="info-card">
+                  <div class="info-header">
+                    <mat-icon>person</mat-icon>
+                    <span>{{hospedeAtual.nome}}</span>
+                  </div>
+                  <div class="info-details">
+                    <span><mat-icon>hotel</mat-icon> Apt. {{apartamentoAtual?.numero}}</span>
+                    <span><mat-icon>category</mat-icon> {{apartamentoAtual?.tipoApartamento}}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hospede-info" *ngIf="clienteAtual">
+                <div class="info-card">
+                  <div class="info-header">
+                    <mat-icon>person</mat-icon>
+                    <span>{{clienteAtual.nome}}</span>
+                  </div>
+                  <div class="info-details">
+                    <span><mat-icon>business</mat-icon> {{clienteAtual.tipo}}</span>
+                    <span><mat-icon>phone</mat-icon> {{clienteAtual.telefone}}</span>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Configurações de Consumo -->
+        <div class="section-card">
+          <div class="card-header-modern">
+            <div class="header-icon">
+              <mat-icon>settings</mat-icon>
+            </div>
+            <div class="header-text">
+              <h3 class="section-title">Configurações</h3>
+              <p class="section-subtitle">Tipo e forma de pagamento</p>
+            </div>
+          </div>
+
+          <div class="card-body-modern">
+            <form [formGroup]="consumoForm">
+              <div class="form-grid">
+                <div class="input-group-modern">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">category</mat-icon>
+                    Tipo de Consumo
+                  </label>
+                  <div class="radio-group">
+                    <mat-radio-group formControlName="tipoConsumo" class="modern-radio-group">
+                      <mat-radio-button value="frigobar" class="radio-option">
+                        <div class="radio-content">
+                          <mat-icon>kitchen</mat-icon>
+                          <span>Frigobar</span>
+                        </div>
+                      </mat-radio-button>
+                      <mat-radio-button value="restaurante" class="radio-option">
+                        <div class="radio-content">
+                          <mat-icon>restaurant</mat-icon>
+                          <span>Restaurante</span>
+                        </div>
+                      </mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                </div>
+
+                <div class="input-group-modern">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">payment</mat-icon>
+                    Forma de Pagamento
+                    <span *ngIf="isTipoCliente" class="payment-note">(Clientes sempre à vista)</span>
+                  </label>
+                  <div class="radio-group">
+                    <mat-radio-group formControlName="formaPagamento"
+                                     class="modern-radio-group"
+                                     [class.disabled]="isFormaPagamentoDisabled">
+                      <mat-radio-button value="fiado"
+                                        class="radio-option"
+                                        [disabled]="isFormaPagamentoDisabled">
+                        <div class="radio-content">
+                          <mat-icon>schedule</mat-icon>
+                          <span>Fiado (Checkout)</span>
+                        </div>
+                      </mat-radio-button>
+                      <mat-radio-button value="avista"
+                                        class="radio-option"
+                                        [disabled]="isFormaPagamentoDisabled">
+                        <div class="radio-content">
+                          <mat-icon>payment</mat-icon>
+                          <span>À vista</span>
+                        </div>
+                      </mat-radio-button>
+                    </mat-radio-group>
+                  </div>
+                </div>
+              </div>
+
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">note</mat-icon>
+                  Observações
+                </label>
+                <div class="textarea-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <textarea matInput formControlName="observacoes" rows="3"
+                              placeholder="Observações sobre o consumo..."></textarea>
+                  </mat-form-field>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Painel de Produtos -->
+      <div class="products-panel">
+        <!-- Tabela de Lançamento de Produtos -->
+        <div class="section-card lancamento-card-fixed">
+          <div class="card-header-modern">
+            <div class="header-icon">
+              <mat-icon>inventory_2</mat-icon>
+            </div>
+            <div class="header-text">
+              <h3 class="section-title">Lançamento de Produtos</h3>
+              <p class="section-subtitle">{{carrinhoConsumo.length}} produtos selecionados</p>
+            </div>
+            <div class="header-actions">
+              <button mat-raised-button color="primary"
+                      (click)="abrirModalProdutos()"
+                      class="btn-add-products-main">
+                <mat-icon>add_shopping_cart</mat-icon>
+                Adicionar Produtos
+              </button>
+            </div>
+          </div>          <div class="card-body-modern">
+            <!-- Tabela de produtos para lançamento -->
+            <table *ngIf="carrinhoConsumo.length > 0" class="products-table lancamento-table-compact">
+              <thead>
+                <tr>
+                  <th>Produto</th>
+                  <th>Preço Unit.</th>
+                  <th>Quantidade</th>
+                  <th>Subtotal</th>
+                  <th>Ação</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of carrinhoConsumo; let i = index" class="lancamento-row-compact">
+                  <td class="item-nome" data-label="Produto">
+                    <div class="nome-produto">
+                      <mat-icon class="item-icon">{{item.categoria === 'frigobar' ? 'local_drink' : 'restaurant'}}</mat-icon>
+                      <span>{{item.nomeProduto}}</span>
+                    </div>
+                  </td>
+                  <td class="item-preco" data-label="Preço Unit.">
+                    <div class="preco-value-compact">
+                      <span class="currency">AOA</span>
+                      <span class="amount">{{item.preco | number:'1.2-2'}}</span>
+                    </div>
+                  </td>
+                  <td class="item-quantidade" data-label="Quantidade">
+                    <div class="quantity-controls-compact">
+                      <button mat-icon-button
+                              class="qty-btn-compact decrease"
+                              (click)="alterarQuantidade(i, item.quantidade - 1)"
+                              [disabled]="item.quantidade <= 1">
+                        <mat-icon>remove</mat-icon>
+                      </button>
+                      <span class="quantity-display-compact">{{item.quantidade}}</span>
+                      <button mat-icon-button
+                              class="qty-btn-compact increase"
+                              (click)="alterarQuantidade(i, item.quantidade + 1)">
+                        <mat-icon>add</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                  <td class="item-subtotal" data-label="Subtotal">
+                    <div class="subtotal-value-compact">
+                      <span class="currency">AOA</span>
+                      <span class="amount">{{item.subtotal | number:'1.2-2'}}</span>
+                    </div>
+                  </td>
+                  <td class="item-acao" data-label="Ação">
+                    <button mat-icon-button
+                            class="remove-btn-compact"
+                            (click)="removerProdutoCarrinho(i)"
+                            title="Remover produto">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <!-- Carrinho vazio -->
+            <div class="empty-cart" *ngIf="carrinhoConsumo.length === 0">
+              <div class="empty-cart-content">
+                <mat-icon>inventory_2</mat-icon>
+                <h4>Nenhum produto selecionado</h4>
+                <p>Clique no botão "Adicionar Produtos" para começar</p>
+                <button mat-raised-button color="primary" (click)="abrirModalProdutos()">
+                  <mat-icon>add_shopping_cart</mat-icon>
+                  Adicionar Produtos
+                </button>
+              </div>
+            </div>
+
+            <!-- Resumo do lançamento -->
+            <div class="cart-summary" *ngIf="carrinhoConsumo.length > 0">
+              <div class="summary-stats-section">
+                <div class="stats-line">
+                  <span class="stat-item">
+                    <mat-icon>inventory</mat-icon>
+                    {{carrinhoConsumo.length}} itens
+                  </span>
+                  <span class="stat-item">
+                    <mat-icon>production_quantity_limits</mat-icon>
+                    {{getTotalQuantidade()}} unidades
+                  </span>
+                </div>
+              </div>
+
+              <div class="total-section-enhanced">
+                <div class="total-display">
+                  <span class="total-label">TOTAL GERAL</span>
+                  <div class="total-amount-enhanced">
+                    <span class="currency">AOA</span>
+                    <span class="total-value-enhanced">{{totalConsumo | number:'1.2-2'}}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer com botões de ação -->
+          <div class="card-footer-actions" *ngIf="carrinhoConsumo.length > 0">
+            <button mat-button class="btn-secondary-left"
+                    (click)="limparCarrinho()"
+                    [disabled]="carrinhoConsumo.length === 0">
+              <mat-icon>clear_all</mat-icon>
+              Limpar Tudo
+            </button>
+            <button mat-raised-button class="btn-primary-right"
+                    (click)="finalizarConsumo()"
+                    [disabled]="!isSelecaoValida || carrinhoConsumo.length === 0">
+              <mat-icon>check_circle</mat-icon>
+              Finalizar Lançamento
+            </button>
+          </div>
+        </div>
+      </div>
+  </div>
+
+  <!-- Modal de Seleção de Produtos (Slide da direita) -->
+  <div class="modal-overlay" [class.active]="modalProdutosAberta" (click)="fecharModalProdutos()">
+    <div class="slide-modal" [class.active]="modalProdutosAberta" (click)="$event.stopPropagation()">
+      <div class="modal-header-slide">
+        <div class="modal-header-content">
+          <div class="modal-icon">
+            <mat-icon>store</mat-icon>
+          </div>
+          <div class="modal-text">
+            <h3 class="modal-title">Selecionar Produtos</h3>
+            <p class="modal-subtitle">{{tipoConsumoSelecionado === 'frigobar' ? 'Frigobar' : 'Restaurante'}}</p>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="fecharModalProdutos()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="modal-body-slide">
+        <!-- Filtros de produtos -->
+        <div class="filters-section">
+          <div class="search-filter">
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-icon matPrefix>search</mat-icon>
+              <input matInput placeholder="Buscar produtos..."
+                     (input)="onBuscaProduto($event.target.value)">
+            </mat-form-field>
+          </div>
+
+          <div class="category-filter">
+            <button mat-button class="filter-btn"
+                    [class.active]="!categoriaFiltro"
+                    (click)="onFiltroCategoria('')">
+              Todos
+            </button>
+            <button mat-button class="filter-btn"
+                    *ngFor="let categoria of getCategorias()"
+                    [class.active]="categoriaFiltro === categoria"
+                    (click)="onFiltroCategoria(categoria)">
+              {{categoria}}
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabela de produtos -->
+        <div class="products-table-container">
+          <table class="products-table" *ngIf="produtosFiltrados.length > 0; else noProductsTable">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Preço</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let produto of produtosFiltrados"
+                  class="product-row"
+                  (click)="adicionarProdutoCarrinho(produto)">
+                <td class="produto-nome" data-label="Produto">
+                  <div class="nome-produto">
+                    <mat-icon class="produto-icon">{{produto.categoria === 'frigobar' ? 'local_drink' : 'restaurant'}}</mat-icon>
+                    <span>{{produto.nome}}</span>
+                  </div>
+                </td>
+                <td class="produto-categoria" data-label="Categoria">
+                  <span class="categoria-badge">{{produto.categoria | titlecase}}</span>
+                </td>
+                <td class="produto-preco" data-label="Preço">
+                  <strong>AOA {{produto.preco | number:'1.2-2'}}</strong>
+                </td>
+                <td class="produto-acao" data-label="Ação">
+                  <button mat-icon-button
+                          color="primary"
+                          (click)="adicionarProdutoCarrinho(produto); $event.stopPropagation()"
+                          title="Adicionar ao carrinho">
+                    <mat-icon>add_shopping_cart</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Mensagem quando não há produtos -->
+          <ng-template #noProductsTable>
+            <div class="no-products">
+              <mat-icon>inventory_2</mat-icon>
+              <p>Nenhum produto encontrado com os filtros aplicados.</p>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Pagamento -->
+  <div class="modal fade" id="modalPagamento" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modern-modal" role="document">
+      <div class="modal-content modern-modal-content">
+        <div class="modern-modal-header">
+          <div class="modal-header-content">
+            <div class="modal-icon">
+              <mat-icon>payment</mat-icon>
+            </div>
+            <div class="modal-text">
+              <h3 class="modal-title">Processar Pagamento</h3>
+              <p class="modal-subtitle">Registre o pagamento do consumo</p>
+            </div>
+          </div>
+          <button type="button" class="modal-close-btn" data-dismiss="modal">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="modern-modal-body">
+          <!-- Resumo do pagamento -->
+          <div class="payment-summary">
+            <div class="summary-header">
+              <mat-icon>restaurant_menu</mat-icon>
+              <span *ngIf="hospedeAtual">Consumo - {{hospedeAtual?.nome}} (Apt. {{apartamentoAtual?.numero}})</span>
+              <span *ngIf="clienteAtual">Venda - {{clienteAtual?.nome}}</span>
+            </div>
+            <div class="summary-info">
+              <span class="venda-numero">Venda: {{numeroVenda}}</span>
+            </div>
+            <div class="amount-due">
+              <span class="currency">AOA</span>
+              <span class="value">{{totalConsumo | number:'1.2-2'}}</span>
+            </div>
+            <div class="amount-label">Valor Total</div>
+          </div>
+
+          <!-- Form de pagamento -->
+          <form [formGroup]="pagamentoForm" (ngSubmit)="processarPagamento()">
+            <div class="form-grid-modal">
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">attach_money</mat-icon>
+                  Valor a Pagar
+                </label>
+                <div class="input-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput formControlName="valorPago"
+                           type="number" step="0.01" min="0"
+                           placeholder="0.00">
+                    <span matPrefix>AOA&nbsp;</span>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="input-group-modern">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">credit_card</mat-icon>
+                  Tipo de Pagamento
+                </label>
+                <div class="select-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-select formControlName="tipoPagamentoId">
+                      <mat-option *ngFor="let tipo of tiposPagamento" [value]="tipo.id">
+                        {{tipo.descricao}}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="input-group-modern full-width">
+                <label class="modern-label">
+                  <mat-icon class="label-icon">note</mat-icon>
+                  Observações do Pagamento
+                </label>
+                <div class="textarea-wrapper">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <textarea matInput formControlName="observacoesPagamento" rows="2"
+                              placeholder="Observações sobre o pagamento..."></textarea>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn-modern btn-secondary" data-dismiss="modal">
+                <mat-icon>close</mat-icon>
+                Cancelar
+              </button>
+              <button type="submit" class="btn-modern btn-success"
+                      [disabled]="!pagamentoForm.valid">
+                <mat-icon>check_circle</mat-icon>
+                Confirmar Pagamento
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

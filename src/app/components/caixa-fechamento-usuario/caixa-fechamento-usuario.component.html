@@ -1,0 +1,252 @@
+<div class="modal-container">
+  <!-- Header modernizado -->
+  <div class="modal-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon class="primary-icon">person_pin</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2 class="modal-title" id="modal-basic-title">Fechamento de Caixa por Usuário</h2>
+        <p class="modal-subtitle">Selecione o período e usuário para gerar o relatório de fechamento de caixa</p>
+      </div>
+    </div>
+    <button type="button" class="btn-close" aria-label="Fechar" (click)="onCancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Form com design melhorado -->
+  <form [formGroup]="pesquisaForm" (ngSubmit)="onSubmit()" class="modern-form">
+    <div class="modal-body">
+      <!-- Card para organizar melhor o conteúdo -->
+      <div class="form-card">
+
+        <!-- Seção de Usuário -->
+        <div class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">person</mat-icon>
+            <h3 class="section-title">Seleção de Usuário</h3>
+          </div>
+
+          <div class="user-selection-container">
+            <div class="form-group">
+              <label class="form-label">
+                <mat-icon class="label-icon">account_circle</mat-icon>
+                Usuário
+                <span class="required">*</span>
+              </label>
+              <mat-form-field appearance="outline" class="modern-input">
+                <mat-label>Selecione o usuário</mat-label>
+                <mat-select formControlName="UsuarioId" [disabled]="loadingUsuarios">
+                  <mat-option *ngIf="loadingUsuarios" disabled>
+                    <div class="loading-option">
+                      <mat-spinner diameter="20"></mat-spinner>
+                      <span>Carregando usuários...</span>
+                    </div>
+                  </mat-option>
+                  <mat-option *ngFor="let usuario of usuarios" [value]="usuario.userName">
+                    <div class="user-option">
+                     <!--  <div class="user-avatar">
+                        <mat-icon>account_circle</mat-icon>
+                      </div> -->
+                      <div class="user-info">
+                        <span class="user-name">{{ usuario.firstName }} {{ usuario.lastName }}</span>
+                        - <small class="user-email" *ngIf="usuario.email">{{ usuario.email }}</small>
+                      </div>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-icon matSuffix>person</mat-icon>
+                <mat-error *ngIf="hasFieldError('UsuarioId')">
+                  <mat-icon class="error-icon">error</mat-icon>
+                  {{ getFieldError('UsuarioId') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Usuário selecionado (preview) -->
+           <!--  <div class="selected-user-preview" *ngIf="getNomeUsuarioSelecionado()">
+              <div class="preview-header">
+                <mat-icon>check_circle</mat-icon>
+                <span>Usuário Selecionado</span>
+              </div>
+              <div class="preview-content">
+                <mat-icon class="user-icon">account_circle</mat-icon>
+                <span class="user-name">{{ getNomeUsuarioSelecionado() }}</span>
+              </div>
+            </div> -->
+          </div>
+        </div>
+
+        <!-- Seção de Período -->
+        <div class="form-section">
+          <div class="section-header">
+            <mat-icon class="section-icon">date_range</mat-icon>
+            <h3 class="section-title">Período de Fechamento</h3>
+          </div>
+
+          <div class="date-range-container">
+            <!-- Data Início -->
+            <div class="form-group">
+              <label class="form-label">
+                <mat-icon class="label-icon">today</mat-icon>
+                Data de Início
+                <span class="required">*</span>
+              </label>
+              <mat-form-field appearance="outline" class="modern-input">
+                <mat-label>Selecione a data inicial</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="DataInicioPicker"
+                  readonly
+                  name="DataInicio"
+                  formControlName="DataInicio"
+                  placeholder="dd/mm/aaaa">
+                <mat-datepicker-toggle matSuffix [for]="DataInicioPicker">
+                  <mat-icon matDatepickerToggleIcon>calendar_today</mat-icon>
+                </mat-datepicker-toggle>
+                <mat-datepicker #DataInicioPicker></mat-datepicker>
+                <mat-error *ngIf="hasFieldError('DataInicio')">
+                  <mat-icon class="error-icon">error</mat-icon>
+                  {{ getFieldError('DataInicio') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <!-- Data Fim -->
+            <div class="form-group">
+              <label class="form-label">
+                <mat-icon class="label-icon">event</mat-icon>
+                Data Final
+                <span class="required">*</span>
+              </label>
+              <mat-form-field appearance="outline" class="modern-input">
+                <mat-label>Selecione a data final</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="DataFimPicker"
+                  readonly
+                  name="DataFim"
+                  formControlName="DataFim"
+                  placeholder="dd/mm/aaaa">
+                <mat-datepicker-toggle matSuffix [for]="DataFimPicker">
+                  <mat-icon matDatepickerToggleIcon>calendar_today</mat-icon>
+                </mat-datepicker-toggle>
+                <mat-datepicker #DataFimPicker></mat-datepicker>
+                <mat-error *ngIf="hasFieldError('DataFim')">
+                  <mat-icon class="error-icon">error</mat-icon>
+                  {{ getFieldError('DataFim') }}
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Validação do período -->
+          <div class="date-validation" *ngIf="showDateRangeError()">
+            <mat-icon class="warning-icon">warning</mat-icon>
+            <span>A data de início deve ser anterior ou igual à data final</span>
+          </div>
+
+          <!-- Resumo da seleção -->
+         <!--  <div class="selection-summary" *ngIf="showSummary()">
+            <div class="summary-header">
+              <mat-icon>summarize</mat-icon>
+              <h4>Resumo do Fechamento</h4>
+            </div>
+            <div class="summary-content">
+              <div class="summary-item">
+                <span class="summary-label">Usuário:</span>
+                <span class="summary-value">{{ getNomeUsuarioSelecionado() }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Período:</span>
+                <span class="summary-value">{{ getFormattedDateRange() }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Total de dias:</span>
+                <span class="summary-value">{{ getTotalDays() }} {{ getTotalDays() === 1 ? 'dia' : 'dias' }}</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label">Tipo de relatório:</span>
+                <span class="summary-value">Fechamento de Caixa por Usuário</span>
+              </div>
+            </div>
+          </div> -->
+        </div>
+
+        <!-- Informações do relatório -->
+      <!--   <div class="report-info">
+          <div class="info-header">
+            <mat-icon class="info-icon">info</mat-icon>
+            <h4>Sobre este Relatório</h4>
+          </div>
+          <div class="info-content">
+            <div class="info-item">
+              <mat-icon>person_pin</mat-icon>
+              <span>Movimentações específicas do usuário selecionado</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>account_balance_wallet</mat-icon>
+              <span>Abertura, movimentações e fechamento de caixa</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>timeline</mat-icon>
+              <span>Histórico detalhado das operações realizadas</span>
+            </div>
+            <div class="info-item">
+              <mat-icon>assessment</mat-icon>
+              <span>Totalizadores por forma de pagamento</span>
+            </div>
+          </div>
+        </div> -->
+
+        <!-- Dicas úteis -->
+
+      </div>
+    </div>
+
+    <!-- Footer modernizado -->
+    <div class="modal-footer">
+     <!--  <div class="footer-content">
+        <div class="form-status" *ngIf="!pesquisaForm.valid || showDateRangeError()">
+          <mat-icon class="status-icon warning">warning</mat-icon>
+          <span>{{ showDateRangeError() ? 'Período inválido' : 'Preencha todos os campos obrigatórios' }}</span>
+        </div>
+        <div class="form-status success" *ngIf="pesquisaForm.valid && !showDateRangeError()">
+          <mat-icon class="status-icon success">check_circle</mat-icon>
+          <span>Formulário válido - Pronto para gerar relatório</span>
+        </div>
+      </div> -->
+
+      <div class="button-group">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="onCancel()"
+          [disabled]="isLoading">
+          <mat-icon>close</mat-icon>
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="!pesquisaForm.valid || showDateRangeError() || isLoading"
+          [class.loading]="isLoading">
+          <mat-icon *ngIf="!isLoading">person_pin</mat-icon>
+          <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+          <span>{{ isLoading ? 'Gerando Fechamento...' : 'Gerar Fechamento por Usuário' }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="loading-content">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>Gerando fechamento de caixa por usuário...</p>
+      <small>Aguarde enquanto processamos as informações do usuário selecionado</small>
+    </div>
+  </div>
+</div>

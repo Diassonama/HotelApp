@@ -1,0 +1,532 @@
+// ─────────────────────────────────────────────────────────────────
+//  Caixa – Premium Dark Theme  (scoped with :host)
+// ─────────────────────────────────────────────────────────────────
+
+// ── Design tokens ────────────────────────────────────────────────
+$bg-base:    #0b1120;
+$bg-panel:   rgba(17, 24, 39, 0.95);
+
+$border-s:   rgba(255,255,255,0.07);
+$border-g:   rgba(99,179,237,0.25);
+
+$text-pri:   #f0f4ff;
+$text-sec:   #94a3b8;
+$text-muted: #64748b;
+
+$blue:   #3b82f6;
+$green:  #10b981;
+$red:    #ef4444;
+$gold:   #f59e0b;
+$teal:   #06b6d4;
+$purple: #8b5cf6;
+
+$radius-xl: 20px;
+$radius-lg: 14px;
+$radius-sm: 6px;
+$tr: 0.25s cubic-bezier(.4,0,.2,1);
+
+// ── Host ─────────────────────────────────────────────────────────
+:host {
+  display: block;
+  isolation: isolate;
+  contain: layout style;
+}
+
+// ── Root wrapper ─────────────────────────────────────────────────
+.cx-wrapper {
+  background: $bg-base;
+  background-image: radial-gradient(circle, rgba(99,179,237,0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+  min-height: 100vh;
+  padding: 2rem 2.5rem;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  color: $text-pri;
+}
+
+// ── Buttons ──────────────────────────────────────────────────────
+.cx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: $radius-sm;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  border: none;
+  transition: all $tr;
+
+  &--success {
+    background: linear-gradient(135deg, $green, darken($green, 12%));
+    color: #fff;
+    box-shadow: 0 4px 15px rgba($green, 0.35);
+    &:hover { box-shadow: 0 6px 20px rgba($green, 0.55); transform: translateY(-1px); }
+  }
+
+  &--ghost {
+    background: rgba(255,255,255,0.05);
+    color: $text-sec;
+    border: 1px solid $border-s;
+    &:hover { color: $text-pri; background: rgba(255,255,255,0.1); }
+  }
+
+  &--sm { padding: 0.38rem 0.8rem; font-size: 0.78rem; }
+}
+
+// ── Header ───────────────────────────────────────────────────────
+.cx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.75rem 2rem;
+  margin-bottom: 2rem;
+  background: linear-gradient(135deg, rgba($green,0.1), rgba($blue,0.07));
+  border: 1px solid $border-g;
+  border-radius: $radius-xl;
+  backdrop-filter: blur(20px);
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  &__icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, $green, $blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba($green, 0.4);
+    flex-shrink: 0;
+  }
+
+  &__title {
+    font-size: 1.55rem;
+    font-weight: 800;
+    margin: 0 0 0.15rem;
+    background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  &__subtitle {
+    margin: 0;
+    color: $text-sec;
+    font-size: 0.85rem;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+}
+
+// Period toggle
+.cx-period-toggle {
+  display: flex;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid $border-s;
+  border-radius: $radius-sm;
+  overflow: hidden;
+}
+
+.cx-period-btn {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $text-muted;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all $tr;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+
+  &.active,
+  &:hover {
+    background: rgba($blue, 0.2);
+    color: lighten($blue, 20%);
+  }
+}
+
+// ── Stat cards ───────────────────────────────────────────────────
+.cx-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+
+  @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 600px)  { grid-template-columns: 1fr; }
+}
+
+.cx-stat {
+  position: relative;
+  border-radius: $radius-xl;
+  padding: 1.6rem;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: transform $tr, box-shadow $tr;
+
+  &:hover {
+    transform: translateY(-4px);
+    .cx-stat__glow { opacity: 1; }
+  }
+
+  &--green {
+    background: linear-gradient(135deg, rgba($green,.18), rgba($green,.05));
+    border-color: rgba($green,.3);
+    .cx-stat__icon-wrap { background: linear-gradient(135deg,$green,darken($green,14%)); box-shadow: 0 6px 20px rgba($green,.4); }
+    .cx-stat__glow { background: radial-gradient(circle at 80% 20%, rgba($green,.25), transparent 60%); }
+    .cx-stat__value { color: lighten($green, 15%); }
+  }
+
+  &--red {
+    background: linear-gradient(135deg, rgba($red,.18), rgba($red,.05));
+    border-color: rgba($red,.3);
+    .cx-stat__icon-wrap { background: linear-gradient(135deg,$red,darken($red,14%)); box-shadow: 0 6px 20px rgba($red,.4); }
+    .cx-stat__glow { background: radial-gradient(circle at 80% 20%, rgba($red,.25), transparent 60%); }
+    .cx-stat__value { color: lighten($red, 15%); }
+  }
+
+  &--blue {
+    background: linear-gradient(135deg, rgba($blue,.18), rgba($blue,.05));
+    border-color: rgba($blue,.3);
+    .cx-stat__icon-wrap { background: linear-gradient(135deg,$blue,darken($blue,14%)); box-shadow: 0 6px 20px rgba($blue,.4); }
+    .cx-stat__glow { background: radial-gradient(circle at 80% 20%, rgba($blue,.25), transparent 60%); }
+    .cx-stat__value { color: lighten($blue, 20%); }
+  }
+
+  &--gold {
+    background: linear-gradient(135deg, rgba($gold,.18), rgba($gold,.05));
+    border-color: rgba($gold,.3);
+    .cx-stat__icon-wrap { background: linear-gradient(135deg,$gold,darken($gold,14%)); box-shadow: 0 6px 20px rgba($gold,.4); }
+    .cx-stat__glow { background: radial-gradient(circle at 80% 20%, rgba($gold,.25), transparent 60%); }
+    .cx-stat__value { color: lighten($gold, 15%); }
+  }
+
+  &__glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity $tr;
+    pointer-events: none;
+  }
+
+  &__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+
+  &__icon-wrap {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  &__label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: $text-sec;
+  }
+
+  &__value {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  &__trend {
+    font-size: 0.73rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+  }
+
+  &__bg-icon {
+    position: absolute;
+    right: -10px;
+    bottom: -10px;
+    font-size: 5rem;
+    opacity: 0.06;
+    color: #fff;
+    pointer-events: none;
+  }
+}
+
+.trend--up      { color: lighten($green, 12%); }
+.trend--down    { color: lighten($red, 12%); }
+.trend--neutral { color: $text-sec; }
+
+// ── Panel ────────────────────────────────────────────────────────
+.cx-panel {
+  background: $bg-panel;
+  border: 1px solid $border-s;
+  border-radius: $radius-xl;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.4rem 1.6rem 0;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $text-pri;
+    margin: 0 0 0.2rem;
+    i { color: $blue; margin-right: 0.4rem; }
+  }
+
+  &__subtitle {
+    font-size: 0.78rem;
+    color: $text-muted;
+    margin: 0;
+  }
+}
+
+// ── Table ────────────────────────────────────────────────────────
+.cx-table-wrap {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.cx-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  thead tr {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid $border-s;
+  }
+
+  th {
+    padding: 0.85rem 1rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: $text-muted;
+    white-space: nowrap;
+    i { margin-right: 0.35rem; color: $blue; }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $border-s;
+    transition: background $tr;
+    &:hover { background: rgba($blue, 0.06); }
+    &:last-child { border-bottom: none; }
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+    color: $text-sec;
+    vertical-align: middle;
+  }
+}
+
+// Table cell helpers
+.cx-doc-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cx-row-num {
+  min-width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  background: rgba($blue,.15);
+  color: lighten($blue,20%);
+  border: 1px solid rgba($blue,.2);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cx-doc-id {
+  font-weight: 600;
+  color: $text-pri;
+  font-size: 0.85rem;
+}
+
+.cx-desc {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: $text-sec;
+}
+
+.cx-payment-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba($teal,.12);
+  color: $teal;
+  border: 1px solid rgba($teal,.25);
+  padding: 0.25rem 0.7rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cx-value {
+  font-weight: 700;
+  color: lighten($green, 12%);
+  font-size: 0.9rem;
+}
+
+.cx-actions-cell {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.cx-action-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-sm;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all $tr;
+
+  &--danger {
+    background: rgba($red,.1);
+    border-color: rgba($red,.3);
+    color: lighten($red,15%);
+    &:hover { background: rgba($red,.25); border-color: $red; }
+  }
+
+  &--info {
+    background: rgba($teal,.1);
+    border-color: rgba($teal,.3);
+    color: $teal;
+    &:hover { background: rgba($teal,.25); border-color: $teal; }
+  }
+}
+
+// ── Empty State ───────────────────────────────────────────────────
+.cx-empty {
+  padding: 3.5rem 1rem;
+  text-align: center;
+  color: $text-muted;
+
+  i { font-size: 2.8rem; opacity: 0.3; display: block; margin-bottom: 1rem; }
+  p { font-size: 0.95rem; margin: 0 0 0.3rem; color: $text-sec; }
+  small { font-size: 0.82rem; }
+}
+
+// ── Pagination ───────────────────────────────────────────────────
+.cx-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem 1.6rem;
+  border-top: 1px solid $border-s;
+
+  &__info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: $text-muted;
+  }
+}
+
+.cx-select {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid $border-s;
+  border-radius: $radius-sm;
+  color: $text-sec;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+
+  option { background: #111827; color: $text-pri; }
+}
+
+// ── NGBootstrap pagination override ──────────────────────────────
+.cx-ngb-pagination ::ng-deep {
+  .pagination {
+    margin: 0;
+    gap: 0.3rem;
+  }
+
+  .page-item {
+    .page-link {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: $radius-sm !important;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid $border-s;
+      color: $text-sec;
+      font-size: 0.8rem;
+      padding: 0;
+      transition: all $tr;
+
+      &:hover { background: rgba($blue,.2); color: lighten($blue,20%); border-color: rgba($blue,.4); }
+    }
+
+    &.active .page-link {
+      background: $blue;
+      border-color: $blue;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba($blue,.4);
+    }
+
+    &.disabled .page-link {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  }
+}

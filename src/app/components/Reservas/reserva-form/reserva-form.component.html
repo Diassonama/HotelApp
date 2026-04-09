@@ -1,0 +1,281 @@
+
+
+<div class="reserva-form-container">
+  <mat-card class="form-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>hotel</mat-icon>
+        {{ isEditMode ? 'Editar Reserva' : 'Nova Reserva' }}
+      </mat-card-title>
+      <mat-card-subtitle>
+        {{ isEditMode ? 'Altere os dados da reserva' : 'Preencha os dados para criar uma nova reserva' }}
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form [formGroup]="reservaForm" (ngSubmit)="onSubmit()">
+
+        <!-- Dados Gerais da Reserva -->
+        <div class="section-header">
+          <h3><mat-icon>info</mat-icon> Dados Gerais</h3>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>NPX</mat-label>
+            <input matInput type="number" formControlName="npx" required>
+            <mat-hint>Número sequencial automático</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Empresa</mat-label>
+            <mat-select formControlName="empresaId" required>
+              <mat-option value="">Selecione uma empresa</mat-option>
+              <mat-option *ngFor="let empresa of empresas" [value]="empresa.id">
+                {{ empresa.razaoSocial }}
+              </mat-option>
+            </mat-select>
+            <mat-error *ngIf="reservaForm.get('empresaId')?.hasError('required')">
+              Empresa é obrigatória
+            </mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="form-field">
+            <mat-label>Quantidade de Quartos</mat-label>
+            <input matInput type="number" formControlName="quantidadeQuartos" min="1" max="10" required>
+            <mat-error *ngIf="reservaForm.get('quantidadeQuartos')?.hasError('required')">
+              Quantidade é obrigatória
+            </mat-error>
+            <mat-error *ngIf="reservaForm.get('quantidadeQuartos')?.hasError('min')">
+              Mínimo 1 quarto
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- Apartamentos/Quartos -->
+        <div class="section-header">
+          <h3><mat-icon>bed</mat-icon> Apartamentos/Quartos</h3>
+          <button type="button" mat-raised-button color="primary" (click)="adicionarApartamento()" class="add-button">
+            <mat-icon>add</mat-icon> Adicionar Quarto
+          </button>
+        </div>
+
+        <div formArrayName="apartamentos" class="apartamentos-container">
+          <mat-card
+            *ngFor="let apartamento of apartamentosFormArray.controls; let i = index"
+            [formGroupName]="i"
+            class="apartamento-card"
+          >
+            <mat-card-header>
+              <mat-card-title class="apartamento-title">
+                <mat-icon>hotel_bed</mat-icon>
+                Quarto {{ i + 1 }}
+                <button
+                  type="button"
+                  mat-icon-button
+                  color="warn"
+                  (click)="removerApartamento(i)"
+                  *ngIf="apartamentosFormArray.length > 1"
+                  class="remove-button"
+                >
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content class="apartamento-content">
+              <div class="form-row">
+               <!--  <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Apartamento</mat-label>
+                  <mat-select formControlName="apartamentosId" required>
+                    <mat-option [value]="null">Selecione um apartamento</mat-option>
+                    <div class="search-box">
+                    <app-consulta-drop-down (Texto)="applyFilterQuarto($event)"></app-consulta-drop-down>
+                  </div>
+                    <mat-option *ngFor="let apto of apartamentosDisponiveis" [value]="apto.id">
+                      {{ apto.codigo }}
+                    </mat-option>
+                    <div class="select-footer">
+                    <ngb-pagination
+                      [(page)]="page"
+                      [pageSize]="pageSize"
+                      [maxSize]="15"
+                      [collectionSize]="collectionSize2"
+                      (pageChange)="pageChanged2($event)">
+                    </ngb-pagination>
+                    </div>
+                  </mat-select>
+                  <mat-error *ngIf="apartamento.get('apartamentosId')?.hasError('required')">
+                    Apartamento é obrigatório
+                  </mat-error>
+                </mat-form-field> -->
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Quarto</mat-label>
+                  <mat-select formControlName="apartamentosId" required>
+                    <mat-option value="">Selecione o Quarto</mat-option>
+                    <mat-option *ngFor="let tipo of apartamentosDisponiveis" [value]="tipo.id">
+                      {{ tipo.codigo }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="apartamento.get('apartamentosId')?.hasError('required')">
+                    Quarto é obrigatório
+                  </mat-error>
+                </mat-form-field>
+
+  <div class="input-group-modern full-width">
+          <!--   <label class="modern-label">
+              <mat-icon class="label-icon">person_search</mat-icon>
+              Hóspede Responsável
+            </label> -->
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Cliente</mat-label>
+                <mat-select name="clientesId" formControlName="clientesId">
+                  <div class="search-box">
+                    <app-consulta-drop-down (Texto)="applyFilter($event)"></app-consulta-drop-down>
+                  </div>
+                  <mat-option *ngFor="let tipo of clientes" [value]="tipo.id">
+                    {{tipo.nome}}
+                  </mat-option>
+                  <div class="select-footer">
+                    <ngb-pagination
+                      [(page)]="page"
+                      [pageSize]="pageSize"
+                      [maxSize]="15"
+                      [collectionSize]="collectionSize"
+                      (pageChange)="pageChanged($event)">
+                    </ngb-pagination>
+                  </div>
+                </mat-select>
+                <mat-error *ngIf="apartamento.get('clientesId')?.hasError('required')">
+                  Hóspede é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+
+              <!--   <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Cliente</mat-label>
+                  <mat-select formControlName="clientesId" required>
+                    <mat-option value="">Selecione um cliente</mat-option>
+                    <mat-option *ngFor="let cliente of clientes" [value]="cliente.id">
+                      {{ cliente.nome }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="apartamento.get('clientesId')?.hasError('required')">
+                    Cliente é obrigatório
+                  </mat-error>
+                </mat-form-field> -->
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Tipo de Hospedagem</mat-label>
+                  <mat-select formControlName="tipoHospedagensId" required>
+                    <mat-option value="">Selecione o tipo</mat-option>
+                    <mat-option *ngFor="let tipo of tiposHospedagem" [value]="tipo.id">
+                      {{ tipo.descricao }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="apartamento.get('tipoHospedagensId')?.hasError('required')">
+                    Tipo de hospedagem é obrigatório
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Data de Entrada</mat-label>
+                  <input matInput type="date" formControlName="dataEntrada" required>
+                  <mat-error *ngIf="apartamento.get('dataEntrada')?.hasError('required')">
+                    Data de entrada é obrigatória
+                  </mat-error>
+                </mat-form-field>
+                
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Data de Saída</mat-label>
+                  <input matInput type="date" formControlName="dataSaida" required>
+                  <mat-error *ngIf="apartamento.get('dataSaida')?.hasError('required')">
+                    Data de saída é obrigatória
+                  </mat-error>
+                </mat-form-field>
+
+               <!--  <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Utilizador</mat-label>
+                  <input matInput formControlName="utilizadoresId" required>
+                  <mat-error *ngIf="apartamento.get('utilizadoresId')?.hasError('required')">
+                    Utilizador é obrigatório
+                  </mat-error>
+                </mat-form-field> -->
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Valor da Diária</mat-label>
+                  <input matInput type="number" formControlName="valorDiaria" min="0" step="0.01" required>
+                  <span matPrefix>€&nbsp;</span>
+                  <mat-error *ngIf="apartamento.get('valorDiaria')?.hasError('required')">
+                    Valor da diária é obrigatório
+                  </mat-error>
+                  <mat-error *ngIf="apartamento.get('valorDiaria')?.hasError('min')">
+                    Valor deve ser maior que zero
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="form-field">
+                  <mat-label>Total</mat-label>
+                  <input matInput type="number" formControlName="total" readonly>
+                  <span matPrefix>€&nbsp;</span>
+                  <mat-hint>Calculado automaticamente</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row checkbox-row">
+                <mat-checkbox formControlName="reservaConfirmada">
+                  Reserva Confirmada
+                </mat-checkbox>
+
+                <mat-checkbox formControlName="reservaNoShow">
+                  No Show
+                </mat-checkbox>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+
+        <!-- Resumo -->
+        <mat-card class="summary-card">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>receipt</mat-icon>
+              Resumo da Reserva
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="summary-row">
+              <span class="summary-label">Total de Quartos:</span>
+              <span class="summary-value">{{ apartamentosFormArray.length }}</span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label">Valor Total Geral:</span>
+              <span class="summary-value total-amount">€ {{ calcularTotalGeral() | number:'1.2-2' }}</span>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </form>
+    </mat-card-content>
+
+    <mat-card-actions class="form-actions">
+      <button type="button" mat-button color="basic" (click)="cancelar()">
+        <mat-icon>cancel</mat-icon>
+        Cancelar
+      </button>
+      <button type="submit" mat-raised-button color="primary" [disabled]="!reservaForm.valid" (click)="onSubmit()">
+        <mat-icon>save</mat-icon>
+        {{ isEditMode ? 'Atualizar' : 'Criar' }} Reserva
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</div>

@@ -1,0 +1,315 @@
+<!-- Modern Payment Component Layout -->
+<div class="payment-container">
+  <!-- Hero Header Section -->
+  <div class="hero-header">
+    <div class="hero-content">
+      <div class="hero-icon">
+        <i class="fas fa-credit-card"></i>
+      </div>
+      <div class="hero-text">
+        <h1 class="hero-title">Gestão de Pagamentos</h1>
+        <p class="hero-subtitle">Sistema integrado de checkout e facturação</p>
+      </div>
+      <div class="hero-badge">
+        <span class="status-badge" [ngClass]="getStatusClass(isPago)">
+          <i class="fas fa-circle"></i>
+          {{ isPago }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Payment Form Section -->
+  <div class="payment-section" *ngIf="isPago === 'Pendente'">
+    <div class="section-card payment-form-card">
+      <div class="card-header-modern">
+        <div class="header-icon">
+          <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="header-text">
+          <h3 class="section-title">Registrar Pagamento</h3>
+          <p class="section-subtitle">Processe o pagamento da factura</p>
+        </div>
+      </div>
+
+      <div class="card-body-modern">
+        <form [formGroup]="PagamentoForm" class="payment-form">
+          <div class="form-grid">
+            <div class="input-group-modern">
+              <label for="valor" class="modern-label">
+                <i class="fas fa-dollar-sign label-icon"></i>
+                Valor Total
+              </label>
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  class="modern-input readonly-input"
+                  id="valor"
+                  formControlName="Valor"
+                  readonly>
+                <div class="input-border"></div>
+              </div>
+            </div>
+
+            <div class="input-group-modern">
+              <label for="valorPago" class="modern-label">
+                <i class="fas fa-hand-holding-usd label-icon"></i>
+                Valor Pago
+              </label>
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  class="modern-input"
+                  id="valorPago"
+                  formControlName="ValorPago"
+                  placeholder="0.00">
+                <div class="input-border"></div>
+              </div>
+            </div>
+
+            <div class="input-group-modern">
+              <label for="tipoPagamento" class="modern-label">
+                <i class="fas fa-credit-card label-icon"></i>
+                Método de Pagamento
+              </label>
+              <div class="select-wrapper">
+                <select class="modern-select" id="tipoPagamento" formControlName="TipoPagamentosId">
+                  <option value="">Escolha o método</option>
+                  <option *ngFor="let tipo of tiposPagamentos" [value]="tipo.id">
+                    {{ tipo.descricao }}
+                  </option>
+                </select>
+                <div class="select-arrow">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-group-modern">
+              <label for="dataPagamento" class="modern-label">
+                <i class="fas fa-calendar-alt label-icon"></i>
+                Data do Pagamento
+              </label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  class="modern-input"
+                  id="dataPagamento"
+                  formControlName="DataPagamento">
+                <div class="input-border"></div>
+              </div>
+            </div>
+
+            <div class="input-group-modern full-width">
+              <label for="observacao" class="modern-label">
+                <i class="fas fa-sticky-note label-icon"></i>
+                Observações
+              </label>
+              <div class="textarea-wrapper">
+                <textarea
+                  class="modern-textarea"
+                  id="observacao"
+                  rows="4"
+                  formControlName="Observacao"
+                  placeholder="Adicione detalhes sobre o pagamento...">
+                </textarea>
+                <div class="input-border"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-buttons">
+            <button
+              type="button"
+              class="btn-modern btn-success"
+              (click)="pagamentoModificado(novoDado?.checkins?.id)"
+              [disabled]="PagamentoForm.invalid">
+              <i class="fas fa-check-circle"></i>
+              <span>Confirmar Pagamento</span>
+            </button>
+            <button
+              type="button"
+              class="btn-modern btn-secondary"
+              (click)="closeModal()">
+              <i class="fas fa-times-circle"></i>
+              <span>Cancelar</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Payment History Section -->
+  <div class="payment-section" *ngIf="pagamentos && pagamentos.length > 0">
+    <div class="section-card history-card">
+      <div class="card-header-modern">
+        <div class="header-icon">
+          <i class="fas fa-history"></i>
+        </div>
+        <div class="header-text">
+          <h3 class="section-title">Histórico de Pagamentos</h3>
+          <p class="section-subtitle">Transações realizadas</p>
+        </div>
+      </div>
+
+      <div class="card-body-modern">
+        <div class="table-container">
+          <div class="modern-table">
+            <div class="table-header">
+              <div class="header-cell">Data</div>
+              <div class="header-cell">Valor</div>
+              <div class="header-cell">Método</div>
+              <div class="header-cell">Status</div>
+              <div class="header-cell">Ações</div>
+            </div>
+            <div class="table-body">
+              <div class="table-row" *ngFor="let pagamento of pagamentos">
+                <div class="table-cell">
+                  <div class="cell-content">
+                    <i class="fas fa-calendar cell-icon"></i>
+                    <span>{{ pagamento.dataVencimento | date:'dd/MM/yyyy' }}</span>
+                  </div>
+                </div>
+                <div class="table-cell">
+                  <div class="cell-content amount">
+                   <!--  <span class="currency-symbol">AOA</span> -->
+                    <span class="amount-value">{{ pagamento.valor | currency:'':'Kz':'1.2-2' }}</span>
+                  </div>
+                </div>
+                <div class="table-cell">
+                  <div class="payment-method">
+                    <i class="fas fa-{{ getPaymentIcon(pagamento.tipoPagamentos?.designacao) }} method-icon"></i>
+                    <span>{{ pagamento.tipoPagamentos?.descricao }}</span>
+                  </div>
+                </div>
+                <div class="table-cell">
+                  <span class="status-badge success">
+                    <i class="fas fa-check-circle"></i>
+                    Pago
+                  </span>
+                </div>
+                <div class="table-cell">
+                  <button
+                    type="button"
+                    class="action-btn print-btn"
+                    (click)="imprimirRecibo(pagamento.checkinsId)"
+                    title="Imprimir Recibo">
+                    <i class="fas fa-print"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modern Total Section -->
+        <div class="total-section">
+          <div class="total-card">
+            <div class="total-content">
+              <div class="total-label">
+                <i class="fas fa-calculator"></i>
+                Total Pago
+              </div>
+              <div class="total-amount">
+               <!--  <span class="currency">AOA</span> -->
+                <span class="value">{{ totalPagamentos | currency:'KZ':'symbol' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Guest Information Section -->
+  <div class="payment-section" *ngIf="hospedes">
+    <div class="section-card guest-card">
+      <div class="card-header-modern">
+        <div class="header-icon">
+          <i class="fas fa-user-circle"></i>
+        </div>
+        <div class="header-text">
+          <h3 class="section-title">Informações do Hóspede</h3>
+          <p class="section-subtitle">Dados do cliente</p>
+        </div>
+      </div>
+
+      <div class="card-body-modern">
+        <div class="guest-info-grid">
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-user"></i>
+            </div>
+            <div class="info-content">
+              <label class="info-label">Nome Completo</label>
+              <span class="info-value">{{ hospedes?.clientes?.nome }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <div class="info-content">
+              <label class="info-label">Email</label>
+              <span class="info-value">{{ hospedes?.clientes?.email }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-phone"></i>
+            </div>
+            <div class="info-content">
+              <label class="info-label">Telefone</label>
+              <span class="info-value">{{ hospedes?.clientes?.telefone }}</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="info-content">
+              <label class="info-label">Check-in</label>
+              <span class="info-value">{{ novoDado?.checkins?.dataEntrada | date:'dd/MM/yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modern Checkout Section -->
+  <div class="payment-section" *ngIf="isPago !== 'Pendente'">
+    <div class="section-card checkout-card">
+      <div class="card-header-modern">
+        <div class="header-icon success">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="header-text">
+          <h3 class="section-title">Check-out Disponível</h3>
+          <p class="section-subtitle">Pagamentos concluídos com sucesso</p>
+        </div>
+      </div>
+
+      <div class="card-body-modern">
+        <div class="checkout-content">
+          <div class="checkout-message">
+            <i class="fas fa-info-circle"></i>
+            <p>Todos os pagamentos foram processados. O hóspede pode realizar o check-out.</p>
+          </div>
+
+          <button
+            type="button"
+            class="btn-modern btn-checkout"
+            (click)="onCheckOut()">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Realizar Check-out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

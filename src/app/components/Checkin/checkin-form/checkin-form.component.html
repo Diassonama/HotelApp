@@ -1,0 +1,259 @@
+<div class="modern-checkin-form">
+  <div class="modern-modal-header">
+    <div class="modal-header-content">
+      <div class="modal-icon">
+        <mat-icon>hotel</mat-icon>
+      </div>
+      <div class="modal-text">
+        <h2 class="modal-title">{{titulo}}</h2>
+        <p class="modal-subtitle">Quarto: {{quarto}} • Gestão de Hospedagem</p>
+      </div>
+    </div>
+    <button mat-icon-button class="modal-close-btn" (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form [formGroup]="CheckinForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()">
+    <div class="modern-modal-body">
+      <!-- Seção: Informações do Hóspede -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações do Hóspede</h3>
+            <p class="section-subtitle">Selecione o hóspede e configure as datas</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">person_search</mat-icon>
+              Hóspede Responsável
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select name="IdTurma" formControlName="idCliente">
+                  <div class="search-box">
+                    <app-consulta-drop-down (Texto)="applyFilter($event)"></app-consulta-drop-down>
+                  </div>
+                  <mat-option *ngFor="let tipo of clientes" [value]="tipo.id">
+                    {{tipo.nome}}
+                  </mat-option>
+                  <div class="select-footer">
+                    <ngb-pagination
+                      [(page)]="page"
+                      [pageSize]="pageSize"
+                      [maxSize]="15"
+                      [collectionSize]="collectionSize"
+                      (pageChange)="pageChanged($event)">
+                    </ngb-pagination>
+                  </div>
+                </mat-select>
+                <mat-error *ngIf="CheckinForm.get('IdTurma')?.hasError('required')">
+                  Hóspede é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">event</mat-icon>
+              Período da Hospedagem
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-date-range-input [formGroup]="CheckinForm" [rangePicker]="picker">
+                  <input matStartDate formControlName="dataAbertura" placeholder="Check-in">
+                  <input matEndDate formControlName="previsaoFechamento" placeholder="Check-out">
+                </mat-date-range-input>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-date-range-picker #picker [calendarHeaderComponent]="ExampleHeaderComponent" [touchUi]="isTouchUIActivated">
+                </mat-date-range-picker>
+                <mat-error *ngIf="CheckinForm.get('dataAbertura')?.hasError('required') || CheckinForm.get('previsaoFechamento')?.hasError('required')">
+                  Período é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Tipo de Hospedagem -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>category</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Classificação da Hospedagem</h3>
+            <p class="section-subtitle">Defina o tipo e motivo da estadia</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">category</mat-icon>
+              Tipo de Hospedagem
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select name="tipoHospedagensId" formControlName="tipoHospedagensId" (selectionChange)="onChangeTipoHospedagem($event)">
+                  <mat-option *ngFor="let tipo of tipoHospedagens" [value]="tipo.id">
+                    {{tipo.descricao}}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="CheckinForm.get('tipoHospedagensId')?.hasError('required')">
+                  Tipo de hospedagem é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">help_outline</mat-icon>
+              Motivo da Viagem
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select name="motivoViagensId" formControlName="motivoViagensId">
+                  <mat-option *ngFor="let tipo of motivoViagens" [value]="tipo.id">
+                    {{tipo.descricao}}
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="CheckinForm.get('motivoViagensId')?.hasError('required')">
+                  Motivo é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Quantidade de Hóspedes -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>groups</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Distribuição de Hóspedes</h3>
+            <p class="section-subtitle">Informe a quantidade de pessoas por categoria</p>
+          </div>
+        </div>
+
+        <div class="form-grid three-columns">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">man</mat-icon>
+              Homens
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="quantidadeHomens" type="number" min="0">
+                <mat-error *ngIf="CheckinForm.get('quantidadeHomens')?.hasError('required')">
+                  Campo obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">woman</mat-icon>
+              Mulheres
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="quantidadeMulheres" type="number" min="0">
+                <mat-error *ngIf="CheckinForm.get('quantidadeMulheres')?.hasError('required')">
+                  Campo obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">child_care</mat-icon>
+              Crianças
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="quantidadeCrianca" type="number" min="0">
+                <mat-error *ngIf="CheckinForm.get('quantidadeCrianca')?.hasError('required')">
+                  Campo obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção: Valor da Diária -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Valor da Hospedagem</h3>
+            <p class="section-subtitle">Valor calculado automaticamente</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">attach_money</mat-icon>
+              Valor da Diária
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field readonly-field">
+                <input matInput formControlName="valorDiaria" readonly>
+                <mat-error *ngIf="CheckinForm.get('valorDiaria')?.hasError('required')">
+                  Valor é obrigatório
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button mat-stroked-button type="button" class="btn-modern btn-secondary" (click)="activeModal.close('Save click')">
+        <mat-icon>close</mat-icon>
+        Cancelar
+      </button>
+
+      <button mat-flat-button type="submit" class="btn-modern btn-success"
+              *ngIf="!isReadOnly"
+              [disabled]="!CheckinForm.valid">
+        <mat-icon>save</mat-icon>
+        Confirmar Check-in
+      </button>
+
+      <button mat-flat-button type="submit" class="btn-modern btn-success"
+              *ngIf="isReadOnly"
+              [disabled]="!CheckinForm.valid">
+        <mat-icon>update</mat-icon>
+        Atualizar Dados
+      </button>
+    </div>
+  </form>
+</div>

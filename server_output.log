@@ -1,0 +1,31 @@
+- Generating browser application bundles (phase: setup)...
+    Project is attempting to disable the Ivy compiler. Angular versions 12 and higher do not support the deprecated View Engine compiler for applications. The Ivy compiler will be used to build this project. 
+    For additional information or if the build fails, please see https://angular.io/guide/ivy
+[HPM] Proxy created: /api  ->  https://api.report.hotel.ao
+[HPM] Proxy rewrite rule created: "^/api" ~> ""
+[HPM] Subscribed to http-proxy events:  [ 'error', 'close' ]
+node:internal/crypto/hash:79
+  this[kHandle] = new _Hash(algorithm, xofLen, algorithmId, getHashCache());
+                  ^
+
+Error: error:0308010C:digital envelope routines::unsupported
+    at new Hash (node:internal/crypto/hash:79:19)
+    at Object.createHash (node:crypto:139:10)
+    at BulkUpdateDecorator.hashFactory (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/util/createHash.js:145:18)
+    at BulkUpdateDecorator.update (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/util/createHash.js:46:50)
+    at OriginalSource.updateHash (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/node_modules/webpack-sources/lib/OriginalSource.js:130:8)
+    at NormalModule._initBuildHash (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/NormalModule.js:880:17)
+    at handleParseResult (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/NormalModule.js:946:10)
+    at /Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/NormalModule.js:1040:4
+    at processResult (/Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/NormalModule.js:755:11)
+    at /Users/florindo/Sistema em Desenvolvimento/HotelApp/node_modules/webpack/lib/NormalModule.js:819:5 {
+  opensslErrorStack: [
+    'error:03000086:digital envelope routines::initialization error',
+    'error:0308010C:digital envelope routines::unsupported'
+  ],
+  library: 'digital envelope routines',
+  reason: 'unsupported',
+  code: 'ERR_OSSL_EVP_UNSUPPORTED'
+}
+
+Node.js v20.14.0

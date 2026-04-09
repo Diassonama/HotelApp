@@ -1,0 +1,337 @@
+<div class="db-wrapper">
+
+  <!-- ─── HEADER ─── -->
+  <div class="db-header">
+    <div class="db-header__left">
+      <div class="db-header__icon">
+        <i class="fas fa-hotel"></i>
+      </div>
+      <div>
+        <h1 class="db-header__title">Dashboard do Hotel</h1>
+        <p class="db-header__subtitle">Painel de controlo e monitorização em tempo real</p>
+      </div>
+    </div>
+    <div class="db-header__right">
+      <div class="db-header__date">
+        <i class="fas fa-calendar-alt"></i>
+        <span>{{ today | date:'EEEE, d MMMM yyyy':'':'pt' }}</span>
+      </div>
+      <button class="db-btn db-btn--outline">
+        <i class="fas fa-download"></i> Relatório
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── STAT CARDS ─── -->
+  <div class="db-stats">
+
+    <!-- Check-ins -->
+    <div class="stat-card stat-card--blue">
+      <div class="stat-card__glow"></div>
+      <div class="stat-card__content">
+        <div class="stat-card__icon-wrap">
+          <i class="fas fa-sign-in-alt"></i>
+        </div>
+        <div class="stat-card__info">
+          <span class="stat-card__label">Check-ins Hoje</span>
+          <span class="stat-card__value">{{ checkinHoje ?? '—' }}</span>
+          <span class="stat-card__trend trend--up">
+            <i class="fas fa-arrow-up"></i> +8% ontem
+          </span>
+        </div>
+      </div>
+      <div class="stat-card__bg-icon">
+        <i class="fas fa-sign-in-alt"></i>
+      </div>
+    </div>
+
+    <!-- Check-outs -->
+    <div class="stat-card stat-card--green">
+      <div class="stat-card__glow"></div>
+      <div class="stat-card__content">
+        <div class="stat-card__icon-wrap">
+          <i class="fas fa-sign-out-alt"></i>
+        </div>
+        <div class="stat-card__info">
+          <span class="stat-card__label">Check-outs Hoje</span>
+          <span class="stat-card__value">{{ checkoutHoje ?? '—' }}</span>
+          <span class="stat-card__trend trend--up">
+            <i class="fas fa-arrow-up"></i> +5% ontem
+          </span>
+        </div>
+      </div>
+      <div class="stat-card__bg-icon">
+        <i class="fas fa-sign-out-alt"></i>
+      </div>
+    </div>
+
+    <!-- Ocupação -->
+    <div class="stat-card stat-card--purple">
+      <div class="stat-card__glow"></div>
+      <div class="stat-card__content">
+        <div class="stat-card__icon-wrap">
+          <i class="fas fa-bed"></i>
+        </div>
+        <div class="stat-card__info">
+          <span class="stat-card__label">Taxa de Ocupação</span>
+          <span class="stat-card__value">{{ ocupacaoHoje ?? '—' }}%</span>
+          <span class="stat-card__trend trend--neutral">
+            <i class="fas fa-check-circle"></i> Excelente
+          </span>
+        </div>
+      </div>
+      <div class="stat-card__bg-icon">
+        <i class="fas fa-bed"></i>
+      </div>
+    </div>
+
+    <!-- Receita -->
+    <div class="stat-card stat-card--gold">
+      <div class="stat-card__glow"></div>
+      <div class="stat-card__content">
+        <div class="stat-card__icon-wrap">
+          <i class="fas fa-coins"></i>
+        </div>
+        <div class="stat-card__info">
+          <span class="stat-card__label">Receita do Mês</span>
+          <span class="stat-card__value stat-card__value--sm">{{ receitaHoje | currency:'Kz':'symbol':'1.0-0' }}</span>
+          <span class="stat-card__trend trend--up">
+            <i class="fas fa-trophy"></i> Meta 85%
+          </span>
+        </div>
+      </div>
+      <div class="stat-card__bg-icon">
+        <i class="fas fa-coins"></i>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── CHARTS ROW ─── -->
+  <div class="db-charts">
+
+    <!-- Revenue Line Chart -->
+    <div class="db-panel db-panel--wide">
+      <div class="db-panel__header">
+        <div>
+          <h2 class="db-panel__title"><i class="fas fa-chart-line"></i> Receita Mensal</h2>
+          <p class="db-panel__subtitle">Evolução da receita ao longo do ano</p>
+        </div>
+        <button class="db-btn db-btn--ghost db-btn--sm">
+          <i class="fas fa-download"></i> Exportar
+        </button>
+      </div>
+      <div class="db-panel__body">
+        <div class="chart-container chart-container--tall">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Occupancy Donut Chart -->
+    <div class="db-panel db-panel--narrow">
+      <div class="db-panel__header">
+        <div>
+          <h2 class="db-panel__title"><i class="fas fa-chart-pie"></i> Ocupação</h2>
+          <p class="db-panel__subtitle">Distribuição atual dos quartos</p>
+        </div>
+      </div>
+      <div class="db-panel__body">
+        <div class="chart-container chart-container--donut">
+          <canvas id="occupancyChart"></canvas>
+        </div>
+        <div class="occ-legend">
+          <ng-container *ngFor="let item of occupancyData">
+            <div class="occ-legend__item">
+              <span class="occ-legend__dot" [style.background]="item.cor"></span>
+              <span class="occ-legend__label">{{ item.label }}</span>
+              <span class="occ-legend__pct">{{ item.percentual }}%</span>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="!occupancyData || occupancyData.length === 0">
+            <div class="occ-legend__item">
+              <span class="occ-legend__dot" style="background:#10b981"></span>
+              <span class="occ-legend__label">Ocupados</span>
+              <span class="occ-legend__pct">78%</span>
+            </div>
+            <div class="occ-legend__item">
+              <span class="occ-legend__dot" style="background:#334155"></span>
+              <span class="occ-legend__label">Disponíveis</span>
+              <span class="occ-legend__pct">22%</span>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── WEEKLY BAR CHART ─── -->
+  <div class="db-panel mb-row">
+    <div class="db-panel__header">
+      <div>
+        <h2 class="db-panel__title"><i class="fas fa-chart-bar"></i> Check-ins & Check-outs Semanais</h2>
+        <p class="db-panel__subtitle">Comparativo de entradas e saídas de hóspedes</p>
+      </div>
+      <button class="db-btn db-btn--ghost db-btn--sm">
+        <i class="fas fa-filter"></i> Filtrar
+      </button>
+    </div>
+    <div class="db-panel__body">
+      <div class="chart-container chart-container--bar">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+
+            <div>
+              <h5 class="mb-0 font-weight-bold text-dark">
+                <i class="fas fa-chart-bar text-primary mr-2"></i>
+                Check-ins e Check-outs Semanais
+              </h5>
+              <small class="text-muted">Comparativo de entrada e saída de hóspedes</small>
+            </div>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-secondary">
+                <i class="fas fa-filter mr-1"></i>Filtrar
+              </button>
+            </div>
+
+  <!-- ─── RESERVATIONS TABLE ─── -->
+  <div class="db-panel mb-row">
+    <div class="db-panel__header">
+      <div>
+        <h2 class="db-panel__title"><i class="fas fa-calendar-check"></i> Reservas Recentes</h2>
+        <p class="db-panel__subtitle">Lista das últimas reservas realizadas</p>
+      </div>
+      <div class="db-header__right">
+        <button class="db-btn db-btn--primary db-btn--sm">
+          <i class="fas fa-plus"></i> Nova Reserva
+        </button>
+        <button class="db-btn db-btn--ghost db-btn--sm">
+          <i class="fas fa-download"></i> Exportar
+        </button>
+      </div>
+    </div>
+
+    <div class="db-table-wrap">
+      <table class="db-table">
+        <thead>
+          <tr>
+            <th><i class="fas fa-hashtag"></i> ID</th>
+            <th><i class="fas fa-user"></i> Hóspede</th>
+            <th><i class="fas fa-bed"></i> Quarto</th>
+            <th><i class="fas fa-calendar-plus"></i> Check-in</th>
+            <th><i class="fas fa-calendar-minus"></i> Check-out</th>
+            <th><i class="fas fa-info-circle"></i> Status</th>
+            <th><i class="fas fa-coins"></i> Valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let reservation of paginatedReservations">
+            <td>
+              <span class="db-id-badge">#{{ reservation.id }}</span>
+            </td>
+            <td>
+              <div class="db-guest">
+                <div class="db-guest__avatar">
+                  {{ reservation.hospede?.charAt(0)?.toUpperCase() }}
+                </div>
+                <span class="db-guest__name">{{ reservation.hospede }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="db-room-badge">
+                <i class="fas fa-door-open"></i> {{ reservation.codigo }}
+              </span>
+            </td>
+            <td class="db-date">{{ reservation.dataAbertura | date:'dd/MM/yyyy' }}</td>
+            <td class="db-date">{{ reservation.previsaoFechamento | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="db-status-badge" [ngClass]="getStatusClass(reservation.checkout)">
+                {{ reservation.checkout }}
+              </span>
+            </td>
+            <td>
+              <span class="db-value">{{ reservation.valorDiaria | currency:'Kz':'symbol':'1.0-0' }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Empty states -->
+      <div *ngIf="reservations.length === 0" class="db-empty">
+        <i class="fas fa-calendar-times"></i>
+        <p>Nenhuma reserva encontrada</p>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="db-pagination" *ngIf="totalItems > 0">
+      <div class="db-pagination__info">
+        Mostrando {{ (currentPage - 1) * itemsPerPage + 1 }}–{{ Math.min(currentPage * itemsPerPage, totalItems) }} de {{ totalItems }}
+        &nbsp;|&nbsp; Itens por página:
+        <select class="db-select" [value]="itemsPerPage" (change)="changeItemsPerPage(+$event.target.value)">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20">20</option>
+        </select>
+      </div>
+      <div class="db-pagination__nav" *ngIf="totalPages > 1">
+        <button class="db-page-btn" (click)="goToPage(1)" [disabled]="currentPage === 1">
+          <i class="fas fa-angle-double-left"></i>
+        </button>
+        <button class="db-page-btn" (click)="previousPage()" [disabled]="currentPage === 1">
+          <i class="fas fa-angle-left"></i>
+        </button>
+        <button class="db-page-btn"
+                *ngFor="let page of getPageNumbers()"
+                [class.active]="page === currentPage"
+                (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button class="db-page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">
+          <i class="fas fa-angle-right"></i>
+        </button>
+        <button class="db-page-btn" (click)="goToPage(totalPages)" [disabled]="currentPage === totalPages">
+          <i class="fas fa-angle-double-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── QUICK ACTIONS ─── -->
+  <div class="db-actions">
+
+    <div class="action-card action-card--blue">
+      <div class="action-card__icon"><i class="fas fa-plus"></i></div>
+      <div class="action-card__text">
+        <h3>Nova Reserva</h3>
+        <p>Criar uma nova reserva</p>
+      </div>
+      <i class="fas fa-calendar-plus action-card__bg"></i>
+    </div>
+
+    <div class="action-card action-card--green">
+      <div class="action-card__icon"><i class="fas fa-sign-in-alt"></i></div>
+      <div class="action-card__text">
+        <h3>Check-in Rápido</h3>
+        <p>Realizar check-in de hóspede</p>
+      </div>
+      <i class="fas fa-user-check action-card__bg"></i>
+    </div>
+
+    <div class="action-card action-card--purple">
+      <div class="action-card__icon"><i class="fas fa-chart-line"></i></div>
+      <div class="action-card__text">
+        <h3>Relatórios</h3>
+        <p>Gerar relatórios detalhados</p>
+      </div>
+      <i class="fas fa-file-alt action-card__bg"></i>
+    </div>
+
+  </div>
+
+</div>

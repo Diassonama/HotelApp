@@ -1,0 +1,46 @@
+
+<!-- <h2 mat-dialog-title>Abrir Caixa</h2>
+<mat-dialog-content>
+  <form [formGroup]="CaixaForm">
+    <mat-form-field appearance="fill" style="width: 100%;">
+      <mat-label>Valor Inicial do Caixa</mat-label>
+      <input matInput type="number" formControlName="Valor" />
+       <mat-error *ngIf="CaixaForm.get('valor')?.hasError('required')">O valor é obrigatório.</mat-error>
+      <mat-error *ngIf="CaixaForm.get('valor')?.hasError('min')">O valor deve ser maior que 0.</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancelar()">Cancelar</button>
+  <button mat-raised-button color="primary" (click)="confirmar()">Confirmar</button>
+</mat-dialog-actions> -->
+
+<h2 mat-dialog-title>Abrir Caixa</h2>
+<mat-dialog-content>
+
+  <form [formGroup]="CaixaForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="fill" style="width: 100%;">
+      <mat-label>Valor Inicial do Caixa</mat-label>
+      <input matInput type="number" formControlName="SaldoInicial" />
+      <mat-error *ngIf="CaixaForm.get('SaldoInicial')?.hasError('required')">
+        O saldo inicial  é obrigatório.
+      </mat-error>
+      <mat-error *ngIf="CaixaForm.get('SaldoInicial')?.hasError('min')">
+        O valor deve ser maior que 0.
+      </mat-error>
+    </mat-form-field>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline-dark" (click)="activeModal.close('Save click')">Sair</button>
+      <button  type="submit" class="btn btn-success" [disabled]="!CaixaForm.valid ">Abrir Caixa</button>
+  </div>
+  </form>
+</mat-dialog-content>
+
+
+<!-- <mat-dialog-actions align="right">
+  <button mat-button (click)="activeModal.close('Save click')">Cancelar</button>
+   <button mat-raised-button color="primary" (click)="confirmar()">Confirmar</button> -->
+<!--   <button  type="submit" class="btn btn-success" [disabled]="!CaixaForm.valid ">Abrir Caixa</button>
+  <br>
+</mat-dialog-actions> -->
+

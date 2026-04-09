@@ -1,0 +1,393 @@
+<div class="contas-cliente-container">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">
+      <i class="fas fa-credit-card me-2"></i>
+      Contas do Cliente
+    </h4>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-primary" (click)="abrirFormulario()" *ngIf="!mostrarFormulario">
+        <i class="fas fa-plus me-1"></i>
+        Nova Conta
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="fecharModal()">
+        <i class="fas fa-times me-1"></i>
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Saldo do Cliente -->
+  <div class="saldo-card mb-4" *ngIf="saldoCliente">
+    <div class="card border-primary">
+      <div class="card-header bg-primary text-white">
+        <h6 class="mb-0">
+          <i class="fas fa-user me-2"></i>
+          {{ saldoCliente.clienteNome }}
+        </h6>
+      </div>
+      <div class="card-body">
+        <div class="row text-center">
+          <div class="col-md-3">
+            <div class="saldo-item">
+              <small class="text-muted">Créditos</small>
+              <div class="h5 text-success">
+                {{ saldoCliente.saldoPositivo | currency:'AOA':'symbol':'1.2-2' }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="saldo-item">
+              <small class="text-muted">Débitos</small>
+              <div class="h5 text-danger">
+                {{ saldoCliente.saldoNegativo | currency:'AOA':'symbol':'1.2-2' }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="saldo-item">
+              <small class="text-muted">Saldo Total</small>
+              <div class="h5" [ngClass]="saldoCliente.saldoTotal >= 0 ? 'text-success' : 'text-danger'">
+                {{ saldoCliente.saldoTotal | currency:'AOA':'symbol':'1.2-2' }}
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3" *ngIf="mostrarSaldoDesconto && saldoCliente.saldoTotal > 0">
+            <button class="btn btn-outline-success btn-sm" (click)="aplicarSaldoDesconto()">
+              <i class="fas fa-percent me-1"></i>
+              Aplicar Desconto
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulário -->
+  <div class="card mb-4" *ngIf="mostrarFormulario">
+    <div class="card-header">
+      <h6 class="mb-0">
+        <i class="fas fa-plus-circle me-2"></i>
+        {{ editando ? 'Editar Conta' : 'Nova Conta' }}
+      </h6>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="contasForm" (ngSubmit)="onSubmit()">
+        <div class="row">
+          <!-- Cliente -->
+          <div class="col-md-6 mb-3" *ngIf="!clienteId">
+            <label for="cliente" class="form-label">Cliente *</label>
+            <select id="cliente" class="form-select" formControlName="clienteId">
+              <option value="">Selecione um cliente</option>
+              <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                {{ cliente.nome }}
+              </option>
+            </select>
+            <div class="invalid-feedback" *ngIf="contasForm.get('clienteId')?.invalid && contasForm.get('clienteId')?.touched">
+              Cliente é obrigatório
+            </div>
+          </div>
+
+          <!-- Tipo -->
+          <div class="col-md-6 mb-3">
+            <label for="tipo" class="form-label">Tipo *</label>
+            <select id="tipo" class="form-select" formControlName="tipo">
+              <option *ngFor="let tipo of tipoOptions" [value]="tipo.value">
+                {{ tipo.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Descrição -->
+          <div class="col-md-12 mb-3">
+            <label for="descricao" class="form-label">Descrição *</label>
+            <input
+              type="text"
+              id="descricao"
+              class="form-control"
+              formControlName="descricao"
+              placeholder="Descreva a conta..."
+            >
+            <div class="invalid-feedback" *ngIf="contasForm.get('descricao')?.invalid && contasForm.get('descricao')?.touched">
+              Descrição é obrigatória (mínimo 3 caracteres)
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Valor -->
+          <div class="col-md-4 mb-3">
+            <label for="valor" class="form-label">Valor *</label>
+            <div class="input-group">
+              <span class="input-group-text">AOA</span>
+              <input
+                type="number"
+                id="valor"
+                class="form-control"
+                formControlName="valor"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+              >
+            </div>
+            <div class="invalid-feedback" *ngIf="contasForm.get('valor')?.invalid && contasForm.get('valor')?.touched">
+              Valor deve ser maior que 0
+            </div>
+          </div>
+
+          <!-- Valor Pago -->
+          <div class="col-md-4 mb-3">
+            <label for="valorPago" class="form-label">Valor Pago</label>
+            <div class="input-group">
+              <span class="input-group-text">AOA</span>
+              <input
+                type="number"
+                id="valorPago"
+                class="form-control"
+                formControlName="valorPago"
+                min="0"
+                step="0.01"
+                placeholder="0.00"
+              >
+            </div>
+          </div>
+
+          <!-- Data Vencimento -->
+          <div class="col-md-4 mb-3">
+            <label for="dataVencimento" class="form-label">Data Vencimento *</label>
+            <input
+              type="date"
+              id="dataVencimento"
+              class="form-control"
+              formControlName="dataVencimento"
+            >
+            <div class="invalid-feedback" *ngIf="contasForm.get('dataVencimento')?.invalid && contasForm.get('dataVencimento')?.touched">
+              Data de vencimento é obrigatória
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <!-- Data Pagamento -->
+          <div class="col-md-6 mb-3">
+            <label for="dataPagamento" class="form-label">Data Pagamento</label>
+            <input
+              type="date"
+              id="dataPagamento"
+              class="form-control"
+              formControlName="dataPagamento"
+            >
+          </div>
+
+          <!-- Observações -->
+          <div class="col-md-6 mb-3">
+            <label for="observacoes" class="form-label">Observações</label>
+            <textarea
+              id="observacoes"
+              class="form-control"
+              formControlName="observacoes"
+              rows="2"
+              placeholder="Observações adicionais..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn btn-primary" [disabled]="!isFormValid">
+            <i class="fas fa-save me-1"></i>
+            {{ editando ? 'Atualizar' : 'Adicionar' }}
+          </button>
+          <button type="button" class="btn btn-secondary" (click)="resetForm()">
+            <i class="fas fa-times me-1"></i>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h6 class="mb-0">
+        <i class="fas fa-filter me-2"></i>
+        Filtros
+      </h6>
+    </div>
+    <div class="card-body">
+      <form [formGroup]="filtroForm">
+        <div class="row">
+          <div class="col-md-3 mb-3" *ngIf="!clienteId">
+            <label for="filtroCliente" class="form-label">Cliente</label>
+            <select id="filtroCliente" class="form-select" formControlName="clienteId" (change)="aplicarFiltros()">
+              <option value="">Todos os clientes</option>
+              <option *ngFor="let cliente of clientes" [value]="cliente.id">
+                {{ cliente.nome }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label for="filtroTipo" class="form-label">Tipo</label>
+            <select id="filtroTipo" class="form-select" formControlName="tipo" (change)="aplicarFiltros()">
+              <option value="">Todos os tipos</option>
+              <option *ngFor="let tipo of tipoOptions" [value]="tipo.value">
+                {{ tipo.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label for="filtroStatus" class="form-label">Status</label>
+            <select id="filtroStatus" class="form-select" formControlName="status" (change)="aplicarFiltros()">
+              <option value="">Todos os status</option>
+              <option *ngFor="let status of statusOptions" [value]="status.value">
+                {{ status.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="col-md-3 mb-3">
+            <label class="form-label">&nbsp;</label>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-primary" (click)="aplicarFiltros()">
+                <i class="fas fa-search me-1"></i>
+                Filtrar
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resumo -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card border-info">
+        <div class="card-body text-center">
+          <h6 class="card-title">Total de Contas</h6>
+          <h4 class="text-info">{{ totalContas }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-success">
+        <div class="card-body text-center">
+          <h6 class="card-title">A Receber</h6>
+          <h4 class="text-success">{{ totalReceber | currency:'AOA':'symbol':'1.2-2' }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-danger">
+        <div class="card-body text-center">
+          <h6 class="card-title">A Pagar</h6>
+          <h4 class="text-danger">{{ totalPagar | currency:'AOA':'symbol':'1.2-2' }}</h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-primary">
+        <div class="card-body text-center">
+          <h6 class="card-title">Saldo Líquido</h6>
+          <h4 [ngClass]="(totalReceber - totalPagar) >= 0 ? 'text-success' : 'text-danger'">
+            {{ (totalReceber - totalPagar) | currency:'AOA':'symbol':'1.2-2' }}
+          </h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de Contas -->
+  <div class="card">
+    <div class="card-header">
+      <h6 class="mb-0">
+        <i class="fas fa-list me-2"></i>
+        Lista de Contas ({{ totalContas }})
+      </h6>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Cliente</th>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th>Valor</th>
+              <th>Pago</th>
+              <th>Pendente</th>
+              <th>Vencimento</th>
+              <th>Status</th>
+              <th width="100">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let conta of contasFiltradas; trackBy: trackByConta">
+              <td>{{ conta.clienteNome }}</td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass('tipo', conta.tipo)">
+                  {{ getTipoLabel(conta.tipo) }}
+                </span>
+              </td>
+              <td>{{ conta.descricao }}</td>
+              <td>{{ conta.valor | currency:'AOA':'symbol':'1.2-2' }}</td>
+              <td>{{ conta.valorPago | currency:'AOA':'symbol':'1.2-2' }}</td>
+              <td>
+                <strong [ngClass]="conta.valorPendente > 0 ? 'text-danger' : 'text-success'">
+                  {{ conta.valorPendente | currency:'AOA':'symbol':'1.2-2' }}
+                </strong>
+              </td>
+              <td>
+                <span [ngClass]="isVencida(conta.dataVencimento) ? 'text-danger fw-bold' : ''">
+                  {{ conta.dataVencimento | date:'dd/MM/yyyy' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getBadgeClass('status', conta.status)">
+                  {{ getStatusLabel(conta.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-outline-primary" (click)="editarConta(conta)" title="Editar">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button class="btn btn-outline-danger" (click)="excluirConta(conta)" title="Excluir">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="contasFiltradas.length === 0">
+              <td colspan="9" class="text-center py-4 text-muted">
+                <i class="fas fa-inbox fa-2x mb-2"></i>
+                <div>Nenhuma conta encontrada</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Modal -->
+  <div class="d-flex justify-content-end gap-2 mt-4" *ngIf="showModalButtons">
+    <button type="button" class="btn btn-secondary" (click)="fecharModal()">
+      Fechar
+    </button>
+    <button type="button" class="btn btn-primary" (click)="confirmarModal()">
+      Confirmar
+    </button>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="loading-overlay" *ngIf="loading">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Carregando...</span>
+  </div>
+</div>

@@ -1,0 +1,449 @@
+<div class="vendas-container">
+  <!-- Header da página -->
+  <div class="page-header">
+    <div class="header-content">
+      <h2><mat-icon>point_of_sale</mat-icon> Sistema de Vendas</h2>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="finalizarVenda()"
+                [disabled]="carrinhoVenda.length === 0">
+          <mat-icon>shopping_cart_checkout</mat-icon>
+          Finalizar Venda ({{totalItensCarrinho}})
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo principal -->
+  <div class="main-content">
+    <!-- Painel de Seleção de Cliente -->
+    <mat-card class="selection-panel">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>person</mat-icon>
+          Cliente
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <form [formGroup]="clienteForm" class="cliente-form">
+          <!-- Tipo de Cliente -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tipo de Cliente</mat-label>
+            <mat-select formControlName="tipoCliente">
+              <mat-option value="balcao">Balcão</mat-option>
+              <mat-option value="registrado">Cliente Registrado</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Seleção de Cliente Registrado -->
+          <div *ngIf="isClienteRegistrado">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Selecionar Cliente</mat-label>
+              <mat-select formControlName="clienteId">
+                <mat-option value="">Selecione um cliente</mat-option>
+                <mat-option *ngFor="let cliente of clientes" [value]="cliente.id">
+                  {{cliente.nome}} - {{cliente.telefone}}
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Dados do Cliente -->
+          <div class="cliente-dados" [class.disabled]="isClienteRegistrado && !clienteAtual">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Nome do Cliente</mat-label>
+              <input matInput formControlName="nomeCliente"
+                     [readonly]="isClienteRegistrado && clienteAtual"
+                     placeholder="Digite o nome do cliente">
+              <mat-icon matSuffix>person</mat-icon>
+            </mat-form-field>
+
+            <div class="form-row">
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Telefone</mat-label>
+                <input matInput formControlName="telefoneCliente"
+                       [readonly]="isClienteRegistrado && clienteAtual"
+                       placeholder="(11) 99999-9999">
+                <mat-icon matSuffix>phone</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="half-width">
+                <mat-label>Email</mat-label>
+                <input matInput formControlName="emailCliente"
+                       [readonly]="isClienteRegistrado && clienteAtual"
+                       type="email" placeholder="cliente@email.com">
+                <mat-icon matSuffix>email</mat-icon>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Tipo de Venda -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Tipo de Venda</mat-label>
+            <mat-select formControlName="tipoVenda">
+              <mat-option value="balcao">Balcão</mat-option>
+              <mat-option value="delivery">Delivery</mat-option>
+              <mat-option value="mesa">Mesa</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Cliente Atual Info -->
+          <div *ngIf="clienteAtual" class="cliente-info">
+            <mat-chip-list>
+              <mat-chip color="primary" selected>
+                <mat-icon matChipAvatar>person</mat-icon>
+                {{clienteAtual.nome}}
+              </mat-chip>
+              <mat-chip color="accent" selected>
+                {{clienteAtual.tipo}}
+              </mat-chip>
+            </mat-chip-list>
+          </div>
+        </form>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Painel do Carrinho -->
+    <mat-card class="cart-panel full-width">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>shopping_cart</mat-icon>
+          Carrinho de Vendas
+          <mat-chip *ngIf="carrinhoVenda.length > 0" class="cart-count">
+            {{totalItensCarrinho}}
+          </mat-chip>
+        </mat-card-title>
+        <mat-card-actions>
+          <button *ngIf="carrinhoVenda.length > 0" mat-button color="warn" (click)="limparCarrinho()">
+            <mat-icon>clear_all</mat-icon>
+            Limpar
+          </button>
+          <button mat-raised-button color="primary" class="btn-add-products" (click)="abrirModalProdutos()">
+            <mat-icon>add_shopping_cart</mat-icon>
+            Adicionar Produtos
+          </button>
+        </mat-card-actions>
+      </mat-card-header>
+      <mat-card-content>
+        <!-- Itens do Carrinho -->
+        <div *ngIf="carrinhoVenda.length > 0; else emptyCart" class="cart-items">
+          <div *ngFor="let item of carrinhoVenda; let i = index" class="cart-item">
+            <div class="item-info">
+              <h4>{{item.nomeProduto}}</h4>
+              <p class="item-description">{{item.descricao}}</p>
+              <div class="item-price">
+                AOA {{item.preco | number:'1.2-2'}} × {{item.quantidade}}
+              </div>
+            </div>
+            <div class="item-controls">
+              <div class="quantity-controls">
+                <button mat-icon-button (click)="alterarQuantidade(i, item.quantidade - 1)">
+                  <mat-icon>remove</mat-icon>
+                </button>
+                <span class="quantity">{{item.quantidade}}</span>
+                <button mat-icon-button (click)="alterarQuantidade(i, item.quantidade + 1)">
+                  <mat-icon>add</mat-icon>
+                </button>
+              </div>
+              <div class="item-subtotal">
+                <strong>AOA {{item.subtotal | number:'1.2-2'}}</strong>
+              </div>
+              <button mat-icon-button color="warn" (click)="removerProdutoCarrinho(i)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Carrinho Vazio -->
+        <ng-template #emptyCart>
+          <div class="empty-cart">
+            <mat-icon>shopping_cart</mat-icon>
+            <p>Carrinho vazio</p>
+            <small>Adicione produtos para começar a venda</small>
+          </div>
+        </ng-template>
+
+        <!-- Configurações da Venda -->
+        <div *ngIf="carrinhoVenda.length > 0" class="venda-config">
+          <form [formGroup]="vendaForm">
+            <div class="config-row">
+              <mat-form-field appearance="outline" class="config-field">
+                <mat-label>Desconto (%)</mat-label>
+                <input matInput type="number" formControlName="desconto"
+                       min="0" max="100" step="0.1">
+                <mat-icon matSuffix>percent</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="config-field">
+                <mat-label>Taxa de Serviço (%)</mat-label>
+                <input matInput type="number" formControlName="taxaServico"
+                       min="0" max="50" step="0.1">
+                <mat-icon matSuffix>room_service</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Observações</mat-label>
+              <textarea matInput formControlName="observacoes"
+                        rows="2" placeholder="Observações da venda"></textarea>
+            </mat-form-field>
+          </form>
+        </div>
+
+        <!-- Resumo de Valores -->
+        <div *ngIf="carrinhoVenda.length > 0" class="valores-resumo">
+          <div class="valor-linha">
+            <span>Subtotal:</span>
+            <span>AOA {{totalVenda | number:'1.2-2'}}</span>
+          </div>
+          <div *ngIf="valorDesconto > 0" class="valor-linha desconto">
+            <span>Desconto:</span>
+            <span>- AOA {{valorDesconto | number:'1.2-2'}}</span>
+          </div>
+          <div *ngIf="valorTaxaServico > 0" class="valor-linha taxa">
+            <span>Taxa de Serviço:</span>
+            <span>+ AOA {{valorTaxaServico | number:'1.2-2'}}</span>
+          </div>
+          <div class="valor-linha total">
+            <span><strong>Total:</strong></span>
+            <span><strong>AOA {{valorFinal | number:'1.2-2'}}</strong></span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<!-- Modal de Seleção de Produtos -->
+<div class="modal fade" id="modalProdutos" tabindex="-1" aria-labelledby="modalProdutosLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalProdutosLabel">
+          <mat-icon>inventory_2</mat-icon>
+          Selecionar Produtos
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="fecharModalProdutos()"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Filtros de Produto -->
+        <div class="filters-section">
+          <mat-form-field appearance="outline" class="search-field">
+            <mat-label>Buscar produto</mat-label>
+            <input matInput (input)="onBuscaProduto($event.target.value)"
+                   placeholder="Digite o nome do produto">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="category-field">
+            <mat-label>Categoria</mat-label>
+            <mat-select (selectionChange)="onFiltroCategoria($event.value)">
+              <mat-option value="">Todas as categorias</mat-option>
+              <mat-option *ngFor="let categoria of getCategorias()" [value]="categoria">
+                {{categoria | titlecase}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Tabela de Produtos -->
+        <div *ngIf="produtosFiltrados.length > 0; else noProductsTable" class="produtos-table-container">
+          <table class="produtos-table">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th>Preço</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let produto of produtosFiltrados"
+                  [class.selected]="produtoSelecionadoModal?.id === produto.id"
+                  (click)="selecionarProdutoModal(produto)">
+                <td class="produto-nome">
+                  <div class="nome-produto">
+                    <mat-icon *ngIf="produtoSelecionadoModal?.id === produto.id" class="check-icon">check_circle</mat-icon>
+                    {{produto.nome}}
+                  </div>
+                </td>
+                <td class="produto-categoria">
+                  <span class="categoria-badge">{{produto.categoria | titlecase}}</span>
+                </td>
+                <td class="produto-descricao">
+                  {{produto.descricao}}
+                </td>
+                <td class="produto-preco">
+                  <strong>AOA {{produto.preco | number:'1.2-2'}}</strong>
+                </td>
+                <td class="produto-acao">
+                  <button mat-icon-button
+                          color="primary"
+                          (click)="selecionarProdutoModal(produto); $event.stopPropagation()"
+                          [disabled]="!produto.disponivel">
+                    <mat-icon>add_shopping_cart</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mensagem quando não há produtos -->
+        <ng-template #noProductsTable>
+          <div class="no-products">
+            <mat-icon>inventory</mat-icon>
+            <p>Nenhum produto encontrado com os filtros aplicados.</p>
+          </div>
+        </ng-template>
+
+        <!-- Seleção de Quantidade -->
+        <div *ngIf="produtoSelecionadoModal" class="quantidade-section">
+          <div class="produto-selecionado">
+            <h6>Produto Selecionado:</h6>
+            <div class="produto-selected-info">
+              <span class="nome">{{produtoSelecionadoModal.nome}}</span>
+              <span class="preco">AOA {{produtoSelecionadoModal.preco | number:'1.2-2'}}</span>
+            </div>
+          </div>
+
+          <div class="quantidade-controls">
+            <mat-form-field appearance="outline" class="quantidade-field">
+              <mat-label>Quantidade</mat-label>
+              <input matInput type="number" [(ngModel)]="quantidadeModal"
+                     min="1" step="1" (input)="alterarQuantidadeModal($event.target.value)">
+            </mat-form-field>
+
+            <div class="quantity-buttons">
+              <button mat-icon-button (click)="alterarQuantidadeModal(quantidadeModal - 1)">
+                <mat-icon>remove</mat-icon>
+              </button>
+              <span class="quantity-display">{{quantidadeModal}}</span>
+              <button mat-icon-button (click)="alterarQuantidadeModal(quantidadeModal + 1)">
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          <div class="subtotal-info">
+            <strong>Subtotal: AOA {{(produtoSelecionadoModal.preco * quantidadeModal) | number:'1.2-2'}}</strong>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="fecharModalProdutos()">
+          <mat-icon>cancel</mat-icon>
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-primary" (click)="adicionarProdutoDoModal()"
+                [disabled]="!produtoSelecionadoModal || quantidadeModal < 1">
+          <mat-icon>add_shopping_cart</mat-icon>
+          Adicionar ao Carrinho
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Pagamento -->
+<div class="modal fade" id="modalPagamento" tabindex="-1" aria-labelledby="modalPagamentoLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalPagamentoLabel">
+          <mat-icon>payment</mat-icon>
+          Finalizar Pagamento
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Resumo da Venda -->
+        <div class="resumo-venda">
+          <h6><mat-icon>receipt</mat-icon> Resumo da Venda</h6>
+          <div class="resumo-valores">
+            <div class="valor-item">
+              <span>Subtotal:</span>
+              <span>AOA {{totalVenda | number:'1.2-2'}}</span>
+            </div>
+            <div *ngIf="valorDesconto > 0" class="valor-item desconto">
+              <span>Desconto:</span>
+              <span>- AOA {{valorDesconto | number:'1.2-2'}}</span>
+            </div>
+            <div *ngIf="valorTaxaServico > 0" class="valor-item taxa">
+              <span>Taxa de Serviço:</span>
+              <span>+ AOA {{valorTaxaServico | number:'1.2-2'}}</span>
+            </div>
+            <div class="valor-item total">
+              <span><strong>Total a Pagar:</strong></span>
+              <span><strong>AOA {{valorFinal | number:'1.2-2'}}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulário de Pagamento -->
+        <form [formGroup]="pagamentoForm" class="pagamento-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Tipo de Pagamento</mat-label>
+              <mat-select formControlName="tipoPagamentoId" required>
+                <mat-option *ngFor="let tipo of tiposPagamento" [value]="tipo.id">
+                  {{tipo.nome}}
+                  <span *ngIf="tipo.taxa > 0">(Taxa: {{tipo.taxa}}%)</span>
+                </mat-option>
+              </mat-select>
+              <mat-icon matSuffix>credit_card</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Valor Pago</mat-label>
+              <input matInput type="number" formControlName="valorPago"
+                     [min]="valorFinal" step="0.01" required>
+              <span matPrefix>AOA </span>
+              <mat-icon matSuffix>payments</mat-icon>
+            </mat-form-field>
+          </div>
+
+          <!-- Troco -->
+          <div *ngIf="trocoCalculado > 0" class="troco-info">
+            <mat-icon>change_circle</mat-icon>
+            <span>Troco: <strong>AOA {{trocoCalculado | number:'1.2-2'}}</strong></span>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Observações do Pagamento</mat-label>
+            <textarea matInput formControlName="observacoesPagamento"
+                      rows="3" placeholder="Observações sobre o pagamento"></textarea>
+          </mat-form-field>
+        </form>
+
+        <!-- Resumo dos Itens -->
+        <div class="itens-resumo">
+          <h6><mat-icon>list</mat-icon> Itens da Venda</h6>
+          <div class="itens-lista">
+            <div *ngFor="let item of carrinhoVenda" class="item-resumo">
+              <span class="item-nome">{{item.nomeProduto}}</span>
+              <span class="item-quantidade">{{item.quantidade}}x</span>
+              <span class="item-preco">AOA {{item.preco | number:'1.2-2'}}</span>
+              <span class="item-subtotal">AOA {{item.subtotal | number:'1.2-2'}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          <mat-icon>cancel</mat-icon>
+          Cancelar
+        </button>
+        <button type="button" class="btn btn-success" (click)="confirmarPagamento()"
+                [disabled]="!pagamentoForm.valid">
+          <mat-icon>check_circle</mat-icon>
+          Confirmar Pagamento
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

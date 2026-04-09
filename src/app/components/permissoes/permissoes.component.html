@@ -1,0 +1,185 @@
+<div class="modern-permissions-container">
+  <!-- Enhanced Header -->
+  <div class="permissions-header">
+    <div class="header-background">
+      <div class="header-pattern"></div>
+    </div>
+    <div class="header-content">
+      <div class="header-icon-wrapper">
+        <mat-icon class="main-header-icon">admin_panel_settings</mat-icon>
+        <div class="icon-glow"></div>
+      </div>
+      <div class="header-text">
+        <h1 class="page-title">Gestão de Acessos</h1>
+        <p class="page-subtitle">Configure as permissões e controle de acesso para cada perfil do sistema</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="content-card">
+    <form [formGroup]="AcessoForm" (ngSubmit)="Submit()" class="modern-form">
+
+      <!-- Profile Selection Section -->
+      <div class="form-section profile-section">
+        <div class="section-header">
+          <div class="section-title">
+            <mat-icon class="section-icon">person_pin</mat-icon>
+            <h2>Seleção de Perfil</h2>
+          </div>
+          <div class="section-description">
+            Escolha o perfil de usuário para configurar suas permissões
+          </div>
+        </div>
+
+        <div class="profile-field-wrapper">
+          <mat-form-field appearance="outline" >
+            <mat-label>Perfil de Usuário</mat-label>
+          <!--   <mat-icon matPrefix class="prefix-icon">account_circle</mat-icon> -->
+            <mat-select name="Perfil" formControlName="Perfil" >
+              <mat-option *ngFor="let s of perfil" [value]="s.id" class="profile-option">
+                <div class="option-content">
+                 <!--   <div class="option-avatar">
+                    <mat-icon>person_outline</mat-icon>
+                  </div> -->
+                  <div class="option-details">
+                    <span class="option-name">{{s.name}}</span>
+                   <!--  <small class="option-type">Perfil de Sistema</small> -->
+                  </div>
+                </div>
+              </mat-option>
+            </mat-select>
+            <mat-hint class="field-hint">
+              <mat-icon class="hint-icon">info</mat-icon>
+              Selecione o perfil para configurar suas permissões
+            </mat-hint>
+            <mat-error *ngIf="AcessoForm.get('Perfil')?.hasError('required')" class="enhanced-error">
+              <mat-icon class="error-icon">error</mat-icon>
+              Por favor, selecione um perfil para continuar
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Permissions Section -->
+      <div class="form-section permissions-section" *ngIf="AcessoForm.get('Perfil')?.value">
+        <div class="section-header">
+          <div class="section-title">
+            <mat-icon class="section-icon">vpn_key</mat-icon>
+            <h2>Configuração de Permissões</h2>
+          </div>
+          <div class="section-actions">
+            <div class="permissions-counter">
+              <span class="counter-text">Permissões Selecionadas:</span>
+              <span class="counter-number">{{ getSelectedCount() }}/{{ acesso.length }}</span>
+            </div>
+            <button mat-stroked-button
+                    color="primary"
+                    type="button"
+                    class="select-all-btn"
+                    (click)="checkUncheckAll()">
+              <mat-icon>{{ allSelected ? 'deselect' : 'select_all' }}</mat-icon>
+              {{ allSelected ? 'Desmarcar Todos' : 'Selecionar Todos' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="permissions-grid" formArrayName="Acessos">
+          <div *ngFor="let ac of acesso; let i = index; trackBy: trackByFn"
+               class="permission-card"
+               [class.selected]="ac.check"
+               [class.animate]="ac.check">
+
+            <mat-checkbox
+              [checked]="ac.check"
+              (change)="onCheckboxChange(ac.idMenu, $event)"
+              color="primary"
+              class="permission-checkbox">
+            </mat-checkbox>
+
+            <div class="card-content" (click)="togglePermission(ac.idMenu)">
+              <div class="module-icon-wrapper">
+                <mat-icon class="module-icon" [class]="getModuleIconClass(ac.nome)">
+                  {{getModuleIcon(ac.nome)}}
+                </mat-icon>
+                <div class="icon-background"></div>
+              </div>
+
+              <div class="permission-info">
+                <h3 class="permission-name">{{ac.nome}}</h3>
+                <p class="permission-description">
+                  Controle de acesso ao módulo <strong>{{ac.nome}}</strong>
+                </p>
+                <div class="permission-tags">
+                  <span class="access-tag">
+                    <mat-icon>visibility</mat-icon>
+                    Visualização
+                  </span>
+                  <span class="access-tag">
+                    <mat-icon>edit</mat-icon>
+                    Edição
+                  </span>
+                </div>
+              </div>
+
+              <div class="selection-indicator">
+                <mat-icon class="check-icon">check_circle</mat-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions" *ngIf="acesso.length > 0">
+          <div class="quick-action-item" (click)="selectByCategory('admin')">
+            <mat-icon>admin_panel_settings</mat-icon>
+            <span>Selecionar Administrativo</span>
+          </div>
+          <div class="quick-action-item" (click)="selectByCategory('user')">
+            <mat-icon>people</mat-icon>
+            <span>Selecionar Usuários</span>
+          </div>
+          <div class="quick-action-item" (click)="selectByCategory('report')">
+            <mat-icon>assessment</mat-icon>
+            <span>Selecionar Relatórios</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enhanced Actions Section -->
+      <div class="actions-section">
+        <div class="actions-wrapper">
+          <button mat-stroked-button
+                  type="button"
+                  class="action-btn cancel-btn">
+            <mat-icon>close</mat-icon>
+            <span>Cancelar</span>
+            <div class="btn-ripple"></div>
+          </button>
+
+          <button mat-flat-button
+                  color="primary"
+                  type="submit"
+                  class="action-btn save-btn"
+                  [disabled]="!AcessoForm.valid || getSelectedCount() === 0">
+            <mat-icon>save</mat-icon>
+            <span>Salvar Configurações</span>
+            <div class="btn-ripple"></div>
+          </button>
+        </div>
+
+        <div class="save-summary" *ngIf="getSelectedCount() > 0">
+          <mat-icon class="summary-icon">info</mat-icon>
+          <span class="summary-text">
+            Você está prestes a configurar <strong>{{ getSelectedCount() }}</strong>
+            permissões para o perfil selecionado
+          </span>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+
+

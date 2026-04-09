@@ -1,0 +1,232 @@
+<!-- Header Ultra-Modernizado -->
+<!-- <div class="ultra-modern-modal-header">
+  <div class="header-content">
+    <button type="button"
+            class="close-button"
+            aria-label="Close"
+            (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+</div> -->
+  <div class="modern-modal-header">
+    <div class="modal-header-content">
+      <div class="modal-icon">
+        <mat-icon>person_add</mat-icon>
+      </div>
+      <div class="modal-text">
+        <h2 class="modal-title">{{titulo}}</h2>
+        <p class="modal-subtitle">Gestão de dados pessoais</p>
+      </div>
+    </div>
+    <button mat-icon-button class="modal-close-btn" (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+<!-- Hero Section -->
+<!-- <div class="hero-section">
+
+  <div class="hero-content">
+    <div class="hero-icon">
+      <mat-icon>person_add</mat-icon>
+    </div>
+    <div class="hero-text">
+      <h1 class="hero-title">{{ titulo }}</h1>
+      <p class="hero-subtitle">Gestão de dados pessoais</p>
+    </div>
+    <div class="hero-badge">Cliente</div>
+  </div>
+</div> -->
+
+<form [formGroup]="alunoForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()">
+  <!-- Corpo do Modal Ultra-Modernizado -->
+  <div class="ultra-modern-modal-body">
+    <div class="form-container-modern">
+
+      <!-- Seção Informações Pessoais -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações Pessoais</h3>
+            <p class="section-subtitle">Dados básicos e identificação</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">person</mat-icon>
+              Nome Completo
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="nome" placeholder="Digite o nome completo" />
+                <mat-error *ngIf="alunoForm.get('nome')?.hasError('required')">Nome é obrigatório.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">wc</mat-icon>
+              Gênero
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select formControlName="generos">
+                  <mat-option value="Masculino">
+                    <mat-icon>man</mat-icon>
+                    Masculino
+                  </mat-option>
+                  <mat-option value="Feminino">
+                    <mat-icon>woman</mat-icon>
+                    Feminino
+                  </mat-option>
+                </mat-select>
+                <mat-error *ngIf="alunoForm.get('generos')?.hasError('required')">Gênero é obrigatório.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">event</mat-icon>
+              Data de Nascimento
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput [matDatepicker]="picker" formControlName="dataAniversario" readonly placeholder="Selecione a data">
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-error *ngIf="alunoForm.get('dataAniversario')?.hasError('required')">
+                  Data de nascimento é obrigatória.
+                </mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">flag</mat-icon>
+              Nacionalidade
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select formControlName="paisId">
+                  <mat-option *ngFor="let s of pais" [value]="s.id">{{ s.nome }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="alunoForm.get('paisId')?.hasError('required')">Nacionalidade é obrigatória.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Informações de Contato -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>contact_phone</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações de Contato</h3>
+            <p class="section-subtitle">Telefone e email para comunicação</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">phone</mat-icon>
+              Telefone
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput type="tel" formControlName="telefone" placeholder="(+244) 900 000 000" />
+                <mat-error *ngIf="alunoForm.get('telefone')?.hasError('required')">Telefone é obrigatório.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+
+          <div class="input-group-modern">
+            <label class="modern-label">
+              <mat-icon class="label-icon">email</mat-icon>
+              Email
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <input matInput formControlName="email" placeholder="exemplo@email.com" />
+                <mat-error *ngIf="alunoForm.get('email')?.hasError('required')">Email é obrigatório.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Seção Informações Empresariais -->
+      <div class="form-section-modern">
+        <div class="section-header">
+          <div class="section-icon">
+            <mat-icon>business</mat-icon>
+          </div>
+          <div class="section-text">
+            <h3 class="section-title">Informações Empresariais</h3>
+            <p class="section-subtitle">Vínculo com empresa ou organização</p>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="input-group-modern full-width">
+            <label class="modern-label">
+              <mat-icon class="label-icon">business</mat-icon>
+              Empresa
+            </label>
+            <div class="input-wrapper">
+              <mat-form-field appearance="outline" class="modern-field">
+                <mat-select formControlName="empresasId">
+                  <mat-option>- Selecione uma empresa -</mat-option>
+                  <mat-option *ngFor="let n of empresas" [value]="n.id">{{ n.razaoSocial }}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="alunoForm.get('empresasId')?.hasError('required')">Empresa é obrigatória.</mat-error>
+              </mat-form-field>
+              <div class="input-border"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer Ultra-Modernizado -->
+  <div class="ultra-modern-modal-footer">
+    <div class="action-bar">
+      <div class="action-buttons">
+        <button type="button"
+                class="btn-modern btn-secondary"
+                (click)="activeModal.close('Cancel')">
+          <mat-icon>close</mat-icon>
+          <span>Cancelar</span>
+        </button>
+
+        <button type="submit"
+                class="btn-modern btn-primary"
+                [disabled]="!alunoForm.valid">
+          <mat-icon>{{ isReadOnly ? 'update' : 'save' }}</mat-icon>
+          <span>{{ isReadOnly ? 'Atualizar' : 'Guardar' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,257 @@
+<div class="modern-container">
+  <!-- Header Section -->
+    <app-cabecario (Texto)="applyFilter2($event)" [Titulo]="'Detalhe de Facturas - ' + (empresaDados || 'Carregando...')" ></app-cabecario>
+
+ <!--  <mat-card class="header-card"> -->
+
+  <!--   <div class="header-actions">
+      <mat-form-field class="search-field" appearance="outline">
+        <mat-label>Pesquisar detalhes</mat-label>
+        <input matInput
+               placeholder="Digite para pesquisar..."
+               #searchInput
+               (keyup)="aplicarFiltro(searchInput.value)">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <div class="action-buttons">
+        <button mat-raised-button
+                color="primary"
+                [routerLink]="'/FacturaEmpresa'"
+                class="back-button">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar
+        </button>
+      </div>
+    </div> -->
+ <!--  </mat-card> -->
+
+  <!-- Data Table Section -->
+  <mat-card class="table-card">
+    <div class="table-container">
+      <table mat-table [dataSource]="dataSource" class="modern-table mat-elevation-0">
+
+        <!-- Checkin Column -->
+        <ng-container matColumnDef="chk">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>confirmation_number</mat-icon>
+              <span>Chk</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="checkin-id">{{element.checkinsId}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Hospede Column -->
+        <ng-container matColumnDef="hospede">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>person</mat-icon>
+              <span>Hóspede</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <div class="guest-info">
+              <span class="guest-name">{{element.hospede}}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Quarto Column -->
+        <ng-container matColumnDef="quarto">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>hotel</mat-icon>
+              <span>Quarto</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="room-number">{{element.quarto}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Data Entrada Column -->
+        <ng-container matColumnDef="dataEntrada">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>login</mat-icon>
+              <span>Entrada</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="date-text">{{element.dataEntrada | date: "dd/MM/yyyy"}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Data Saida Column -->
+        <ng-container matColumnDef="dataSaida">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>logout</mat-icon>
+              <span>Saída</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="date-text">{{element.dataSaida | date: "dd/MM/yyyy"}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Dias Column -->
+        <ng-container matColumnDef="dias">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>schedule</mat-icon>
+              <span>Nº Dias</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="days-count">{{element.quantidadeDeDiarias}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Valor Diaria Column -->
+       <!--  <ng-container matColumnDef="valorDiaria">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>attach_money</mat-icon>
+              <span>Valor Diária</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="currency-value">{{element.valorDiaria | currency:'AOA':'symbol':'1.2-2'}}</span>
+          </td>
+        </ng-container> -->
+
+        <!-- Total Column -->
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>calculate</mat-icon>
+              <span>Total</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="total-value">{{element.total | currency:'AOA':'symbol':'1.2-2'}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Factura Column -->
+        <ng-container matColumnDef="factura">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <mat-icon>receipt</mat-icon>
+              <span>Nº Factura</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="invoice-number">{{element.numeroFactura}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Situacao Column -->
+        <ng-container matColumnDef="situacao">
+          <th mat-header-cell *matHeaderCellDef class="header-cell">
+            <div class="header-content">
+              <i class="fas fa-credit-card"></i>
+              <span>Situação</span>
+            </div>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell">
+            <span class="badge" [class]="getStatusClass(element.situacaoFacturas)">
+              <i class="fas" [class]="getStatusIcon(element.situacaoFacturas)"></i>
+              {{element.situacaoFacturas}}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions Column -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef class="header-cell actions-header">
+            <span>Opções</span>
+          </th>
+          <td mat-cell *matCellDef="let element" class="data-cell actions-cell">
+            <div class="action-buttons-cell">
+              <button mat-icon-button
+                      color="primary"
+                      [routerLink]="'/FacturaEmpresa/Factura/' + element.id"
+                      matTooltip="Pagar Factura"
+                      class="action-btn">
+                <mat-icon>payment</mat-icon>
+              </button>
+<!-- [disabled]="element.situacaoFacturas !== 'Paga'" -->
+               <button mat-icon-button
+                      color="accent"
+
+                      (click)="facturaEmpresa(element.checkinsId)"
+                      matTooltip="Imprimir Factura"
+                      class="action-btn">
+                <mat-icon>print</mat-icon>
+              </button>
+              <button mat-icon-button
+                      color="yellow"
+
+                      (click)="enviarFacturaViaEmail(element.checkinsId)"
+                      matTooltip="Enviar Factura por email"
+                      class="action-btn">
+                <mat-icon>email</mat-icon>
+              </button>
+              <button mat-icon-button
+                      color="warn"
+
+                      (click)="enviarFacturaWhatsApp(element)"
+                      matTooltip="Enviar via WhatsApp"
+                      class="action-btn whatsapp-btn">
+                <mat-icon>chat</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Table Headers and Rows -->
+        <tr mat-header-row *matHeaderRowDef="displayedColumns" class="header-row"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            class="data-row"
+            [class.paid-row]="row.situacaoFacturas === 'Paga'"></tr>
+      </table>
+
+      <!-- No Data Message -->
+      <div *ngIf="dataSource.data.length === 0" class="no-data-message">
+        <mat-icon>info</mat-icon>
+        <p>Nenhum detalhe de factura encontrado</p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Pagination Section -->
+  <mat-card class="pagination-card">
+    <div class="pagination-container">
+      <div class="pagination-info">
+        <span>Mostrando {{(page - 1) * pageSize + 1}} - {{Math.min(page * pageSize, collectionSize)}} de {{collectionSize}} registros</span>
+      </div>
+
+      <div class="pagination-controls">
+        <mat-form-field appearance="outline" class="page-size-selector">
+          <mat-label>Items por página</mat-label>
+          <mat-select [(ngModel)]="pageSize" (ngModelChange)="aplicarFiltro('')">
+            <mat-option [value]="5">5 items</mat-option>
+            <mat-option [value]="10">10 items</mat-option>
+            <mat-option [value]="20">20 items</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <ngb-pagination
+          [(page)]="page"
+          [pageSize]="pageSize"
+          (pageChange)="alterarPagina($event)"
+          [maxSize]="5"
+          [collectionSize]="collectionSize"
+          [boundaryLinks]="true"
+          class="modern-pagination">
+        </ngb-pagination>
+      </div>
+    </div>
+  </mat-card>
+</div>
+

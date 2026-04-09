@@ -1,0 +1,250 @@
+<!-- Header do Componente -->
+<app-cabecario Titulo='Reservas' labelButton="Nova Reserva"
+               (sendDataToParent)="onNew()"
+               (Texto)="applyFilter($event)">
+</app-cabecario>
+
+<!-- Container Principal Modernizado -->
+<div class="modern-container">
+  <!-- Card da Tabela -->
+  <mat-card class="table-card">
+    <mat-card-header class="table-header">
+      <mat-card-title>
+        <mat-icon>hotel</mat-icon>
+        Lista de Reservas
+      </mat-card-title>
+      <mat-card-subtitle>
+        Gerencie as reservas de hóspedes do sistema
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="table-content">
+      <!-- Informações da coleção -->
+      <div class="collection-info">
+        <div class="info-stats">
+          <mat-icon>info</mat-icon>
+          <span>Total: {{collectionSize}} reservas</span>
+        </div>
+
+        <div class="view-actions">
+          <button mat-stroked-button color="primary" (click)="pesquisaReserva()" class="calendar-btn">
+            <mat-icon>comment</mat-icon>
+            <span>Visualizar Relatório</span>
+          </button>
+          <button mat-stroked-button color="primary" (click)="onCalendar()" class="calendar-btn">
+            <mat-icon>calendar_view_month</mat-icon>
+            <span>Visualizar Calendário</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela Material -->
+      <div class="table-container">
+        <table mat-table class="modern-table" [dataSource]="reservas">
+          <ng-container matColumnDef="reserva">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>confirmation_number</mat-icon>
+                <span>Reserva</span>
+              </div>
+          </th>
+          <td mat-cell *matCellDef="let reserva" class="data-cell">
+            <span class="checkin-id">{{reserva.reservasId}}</span>
+          </td>
+        </ng-container>
+          <!-- Coluna Cliente -->
+          <ng-container matColumnDef="cliente">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>person</mat-icon>
+                <span>Cliente</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="cell-content">
+                <div class="avatar-placeholder">
+                  {{ reserva.clientes?.nome?.charAt(0)?.toUpperCase() }}
+                </div>
+                <span class="client-name">{{ reserva.clientes?.nome }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Check-in -->
+          <ng-container matColumnDef="checkin">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>login</mat-icon>
+                <span>Check-in</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="date-content">
+                <mat-icon class="status-icon success">event_available</mat-icon>
+                <span>{{ reserva.dataEntrada | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Check-out -->
+          <ng-container matColumnDef="checkout">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>logout</mat-icon>
+                <span>Check-out</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="date-content">
+                <mat-icon class="status-icon warning">event_busy</mat-icon>
+                <span>{{ reserva.dataSaida | date: 'dd/MM/yyyy' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna UH (Unidade Habitacional) -->
+          <ng-container matColumnDef="uh">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>room</mat-icon>
+                <span>UH</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="room-chip">
+                <mat-icon>door_front</mat-icon>
+                <span>{{ reserva.apartamentos?.codigo }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Quantidade de Dias -->
+          <ng-container matColumnDef="quantidade">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>schedule</mat-icon>
+                <span>Dias</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="quantity-badge">
+                <mat-icon>today</mat-icon>
+                <span>{{ reserva.quantidadeDeDias }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Status -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>flag</mat-icon>
+                <span>Status</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell">
+              <div class="status-chip active">
+                <mat-icon>check_circle</mat-icon>
+                <span>Ativa</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Ações -->
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef class="header-cell actions-header">
+              <div class="header-content">
+                <mat-icon>settings</mat-icon>
+                <span>Ações</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let reserva" class="data-cell actions-cell">
+              <div class="action-buttons">
+                <button mat-mini-fab
+                        color="accent"
+                        class="action-btn edit-btn"
+                        (click)="onEdit(reserva.reservasId)"
+                        matTooltip="Editar dados da reserva"
+                        matTooltipPosition="above">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                 <button mat-mini-fab
+                        color="primary"
+                        class="action-btn edit-btn"
+                        (click)="onPrint(reserva.reservasId)"
+                        matTooltip="Imprimir dados da reserva"
+                        matTooltipPosition="above">
+                  <mat-icon>print</mat-icon>
+                </button>
+
+                <button mat-mini-fab
+                        color="warn"
+                        class="action-btn delete-btn"
+                        (click)="onDelete(reserva.Id)"
+                        matTooltip="Excluir reserva permanentemente"
+                        matTooltipPosition="above">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Definir colunas a serem exibidas -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns" class="table-header-row"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-data-row"></tr>
+        </table>
+
+        <!-- Estado vazio -->
+        <div *ngIf="!reservas || reservas.length === 0" class="empty-state">
+          <mat-icon class="empty-icon">hotel</mat-icon>
+          <h3>Nenhuma reserva encontrada</h3>
+          <p>Adicione novas reservas clicando no botão "Nova Reserva" acima.</p>
+          <button mat-raised-button color="primary" (click)="onNew()">
+            <mat-icon>add</mat-icon>
+            Nova Reserva
+          </button>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <!-- Footer com Paginação -->
+    <mat-card-footer class="table-footer">
+      <div class="pagination-container">
+        <!-- Controle de itens por página -->
+        <div class="page-size-selector">
+          <mat-form-field appearance="outline" class="page-size-field">
+            <mat-label>Itens por página</mat-label>
+            <mat-select [(ngModel)]="pageSize" (ngModelChange)="filtro()">
+              <mat-option [value]="5">5 itens</mat-option>
+              <mat-option [value]="10">10 itens</mat-option>
+              <mat-option [value]="20">20 itens</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Informações da paginação -->
+        <div class="pagination-info">
+          <span class="info-text">
+            Mostrando {{ (page - 1) * pageSize + 1 }} -
+            {{ mathRef.min(page * pageSize, collectionSize) }} de
+            {{ collectionSize }} reservas
+          </span>
+        </div>
+
+        <!-- Controles de navegação -->
+        <div class="pagination-controls">
+          <ngb-pagination
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [collectionSize]="collectionSize"
+            (pageChange)="pageChanged($event)"
+            [boundaryLinks]="true"
+            [directionLinks]="true"
+            class="modern-pagination">
+          </ngb-pagination>
+        </div>
+      </div>
+    </mat-card-footer>
+  </mat-card>
+</div>

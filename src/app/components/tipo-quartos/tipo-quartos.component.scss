@@ -1,0 +1,343 @@
+.tipos-quarto-container {
+  padding: 2rem;
+  background: #f8f9fa;
+  min-height: 100vh;
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .header-icon {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 1rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 2rem;
+          width: 2rem;
+          height: 2rem;
+        }
+      }
+
+      .header-text {
+        .page-title {
+          margin: 0;
+          font-size: 1.75rem;
+          font-weight: 600;
+        }
+
+        .page-subtitle {
+          margin: 0.5rem 0 0 0;
+          opacity: 0.9;
+          font-size: 1rem;
+        }
+      }
+    }
+
+    .header-actions {
+      button {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+        }
+
+        mat-icon {
+          margin-right: 0.5rem;
+        }
+      }
+    }
+  }
+
+  .controls-section {
+    margin-bottom: 1.5rem;
+
+    .search-field {
+      width: 100%;
+      max-width: 400px;
+
+      mat-icon {
+        color: #666;
+      }
+    }
+  }
+
+  .table-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+
+    .table-wrapper {
+      overflow-x: auto;
+
+      .data-table {
+        width: 100%;
+        background: white;
+
+        .mat-header-cell {
+          background: #f8f9fa;
+          font-weight: 600;
+          color: #495057;
+          border-bottom: 2px solid #e9ecef;
+        }
+
+        .mat-cell {
+          border-bottom: 1px solid #f1f3f4;
+        }
+
+        .table-row {
+          cursor: pointer;
+          transition: background-color 0.3s ease;
+
+          &:hover {
+            background-color: #f8f9fa;
+          }
+        }
+
+        .id-badge {
+          background: #e3f2fd;
+          color: #1976d2;
+          padding: 0.25rem 0.5rem;
+          border-radius: 4px;
+          font-weight: 500;
+          font-size: 0.875rem;
+        }
+
+        .descricao-cell {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+
+          .tipo-icon {
+            color: #667eea;
+            font-size: 1.25rem;
+          }
+
+          .descricao-text {
+            font-weight: 500;
+          }
+        }
+
+        .valor-cell {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+
+          .currency {
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: 500;
+          }
+
+          .amount {
+            font-weight: 600;
+            color: #2e7d32;
+          }
+        }
+
+        .action-buttons {
+          display: flex;
+          gap: 0.5rem;
+
+          button {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+
+            &:hover {
+              transform: scale(1.1);
+            }
+          }
+        }
+      }
+    }
+
+    .no-data {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center;
+      color: #666;
+
+      mat-icon {
+        font-size: 4rem;
+        width: 4rem;
+        height: 4rem;
+        color: #ccc;
+        margin-bottom: 1rem;
+      }
+
+      h3 {
+        margin: 0 0 0.5rem 0;
+        font-weight: 500;
+      }
+
+      p {
+        margin: 0 0 1rem 0;
+        opacity: 0.8;
+      }
+
+      button {
+        margin-top: 1rem;
+      }
+    }
+
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center;
+
+      mat-spinner {
+        margin-bottom: 1rem;
+      }
+
+      p {
+        color: #666;
+        margin: 0;
+      }
+    }
+  }
+
+  .stats-section {
+    margin-top: 2rem;
+
+    .stats-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+
+      .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .stat-icon {
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          color: white;
+          padding: 1rem;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          mat-icon {
+            font-size: 1.5rem;
+            width: 1.5rem;
+            height: 1.5rem;
+          }
+        }
+
+        .stat-content {
+          display: flex;
+          flex-direction: column;
+
+          .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+          }
+
+          .stat-label {
+            font-size: 0.875rem;
+            color: #666;
+            margin-top: 0.25rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  .tipos-quarto-container {
+    padding: 1rem;
+
+    .page-header {
+      flex-direction: column;
+      text-align: center;
+      gap: 1rem;
+
+      .header-content {
+        justify-content: center;
+      }
+
+      .header-actions {
+        width: 100%;
+
+        button {
+          width: 100%;
+        }
+      }
+    }
+
+    .table-container {
+      .data-table {
+        .mat-header-cell,
+        .mat-cell {
+          padding: 0.5rem;
+          font-size: 0.875rem;
+        }
+
+        .action-buttons {
+          flex-direction: column;
+        }
+      }
+    }
+
+    .stats-section {
+      .stats-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+}
+
+// Animações
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tipos-quarto-container {
+  animation: fadeIn 0.5s ease-out;
+}
+
+.table-row {
+  animation: fadeIn 0.3s ease-out;
+}

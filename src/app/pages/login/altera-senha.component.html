@@ -1,0 +1,451 @@
+<br>
+<div class="col-md-12">
+  <h4 class="espaco titulo"><mat-icon>location_city</mat-icon>Alterar Senha</h4>
+  <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a >você esta em: Alterar Senha</a></li>
+      <li class="breadcrumb-item active">Alterar Senha</li>
+    </ol>
+</div>
+<br>
+
+<form [formGroup]="UtilizadorForm" (ngSubmit)="onSubmit()">
+  <div class="modal-body">
+      <div class="row">
+
+          <div class="col-md-12">
+            <mat-form-field appearance="outline" >
+                <mat-label>Senha Atual</mat-label>
+                <input type="password" matInput formControlName="currentPassword" maxlength="50" />
+                <mat-icon matSuffix class="secondary-text" >account_circle</mat-icon >
+                <mat-error *ngIf="UtilizadorForm.get('currentPassword')?.hasError('required') "> Senha é obrigatório. </mat-error>
+
+            <!--     <mat-error  *ngIf="!UtilizadorForm.get('passwordConfirm').hasError('required') &&
+                UtilizadorForm.get('passwordConfirm').hasError('passwordsNotMatching')">
+                As senhas não são iguais. verifique por favor.
+            </mat-error>
+ -->
+            </mat-form-field>
+          </div>
+          <div class="col-md-12">
+              <mat-form-field appearance="outline" >
+                  <mat-label>Nova Senha</mat-label>
+                  <input type="password" matInput formControlName="newPassword" maxlength="60" />
+                  <mat-icon matSuffix class="secondary-text" >numbers</mat-icon >
+                    <mat-error *ngIf="!UtilizadorForm.get('newPassword')?.hasError('required')"> Confirmar Senha é obrigatório. </mat-error>
+                 <!--   <mat-error *ngIf="!UtilizadorForm.get('newPassword')?.hasError('required') && UtilizadorForm.hasError('passwordMismatch')"> As Senhas não conferem. </mat-error>
+ -->
+
+                </mat-form-field>
+            </div>
+
+          </div>
+
+
+      <!--  {{ UtilizadorForm.value | json }}  -->
+  </div>
+
+  <div class="modal-footer">
+     <!--  <button type="button" class="btn btn-outline-dark" (click)="activeModal.close('Save click')">Sair</button> -->
+      <button type="submit" class="btn btn-success" [disabled]="!UtilizadorForm.valid ">Guardar</button>
+  </div>
+</form>
+
+<style>
+.password-change-container {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+
+  // Header da página
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+
+    .header-content {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+
+      .header-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(10px);
+
+        .main-icon {
+          font-size: 2rem;
+          color: white;
+        }
+      }
+
+      .header-text {
+        flex: 1;
+
+        .page-title {
+          margin: 0;
+          font-size: 1.8rem;
+          font-weight: 700;
+        }
+
+        .page-subtitle {
+          margin: 0.5rem 0 0 0;
+          opacity: 0.9;
+          font-size: 0.95rem;
+        }
+      }
+    }
+
+    .modern-breadcrumb {
+      .breadcrumb-list {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        gap: 0.5rem;
+
+        .breadcrumb-item {
+          display: flex;
+          align-items: center;
+          gap: 0.25rem;
+          opacity: 0.8;
+
+          &.active {
+            opacity: 1;
+            font-weight: 500;
+          }
+
+          mat-icon {
+            font-size: 1rem;
+          }
+        }
+
+        .breadcrumb-separator {
+          opacity: 0.6;
+
+          mat-icon {
+            font-size: 0.8rem;
+          }
+        }
+      }
+    }
+  }
+
+  // Card principal
+  .main-card {
+    background: white;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+
+    .card-header {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      padding: 1.5rem;
+      border-bottom: 1px solid #dee2e6;
+
+      .security-indicator {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+
+        .security-icon {
+          width: 40px;
+          height: 40px;
+          background: linear-gradient(135deg, #28a745, #20c997);
+          color: white;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 1.25rem;
+        }
+
+        .security-text {
+          h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #2c3e50;
+          }
+
+          p {
+            margin: 0.25rem 0 0 0;
+            font-size: 0.9rem;
+            color: #6c757d;
+          }
+        }
+      }
+    }
+
+    .card-body {
+      padding: 2rem;
+
+      .password-form {
+        .form-group {
+          margin-bottom: 1.5rem;
+
+          .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+
+            .label-icon {
+              font-size: 1.1rem;
+              color: #6c757d;
+            }
+          }
+
+          .modern-input {
+            width: 100%;
+
+            .mat-mdc-form-field-wrapper {
+              background: #f8f9fa;
+              border-radius: 8px;
+              transition: all 0.3s ease;
+
+              &:hover {
+                background: #fff;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+              }
+            }
+
+            &.mat-focused .mat-mdc-form-field-wrapper {
+              background: #fff;
+              box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+            }
+
+            .input-icon {
+              color: #6c757d;
+              cursor: pointer;
+
+              &:hover {
+                color: #495057;
+              }
+            }
+
+            .mat-mdc-form-field-error {
+              display: flex;
+              align-items: center;
+              gap: 0.25rem;
+              font-size: 0.8rem;
+
+              .error-icon {
+                font-size: 0.9rem;
+              }
+            }
+          }
+
+          // Indicador de força da senha
+          .password-strength {
+            margin-top: 0.5rem;
+
+            .strength-bar {
+              width: 100%;
+              height: 4px;
+              background: #e9ecef;
+              border-radius: 2px;
+              overflow: hidden;
+
+              .strength-fill {
+                height: 100%;
+                transition: all 0.3s ease;
+                border-radius: 2px;
+
+                &.weak {
+                  width: 25%;
+                  background: #dc3545;
+                }
+
+                &.fair {
+                  width: 50%;
+                  background: #ffc107;
+                }
+
+                &.good {
+                  width: 75%;
+                  background: #17a2b8;
+                }
+
+                &.strong {
+                  width: 100%;
+                  background: #28a745;
+                }
+              }
+            }
+
+            .strength-text {
+              font-size: 0.8rem;
+              margin-top: 0.25rem;
+              display: block;
+
+              &.weak { color: #dc3545; }
+              &.fair { color: #ffc107; }
+              &.good { color: #17a2b8; }
+              &.strong { color: #28a745; }
+            }
+          }
+        }
+      }
+
+      // Dicas de segurança
+      .security-tips {
+        background: linear-gradient(135deg, #e3f2fd 0%, #f1f8e9 100%);
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #bbdefb;
+        margin-top: 1rem;
+
+        .tips-title {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 1rem;
+          color: #1976d2;
+          margin: 0 0 1rem 0;
+
+          mat-icon {
+            font-size: 1.1rem;
+          }
+        }
+
+        .tips-list {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+
+            &.valid {
+              color: #28a745;
+
+              mat-icon {
+                color: #28a745;
+              }
+            }
+
+            mat-icon {
+              font-size: 1rem;
+              color: #6c757d;
+            }
+          }
+        }
+      }
+    }
+
+    .card-footer {
+      background: #f8f9fa;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid #dee2e6;
+
+      .button-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+
+        .btn {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.75rem 1.5rem;
+          border-radius: 8px;
+          font-weight: 600;
+          transition: all 0.3s ease;
+          border: none;
+          cursor: pointer;
+
+          mat-icon {
+            font-size: 1rem;
+          }
+
+          &.btn-cancel {
+            background: #6c757d;
+            color: white;
+
+            &:hover {
+              background: #5a6268;
+              transform: translateY(-1px);
+            }
+          }
+
+          &.btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+
+            &:hover:not(:disabled) {
+              transform: translateY(-1px);
+              box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            }
+
+            &:disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Responsividade
+  @media (max-width: 768px) {
+    margin: 1rem;
+    padding: 0;
+
+    .page-header {
+      padding: 1.5rem;
+
+      .header-content {
+        .header-icon {
+          width: 50px;
+          height: 50px;
+
+          .main-icon {
+            font-size: 1.5rem;
+          }
+        }
+
+        .header-text {
+          .page-title {
+            font-size: 1.5rem;
+          }
+        }
+      }
+    }
+
+    .main-card {
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .card-footer {
+        padding: 1rem 1.5rem;
+
+        .button-group {
+          flex-direction: column;
+
+          .btn {
+            width: 100%;
+            justify-content: center;
+          }
+        }
+      }
+    }
+  }
+}
+</style>

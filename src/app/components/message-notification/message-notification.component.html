@@ -1,0 +1,75 @@
+<!--
+💬 Componente de Notificação de Mensagens - Template
+@version 1.0.0
+@author Hotel System Team
+@since 2025-01-18
+-->
+
+<div class="message-notification">
+  <!-- Botão de notificação -->
+  <button
+    mat-icon-button
+    class="notification-btn"
+    [class.has-notifications]="unreadCount > 0"
+    [matTooltip]="unreadCount > 0 ? unreadCount + ' mensagens não lidas' : 'Mensagens'"
+    (click)="toggleNotifications()">
+    <mat-icon>chat</mat-icon>
+    <span class="notification-badge" *ngIf="unreadCount > 0">
+      {{unreadCount > 99 ? '99+' : unreadCount}}
+    </span>
+  </button>
+
+  <!-- Painel de notificações -->
+  <div
+    class="notifications-dropdown"
+    *ngIf="showNotifications"
+    clickOutside
+    (clickOutside)="showNotifications = false">
+
+    <div class="dropdown-header">
+      <h3>Mensagens</h3>
+      <button mat-button color="primary" (click)="goToMessages()">
+        Ver todas
+      </button>
+    </div>
+
+    <div class="notifications-content">
+      <!-- Estado vazio -->
+      <div class="empty-notifications" *ngIf="notifications.length === 0">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <p>Nenhuma mensagem nova</p>
+      </div>
+
+      <!-- Lista de notificações -->
+      <div class="notification-list" *ngIf="notifications.length > 0">
+        <div
+          class="notification-item"
+          *ngFor="let notification of notifications.slice(0, 5)"
+          (click)="goToMessages()">
+
+          <div class="notification-avatar">
+            <div class="avatar-circle">
+              {{getUserInitials(notification.sender.name)}}
+            </div>
+          </div>
+
+          <div class="notification-content">
+            <div class="notification-header">
+              <span class="sender-name">{{notification.sender.name}}</span>
+              <span class="notification-time">{{formatMessageTime(notification.timestamp)}}</span>
+            </div>
+            <div class="notification-message">
+              {{notification.message.content}}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dropdown-footer" *ngIf="notifications.length > 5">
+      <button mat-stroked-button (click)="goToMessages()">
+        Ver mais {{notifications.length - 5}} mensagens
+      </button>
+    </div>
+  </div>
+</div>

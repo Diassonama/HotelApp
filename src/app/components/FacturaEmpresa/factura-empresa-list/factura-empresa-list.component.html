@@ -1,0 +1,158 @@
+<!-- Header do Componente -->
+<app-cabecario Titulo='Facturas de Empresas' labelButton="Novo"
+               (sendDataToParent)="abrirFormularioAdicionar()"
+               (Texto)="aplicarFiltro($event)">
+</app-cabecario>
+
+<!-- Container Principal Modernizado -->
+<div class="modern-container">
+  <!-- Card da Tabela -->
+  <mat-card class="table-card">
+    <mat-card-header class="table-header">
+      <mat-card-title>
+        <mat-icon>business</mat-icon>
+        Lista de Facturas de Empresas
+      </mat-card-title>
+      <mat-card-subtitle>
+        Gerencie as facturas por empresa no sistema
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content class="table-content">
+      <!-- Tabela Material -->
+      <div class="table-container">
+        <table mat-table class="modern-table" [dataSource]="dataSource">
+
+          <!-- Coluna Empresa -->
+          <ng-container matColumnDef="nomeEmpresa">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>domain</mat-icon>
+                <span>Empresa</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let factura" class="data-cell">
+              <div class="cell-content">
+                <div class="company-avatar">
+                  {{ factura.nomeEmpresa?.charAt(0)?.toUpperCase() }}
+                </div>
+                <span class="company-name">{{ factura.nomeEmpresa }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Quantidade de Facturas -->
+          <ng-container matColumnDef="quantidadeDeFaturas">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>receipt</mat-icon>
+                <span>Quantidade de Facturas</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let factura" class="data-cell">
+              <div class="quantity-content">
+                <div class="quantity-badge">
+                  <mat-icon class="quantity-icon">description</mat-icon>
+                  <span class="quantity-number">{{ factura.quantidadeDeFaturas }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Valor da Dívida -->
+          <ng-container matColumnDef="valorTotalDivida">
+            <th mat-header-cell *matHeaderCellDef class="header-cell">
+              <div class="header-content">
+                <mat-icon>payments</mat-icon>
+                <span>Valor da Dívida</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let factura" class="data-cell">
+              <div class="currency-content">
+                <mat-icon class="currency-icon">monetization_on</mat-icon>
+                <span class="currency-value" [class.debt]="factura.valorTotalDivida > 0">
+                  {{ factura.valorTotalDivida | currency:" ":"symbol" }}
+                </span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Coluna Ações -->
+          <ng-container matColumnDef="acoes">
+            <th mat-header-cell *matHeaderCellDef class="header-cell actions-header">
+              <div class="header-content">
+                <mat-icon>settings</mat-icon>
+                <span>Ações</span>
+              </div>
+            </th>
+            <td mat-cell *matCellDef="let factura" class="data-cell actions-cell">
+              <div class="action-buttons">
+                <button mat-mini-fab
+                        color="primary"
+                        class="action-btn details-btn"
+                        [routerLink]="'/FacturaEmpresa/' + factura.empresasId"
+                        matTooltip="Detalhes de Facturas"
+                        matTooltipPosition="above">
+                  <mat-icon>visibility</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Definir colunas a serem exibidas -->
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+        </table>
+
+        <!-- Estado vazio -->
+        <div *ngIf="lista?.length === 0" class="empty-state">
+          <mat-icon class="empty-icon">business_center</mat-icon>
+          <h3>Nenhuma factura encontrada</h3>
+          <p>Não há facturas de empresas cadastradas no sistema.</p>
+        </div>
+      </div>
+    </mat-card-content>
+
+    <!-- Footer com Paginação -->
+    <mat-card-footer class="table-footer">
+      <div class="pagination-container">
+        <!-- Controle de itens por página -->
+        <div class="page-size-selector">
+          <mat-form-field appearance="outline" class="page-size-field">
+            <mat-label>Itens por página</mat-label>
+            <mat-select [(ngModel)]="pageSize" (ngModelChange)="aplicarFiltro('')">
+              <mat-option [value]="5">5 itens</mat-option>
+              <mat-option [value]="10">10 itens</mat-option>
+              <mat-option [value]="20">20 itens</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- Informações da paginação -->
+        <div class="pagination-info">
+          <span class="info-text">
+            Mostrando {{ (page - 1) * pageSize + 1 }} -
+            {{ Math.min(page * pageSize, collectionSize) }} de
+            {{ collectionSize }} facturas
+          </span>
+        </div>
+
+        <!-- Controles de navegação -->
+        <div class="pagination-controls">
+          <ngb-pagination
+            [(page)]="page"
+            [pageSize]="pageSize"
+            [maxSize]="5"
+            [collectionSize]="collectionSize"
+            (pageChange)="alterarPagina($event)"
+            [boundaryLinks]="true"
+            [directionLinks]="true"
+            class="modern-pagination">
+          </ngb-pagination>
+        </div>
+      </div>
+    </mat-card-footer>
+  </mat-card>
+</div>
+
+

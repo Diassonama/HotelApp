@@ -1,0 +1,149 @@
+<div class="modern-perfil-container">
+  <!-- Header -->
+  <app-cabecario Titulo="Perfil" labelButton="Novo" (sendDataToParent)="onAdd()" (Texto)="applyFilter($event)"></app-cabecario>
+
+  <!-- Table Card -->
+  <div class="table-card">
+    <div class="table-header">
+      <h2 class="table-title">
+        <i class="fas fa-users-cog"></i>
+        Lista de Perfis
+      </h2>
+      <div class="table-stats">
+        <span class="total-count">Total: {{ perfil.length }} perfis</span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="modern-table">
+        <thead>
+          <tr>
+            <th scope="col">
+              <div class="th-content">
+                <i class="fas fa-hashtag"></i>
+                ID
+              </div>
+            </th>
+            <th scope="col">
+              <div class="th-content">
+                <i class="fas fa-user-tag"></i>
+                Nome do Perfil
+              </div>
+            </th>
+            <th scope="col">
+              <div class="th-content">
+                <i class="fas fa-cogs"></i>
+                Ações
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let perfil of perfil | slice: (page-1) * pageSize : page * pageSize; 
+                     let i = index; trackBy: trackByFn" 
+              class="table-row"
+              [class.row-even]="i % 2 === 0">
+            
+            <td class="id-cell">
+              <div class="id-badge">
+                {{ perfil.id }}
+              </div>
+            </td>
+            
+            <td class="name-cell">
+              <div class="profile-info">
+                <div class="profile-avatar">
+                  <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="profile-details">
+                  <span class="profile-name">{{ perfil.NivelDescricao || perfil.name || 'Nome não disponível' }}</span>
+                  <span class="profile-type">Perfil de Usuário</span>
+                </div>
+              </div>
+            </td>
+            
+            <td class="actions-cell">
+              <div class="action-buttons">
+                <button 
+                  type="button" 
+                  class="action-btn edit-btn" 
+                  (click)="onEdit(perfil)" 
+                  title="Editar Perfil"
+                  [attr.aria-label]="'Editar perfil ' + (perfil.NivelDescricao || perfil.name || 'ID: ' + perfil.id)"
+                >
+                  <i class="fas fa-edit"></i>
+                  <span class="btn-text">Editar</span>
+                  <div class="btn-ripple"></div>
+                </button>
+                
+                <button 
+                  type="button" 
+                  class="action-btn delete-btn" 
+                  (click)="onDelete(perfil.id)" 
+                  title="Excluir Perfil"
+                  [attr.aria-label]="'Excluir perfil ' + (perfil.NivelDescricao || perfil.name || 'ID: ' + perfil.id)"
+                >
+                  <i class="fas fa-trash-alt"></i>
+                  <span class="btn-text">Excluir</span>
+                  <div class="btn-ripple"></div>
+                </button>
+              </div>
+            </td>
+          </tr>
+          
+          <!-- Empty State -->
+          <tr *ngIf="perfil.length === 0" class="empty-row">
+            <td colspan="3" class="empty-cell">
+              <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>Nenhum perfil encontrado</h3>
+                <p>Não há perfis cadastrados no sistema.</p>
+                <button class="empty-action-btn" (click)="onAdd()">
+                  <i class="fas fa-plus"></i>
+                  Criar Primeiro Perfil
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="table-footer">
+      <div class="pagination-info">
+        <span class="showing-text">
+          Mostrando {{ (page-1) * pageSize + 1 }} - 
+          {{ Math.min(page * pageSize, perfil.length) }} de {{ perfil.length }} perfis
+        </span>
+      </div>
+      
+      <div class="pagination-controls">
+        <div class="page-size-selector">
+          <label for="pageSize">Itens por página:</label>
+          <select 
+            id="pageSize"
+            class="modern-select" 
+            [(ngModel)]="pageSize" 
+            (ngModelChange)="lista()"
+          >
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </div>
+        
+        <ngb-pagination 
+          [(page)]="page" 
+          [maxSize]="5" 
+          [pageSize]="pageSize" 
+          [collectionSize]="perfil.length"
+          [rotate]="true"
+          [boundaryLinks]="true"
+          class="modern-pagination">
+        </ngb-pagination>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,141 @@
+<div class="modern-modal-container">
+  <!-- Enhanced Header -->
+  <div class="modern-modal-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon class="header-main-icon">manage_accounts</mat-icon>
+        <div class="icon-ripple"></div>
+      </div>
+      <div class="header-text">
+        <h2 class="modal-title">
+          {{ isReadOnly ? 'Editar' : 'Registrar' }} Perfil
+        </h2>
+        <p class="modal-subtitle">
+          {{ isReadOnly ? 'Modifique as informações do perfil' : 'Crie um novo perfil de usuário' }}
+        </p>
+      </div>
+    </div>
+    <button mat-icon-button class="modern-close-btn" (click)="activeModal.dismiss('Cross click')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="header-divider"></div>
+
+  <!-- Enhanced Form -->
+  <form [formGroup]="PerfilForm" (ngSubmit)="isReadOnly ? onUpdate() : onSubmit()" class="modern-form">
+    <div class="form-content">
+      <div class="form-section">
+        <div class="section-header">
+          <mat-icon class="section-icon">settings</mat-icon>
+          <h3 class="section-title">Informações do Perfil</h3>
+        </div>
+
+        <div class="fields-container">
+          <!-- ID Field -->
+          <div class="field-wrapper">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Código do Perfil</mat-label>
+              <mat-icon matPrefix class="field-icon">tag</mat-icon>
+              <input
+                matInput
+                formControlName="id"
+                maxlength="50"
+                placeholder="Digite o código único"
+                class="modern-input"
+              />
+              <mat-icon matSuffix class="suffix-icon">fingerprint</mat-icon>
+              <mat-hint class="field-hint">
+                <mat-icon class="hint-icon">info</mat-icon>
+                Identificador único e imutável do perfil
+              </mat-hint>
+              <mat-error *ngIf="PerfilForm.get('id')?.hasError('required')">
+                <mat-icon class="error-icon">error</mat-icon>
+                Código é obrigatório
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <!-- Name Field -->
+          <div class="field-wrapper">
+            <mat-form-field appearance="outline" class="modern-field">
+              <mat-label>Nome do Perfil</mat-label>
+              <mat-icon matPrefix class="field-icon">badge</mat-icon>
+              <input
+                matInput
+                formControlName="nome"
+                maxlength="60"
+                placeholder="Digite o nome descritivo"
+                class="modern-input"
+              />
+              <mat-icon matSuffix class="suffix-icon">account_circle</mat-icon>
+              <mat-hint class="field-hint">
+                <mat-icon class="hint-icon">info</mat-icon>
+                Nome que será exibido para identificar este perfil
+              </mat-hint>
+              <mat-error *ngIf="PerfilForm.get('nome')?.hasError('required')">
+                <mat-icon class="error-icon">error</mat-icon>
+                Nome do perfil é obrigatório
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <!-- Form Status Indicator -->
+        <div class="form-status" [ngClass]="{'valid': PerfilForm.valid, 'invalid': !PerfilForm.valid}">
+          <mat-icon class="status-icon">
+            {{ PerfilForm.valid ? 'check_circle' : 'error' }}
+          </mat-icon>
+          <span class="status-text">
+            {{ PerfilForm.valid ? 'Formulário válido' : 'Preencha todos os campos obrigatórios' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enhanced Footer -->
+    <div class="modern-modal-footer">
+      <div class="footer-content">
+        <button
+          mat-stroked-button
+          type="button"
+          class="cancel-btn"
+          (click)="activeModal.close('Save click')"
+        >
+          <mat-icon>close</mat-icon>
+          <span>Cancelar</span>
+          <div class="btn-ripple"></div>
+        </button>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="submit-btn"
+          [disabled]="!PerfilForm.valid"
+          *ngIf="!isReadOnly"
+        >
+          <mat-icon>save</mat-icon>
+          <span>Guardar Perfil</span>
+          <div class="btn-ripple"></div>
+        </button>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          class="submit-btn update-btn"
+          [disabled]="!PerfilForm.valid"
+          *ngIf="isReadOnly"
+        >
+          <mat-icon>update</mat-icon>
+          <span>Atualizar Perfil</span>
+          <div class="btn-ripple"></div>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+
+

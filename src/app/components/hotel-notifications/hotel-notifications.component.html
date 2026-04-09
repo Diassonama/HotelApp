@@ -1,0 +1,199 @@
+<div class="hotel-notifications">
+  <!-- Botão de Notificações Flutuante -->
+  <div class="notification-button"
+       [class.has-notifications]="unreadCount > 0"
+       (click)="toggleNotifications()"
+       title="Notificações do Hotel">
+    <i class="fas fa-bell"></i>
+    <span class="notification-badge" *ngIf="unreadCount > 0">{{unreadCount}}</span>
+  </div>
+
+  <!-- Audio para notificações -->
+  <audio #notificationSound preload="auto">
+    <source src="assets/sounds/notification.mp3" type="audio/mpeg">
+    <source src="assets/sounds/notification.wav" type="audio/wav">
+  </audio>
+
+  <!-- Painel de Notificações -->
+  <div class="notification-panel" [class.show]="showNotifications">
+    <div class="notification-header">
+      <div class="d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+          <i class="fas fa-bell mr-2"></i>
+          Notificações do Hotel
+        </h5>
+        <div class="notification-controls">
+          <button class="btn btn-sm btn-outline-secondary mr-2"
+                  (click)="toggleSound()"
+                  [title]="soundEnabled ? 'Desativar som' : 'Ativar som'">
+            <i [class]="soundEnabled ? 'fas fa-volume-up' : 'fas fa-volume-mute'"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-danger mr-2"
+                  (click)="clearAllNotifications()"
+                  title="Limpar todas">
+            <i class="fas fa-trash-alt"></i>
+          </button>
+          <button class="btn btn-sm btn-outline-secondary"
+                  (click)="toggleNotifications()"
+                  title="Fechar">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="notification-status">
+      <div class="d-flex justify-content-between align-items-center">
+        <small [class]="getConnectionStatusClass()">
+          <i class="fas fa-circle mr-1"></i>
+          {{getConnectionStatusText()}} - {{connectionState}}
+        </small>
+        <small class="text-muted">
+          {{apartamentoNotifications.length + systemNotifications.length}} notificações
+        </small>
+      </div>
+    </div>
+
+    <div class="notification-body">
+      <!-- Tabs para diferentes tipos de notificações -->
+      <ul class="nav nav-tabs nav-tabs-sm" role="tablist">
+        <li class="nav-item">
+          <a class="nav-link active" data-toggle="tab" href="#apartamentos-tab">
+            <i class="fas fa-bed mr-1"></i>
+            Apartamentos
+            <span class="badge badge-primary ml-1" *ngIf="apartamentoNotifications.length">
+              {{apartamentoNotifications.length}}
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-toggle="tab" href="#sistema-tab">
+            <i class="fas fa-cog mr-1"></i>
+            Sistema
+            <span class="badge badge-secondary ml-1" *ngIf="systemNotifications.length">
+              {{systemNotifications.length}}
+            </span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- Tab Apartamentos -->
+        <div id="apartamentos-tab" class="tab-pane fade show active">
+          <div class="notification-list">
+            <div *ngIf="apartamentoNotifications.length === 0" class="no-notifications">
+              <i class="fas fa-bed fa-2x text-muted mb-2"></i>
+              <p class="text-muted mb-0">Nenhuma notificação de apartamento</p>
+            </div>
+
+            <div *ngFor="let notification of apartamentoNotifications; let i = index"
+                 class="notification-item"
+                 [class]="'notification-' + getNotificationTypeClass(notification.tipo)">
+
+              <div class="notification-icon">
+                <i [class]="getNotificationIcon(notification.tipo)"></i>
+              </div>
+
+              <div class="notification-content">
+                <div class="notification-title">
+                  <strong>Apartamento {{notification.codigo}}</strong>
+                  <span class="notification-type">{{notification.tipo}}</span>
+                </div>
+
+                <div class="notification-message">
+                  {{formatApartamentoMessage(notification)}}
+                </div>
+
+                <div class="notification-meta">
+                  <small class="text-muted">
+                    <i class="fas fa-clock mr-1"></i>
+                    {{formatDateTime(notification.dataHora)}}
+                  </small>
+                  <small class="text-muted ml-2" *ngIf="notification.usuario">
+                    <i class="fas fa-user mr-1"></i>
+                    {{notification.usuario}}
+                  </small>
+                </div>
+              </div>
+
+              <div class="notification-actions">
+                <button class="btn btn-sm btn-outline-primary"
+                        (click)="markAsRead(i, 'apartamento')"
+                        title="Marcar como lida">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger ml-1"
+                        (click)="removeNotification(i, 'apartamento')"
+                        title="Remover">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Sistema -->
+        <div id="sistema-tab" class="tab-pane fade">
+          <div class="notification-list">
+            <div *ngIf="systemNotifications.length === 0" class="no-notifications">
+              <i class="fas fa-cog fa-2x text-muted mb-2"></i>
+              <p class="text-muted mb-0">Nenhuma notificação do sistema</p>
+            </div>
+
+            <div *ngFor="let notification of systemNotifications; let i = index"
+                 class="notification-item"
+                 [class]="'notification-' + notification.tipo.toLowerCase()">
+
+              <div class="notification-icon">
+                <i class="fas fa-exclamation-triangle" *ngIf="notification.tipo === 'WARNING'"></i>
+                <i class="fas fa-times-circle" *ngIf="notification.tipo === 'ERROR'"></i>
+                <i class="fas fa-check-circle" *ngIf="notification.tipo === 'SUCCESS'"></i>
+                <i class="fas fa-info-circle" *ngIf="notification.tipo === 'INFO'"></i>
+              </div>
+
+              <div class="notification-content">
+                <div class="notification-title">
+                  <strong>{{notification.titulo}}</strong>
+                  <span class="notification-type">{{notification.tipo}}</span>
+                </div>
+
+                <div class="notification-message">
+                  {{notification.mensagem}}
+                </div>
+
+                <div class="notification-meta">
+                  <small class="text-muted">
+                    <i class="fas fa-clock mr-1"></i>
+                    {{formatDateTime(notification.dataHora)}}
+                  </small>
+                  <small class="text-muted ml-2">
+                    <i class="fas fa-layer-group mr-1"></i>
+                    {{notification.modulo}}
+                  </small>
+                </div>
+              </div>
+
+              <div class="notification-actions">
+                <button class="btn btn-sm btn-outline-primary"
+                        (click)="markAsRead(i, 'sistema')"
+                        title="Marcar como lida">
+                  <i class="fas fa-check"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger ml-1"
+                        (click)="removeNotification(i, 'sistema')"
+                        title="Remover">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay quando painel está aberto -->
+  <div class="notification-overlay"
+       [class.show]="showNotifications"
+       (click)="toggleNotifications()"></div>
+</div>

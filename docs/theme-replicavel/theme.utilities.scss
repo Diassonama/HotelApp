@@ -1,0 +1,126 @@
+/* ==========================================================
+   theme.utilities.scss
+   Kit reutilizável de classes utilitárias do tema
+   ----------------------------------------------------------
+   Uso num projeto novo:
+     @import "./styles/theme.utilities";
+   ========================================================== */
+
+/* ── Classes base ──────────────────────────────────────── */
+.bg-tema-fundo           { background-color: var(--color-background) !important; }
+.bg-tema-superficie      { background-color: var(--color-surface)    !important; }
+.bg-tema-primario        { background-color: var(--color-primary)    !important; }
+.bg-tema-primario-hover  { background-color: var(--color-primary-hover) !important; }
+
+.text-tema-texto-principal { color: var(--color-text-main)   !important; }
+.text-tema-texto-mutado    { color: var(--color-text-muted)  !important; }
+.text-tema-primario        { color: var(--color-primary)     !important; }
+
+.border-tema-borda         { border-color: var(--color-border) !important; }
+
+/* ── Classes de estado ─────────────────────────────────── */
+.text-tema-sucesso  { color: var(--color-success)  !important; }
+.text-tema-aviso    { color: var(--color-warning)  !important; }
+.text-tema-perigo   { color: var(--color-danger)   !important; }
+.text-tema-destaque { color: var(--color-accent)   !important; }
+
+.bg-tema-sucesso    { background-color: var(--color-success)  !important; }
+.bg-tema-aviso      { background-color: var(--color-warning)  !important; }
+.bg-tema-perigo     { background-color: var(--color-danger)   !important; }
+.bg-tema-elevada    { background-color: var(--color-surface-raised) !important; }
+
+/* ── Card/panel padrão do tema ─────────────────────────── */
+.card-tema {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text-main);
+}
+
+/* ── Input padrão do tema ──────────────────────────────── */
+.input-tema {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-main);
+  border-radius: 8px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+  }
+}
+
+/* ── Botão primário do tema ────────────────────────────── */
+.btn-tema-primario {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+
+  &:hover {
+    background-color: var(--color-primary-hover);
+    transform: translateY(-1px);
+  }
+}
+
+/* ── Tabela padrão do tema ─────────────────────────────── */
+table.table-tema,
+.table-tema {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+  color: var(--color-text-main);
+  font-size: 0.875rem;
+
+  th {
+    background-color: var(--color-background);
+    color: var(--color-text-muted);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 12px 16px;
+    border-bottom: 2px solid var(--color-border);
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-main);
+  }
+
+  tr:hover td {
+    background-color: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface));
+  }
+}
+
+/* ── Divider do tema ───────────────────────────────────── */
+.divider-tema {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 16px 0;
+}
+
+/* ── Badge/label do tema ───────────────────────────────── */
+.badge-tema {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background-color: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+  color: var(--color-primary);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, transparent);
+}

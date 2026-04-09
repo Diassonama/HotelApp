@@ -1,0 +1,193 @@
+<div class="calendar-container">
+  <!-- Header do Calendário -->
+  <div class="calendar-header">
+    <div class="header-controls">
+      <div class="navigation-controls">
+        <button class="btn btn-outline-primary" (click)="periodoAnterior()">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <h4 class="periodo-atual mb-0">{{ getMesAno() | titlecase }}</h4>
+        <button class="btn btn-outline-primary" (click)="proximoPeriodo()">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <div class="header-info">
+        <span class="badge badge-info me-2">
+          <i class="fas fa-bed"></i> {{ quartos.length }} Quartos
+        </span>
+        <span class="badge badge-success me-2">
+          <i class="fas fa-calendar-check"></i> {{ getTotalReservas() }} Reservas
+        </span>
+        <span class="badge badge-warning me-2">
+          <i class="fas fa-chart-pie"></i> {{ getOcupacaoPercentual() }}% Ocupação
+        </span>
+      </div>
+
+      <div class="action-controls">
+        <button class="btn btn-secondary me-2" (click)="voltarHoje()">
+          <i class="fas fa-home"></i> Hoje
+        </button>
+        <button class="btn btn-primary" (click)="onNovaReserva()">
+          <i class="fas fa-plus"></i> Nova Reserva
+        </button>
+      </div>
+    </div>
+
+    <!-- Legenda de Status -->
+    <div class="status-legend">
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #28a745;"></span>
+        <small>Confirmada</small>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #ffc107;"></span>
+        <small>Pendente</small>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #dc3545;"></span>
+        <small>Cancelada</small>
+      </div>
+      <div class="legend-item">
+        <span class="legend-color" style="background-color: #6c757d;"></span>
+        <small>No-Show</small>
+      </div>
+      <div class="legend-separator">|</div>
+      <div class="legend-item drag-info">
+        <i class="fas fa-hand-rock"></i>
+        <small>Arraste as reservas para mover entre quartos e datas</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calendário Principal -->
+  <div class="calendar-main">
+    <!-- Header com as datas -->
+    <div class="calendar-dates-header">
+      <div class="rooms-column-header">
+        <strong>Quartos</strong>
+      </div>
+      <div class="dates-container">
+        <div
+          class="date-cell"
+          *ngFor="let data of datasCalendario; trackBy: trackByDate"
+          [class.weekend]="isWeekend(data)"
+          [class.today]="isToday(data)"
+          (click)="onDiaClick(data)"
+          [style.width.px]="larguraDia">
+          <div class="day-number">{{ data.getDate() }}</div>
+          <div class="day-name">{{ getDiaSemana(data) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conteúdo do calendário com quartos e reservas -->
+    <div class="calendar-content">
+      <div
+        class="calendar-row"
+        *ngFor="let quarto of quartos; trackBy: trackByQuarto; let rowIndex = index"
+        [style.height.px]="alturaQuarto">
+
+        <!-- Coluna do quarto -->
+        <div class="room-column"
+             (click)="onQuartoClick(quarto)"
+             (dragover)="onDragOver($event)"
+             (dragenter)="onDragEnter($event, quarto)"
+             (dragleave)="onDragLeave($event)"
+             (drop)="onDrop($event, quarto)"
+             [class.drop-zone-active]="isDropZone(quarto)">
+          <div class="room-info">
+            <div class="room-code">{{ quarto.codigo }}</div>
+            <div class="room-type">{{ quarto.tipo }}</div>
+            <div class="room-stats">
+              <small class="text-muted">
+                {{ quarto.reservas.length }} reserva(s)
+              </small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline das reservas -->
+        <div class="timeline-container"
+             (dragover)="onDragOver($event)"
+             (dragenter)="onDragEnter($event, quarto)"
+             (dragleave)="onDragLeave($event)"
+             (drop)="onDrop($event, quarto)"
+             [class.drop-zone-active]="isDropZone(quarto)">
+          <!-- Grid de fundo -->
+          <div class="timeline-grid">
+            <div
+              class="grid-cell"
+              *ngFor="let data of datasCalendario"
+              [class.weekend]="isWeekend(data)"
+              [class.today]="isToday(data)"
+              [style.width.px]="larguraDia"
+              (dragover)="onDragOver($event)"
+              (dragenter)="onDragEnter($event, quarto, data)"
+              (drop)="onDrop($event, quarto, data)">
+            </div>
+          </div>
+
+          <!-- Reservas -->
+          <div class="reservations-container">
+            <div
+              class="reservation-block"
+              *ngFor="let reserva of quarto.reservas; trackBy: trackByReserva"
+              [style.left.px]="reserva.positionLeft"
+              [style.width.px]="reserva.width"
+              [style.background-color]="reserva.cor"
+              [title]="getReservaTooltip(reserva)"
+              [class.dragging]="isDraggedReserva(reserva)"
+              [class.resizing]="isResizing_custom(reserva)"
+              draggable="true"
+              (dragstart)="onDragStart($event, reserva)"
+              (dragend)="onDragEnd($event)"
+              (click)="onReservaClick(reserva)">
+
+              <div class="resize-handle handle-left" (mousedown)="onResizeStart($event, reserva, 'left')" title="Ajustar data de entrada"></div>
+
+              <div class="reservation-content">
+                <div class="reservation-client">
+                  <i class="fas fa-user mb-0 mr-1"></i>
+                  <span>{{ reserva.clienteNome }}</span>
+                </div>
+                <div class="reservation-dates" *ngIf="reserva.width >= 120">
+                  <small>
+                    {{ formatarData(reserva.dataEntrada) }} - {{ formatarData(reserva.dataSaida) }}
+                  </small>
+                </div>
+                <div class="reservation-duration" *ngIf="reserva.width >= 80">
+                  <small>{{ reserva.diasDuracao }} dia(s)</small>
+                </div>
+                <div class="drag-handle" title="Arrastar para mover reserva inteiro">
+                  <i class="fas fa-grip-vertical"></i>
+                </div>
+              </div>
+
+              <div class="resize-handle handle-right" (mousedown)="onResizeStart($event, reserva, 'right')" title="Ajustar data de saída"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" *ngIf="isLoading">
+    <div class="loading-content">
+      <div class="spinner-border text-primary" role="status">
+        <span class="sr-only">Carregando...</span>
+      </div>
+      <p class="mt-2">Carregando calendário...</p>
+    </div>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="quartos.length === 0 && !isLoading">
+    <div class="empty-content">
+      <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+      <h5>Nenhum quarto encontrado</h5>
+      <p class="text-muted">Configure os apartamentos para visualizar o calendário de reservas.</p>
+    </div>
+  </div>
+</div>

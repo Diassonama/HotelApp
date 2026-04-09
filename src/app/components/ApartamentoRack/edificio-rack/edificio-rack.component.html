@@ -1,0 +1,87 @@
+<br>
+
+<section id="card-heading-color-options">
+  <div class="row room-cards">
+    
+
+    <div *ngFor="let cl of classes" class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-3 card-status-busy   " >
+      <div class="card card ">
+        <div class="card-header card-head-inverse bg-teal  bg-lighten-2">
+          <h4 class="card-title">PREDIO {{cl.Classe}}</h4>
+        </div>
+        <div class="card-content ">
+          <div class="card-body">
+            <img src="../assets/img/edificios.png" (click)="navigateTo(cl.IdClasse)"  style="width: 75px; height: 55px; cursor: pointer;">
+       <!--      <p class="card-text room-guest"><i class="fa fa-user"></i>&nbsp;{{D.Aluno.Nome}} &nbsp;
+            </p> -->
+           <!--  <p class="card-text"><i class="fa fa-calendar"></i>&nbsp;01/07/2024 - 02/07/2024</p> -->
+          </div>
+
+
+          <div class="card-footer pt-0">
+            <p class="card-text text-center d-flex align-items-center justify-content-center">
+          <!--     <span class="success mr-1 mt-1" title="Pagamento concluído?">
+                <i class="fa fa-thumbs-up"></i>
+              </span>
+              <span class="blue-grey darken-3 mr-1 mt-1" title="Observação na hospedagem">
+                <i class="fa fa-align-left "></i>
+              </span>
+              <a target="_blank"
+                class="badge badge-default blue-grey lighten-2 border-blue-grey border-lighten-3 mr-1 mt-1" title="FNRH"
+                 (click)="navigateTo(cl.IdClasse)" style="cursor: pointer;" ><i class="fas fa-file "></i></a>
+
+              <a class="badge badge-default blue-grey lighten-2 border-blue-grey border-lighten-3 mr-1 mt-1"
+                title="Informações do hóspede" href="/apart/guests/13922572/edit"><i class="fa fa-user"></i></a>
+ -->
+
+              <a class="badge badge-default blue-grey lighten-2 border-blue-grey border-lighten-3 mt-1"
+              (click)="navigateTo(cl.IdClasse)" style="cursor: pointer;"   title="Abrir edificio" ><i
+               class="fa fa-arrow-down"></i></a>
+
+            </p>  
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+<!--     <div class="col-12 col-sm-6 col-md-4 col-lg-4 col-xl-3 card-status-free   ">
+      <div class="card card blue-grey lighten-3">
+        <div class="card-header card-head-inverse bg-teal bg-lighten-1">
+          <h4 class="card-title">Quarto 2</h4>
+        </div>
+        <div class="card-content room-collapse collapse show" style="">
+          <div class="card-body">
+
+            <div class="row">
+              <div class="col-md-4">
+                <p class="card-text room-guest"><i class="fa fa-user"></i>&nbsp; &nbsp;
+                </p>
+                <p class="card-text"><i class="fa fa-calendar"></i>&nbsp;</p>
+               
+              </div>
+              <div class="col-md-8">
+                <img src="../assets/img/porta3.png" alt="Aluno" style="width: 75px; height: 55px;">
+              </div>
+            </div>
+          </div>
+
+          <div class="card-footer pt-0">
+            <p class="card-text text-center d-flex align-items-center justify-content-center">
+
+              <a class="badge badge-default blue-grey lighten-2 border-blue-grey border-lighten-3 mr-1 mt-1"
+                data-method="get" href="/apart/reservations/new?place_id=333790&amp;status=check_in"><i
+                  class="ft-log-in"></i> hospedar</a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div> -->
+
+
+    <!-- terminus -->
+  </div>
+</section>

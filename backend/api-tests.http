@@ -1,0 +1,400 @@
+### API Base URL
+@baseUrl = http://localhost:5055
+@contentType = application/json
+
+### ====================
+### CAIXA - Gestão de Caixa
+### ====================
+
+### Abrir Caixa
+POST {{baseUrl}}/api/Caixa/Add
+Content-Type: {{contentType}}
+
+{
+  "dataAbertura": "2026-01-27",
+  "valorInicial": 10000.00,
+  "observacao": "Abertura de caixa - Turno Manhã",
+  "utilizadorId": "user123"
+}
+
+### Obter Caixa Atual
+GET {{baseUrl}}/api/Caixa/CaixaAtual
+Content-Type: {{contentType}}
+
+### Obter Caixa por Data
+GET {{baseUrl}}/api/Caixa/CaixaByDate?data=2026-01-27
+Content-Type: {{contentType}}
+
+### Listar Todos os Caixas
+GET {{baseUrl}}/api/Caixa/Get
+Content-Type: {{contentType}}
+
+### Obter Caixa por ID
+GET {{baseUrl}}/api/Caixa/1
+Content-Type: {{contentType}}
+
+### Atualizar Caixa
+PUT {{baseUrl}}/api/Caixa
+Content-Type: {{contentType}}
+
+{
+  "id": 1,
+  "valorInicial": 10000.00,
+  "observacao": "Atualização de caixa",
+  "utilizadorId": "user123"
+}
+
+### Fechar Caixa (se existir endpoint)
+POST {{baseUrl}}/api/Caixa/Fechar
+Content-Type: {{contentType}}
+
+{
+  "caixaId": 1,
+  "valorFinal": 15000.00,
+  "observacao": "Fechamento de caixa - Turno Manhã"
+}
+
+### ====================
+### CONTAS A PAGAR
+### ====================
+
+### Criar Conta a Pagar
+POST {{baseUrl}}/api/Contas/pagar
+Content-Type: {{contentType}}
+
+{
+  "fornecedorNome": "Fornecedor XYZ Lda",
+  "empresaId": 1,
+  "valor": 50000.00,
+  "documento": "CP0001",
+  "vencimento": "2026-02-15",
+  "observacao": "Pagamento de fornecedor - Material de Limpeza"
+}
+
+### Listar Contas a Pagar Pendentes
+GET {{baseUrl}}/api/Contas/pagar/pendentes
+Content-Type: {{contentType}}
+
+### Listar Contas a Pagar por Fornecedor
+GET {{baseUrl}}/api/Contas/pagar/fornecedor/Fornecedor%20XYZ%20Lda
+Content-Type: {{contentType}}
+
+### Obter Conta a Pagar por ID
+GET {{baseUrl}}/api/Contas/pagar/1
+Content-Type: {{contentType}}
+
+### Pagar Conta a Pagar (Pagamento Total)
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: {{contentType}}
+
+{
+  "valor": 50000.00,
+  "tipoPagamentosId": 1,
+  "planoDeContasId": 5,
+  "observacao": "Pagamento total via transferência bancária",
+  "caixaId": 1,
+  "utilizadorId": "user123"
+}
+
+### Pagar Conta a Pagar (Pagamento Parcial)
+POST {{baseUrl}}/api/Contas/pagar/1/pagamento
+Content-Type: {{contentType}}
+
+{
+  "valor": 25000.00,
+  "tipoPagamentosId": 1,
+  "planoDeContasId": 5,
+  "observacao": "Pagamento parcial - 1ª parcela",
+  "caixaId": 1,
+  "utilizadorId": "user123"
+}
+
+### Cancelar Conta a Pagar
+DELETE {{baseUrl}}/api/Contas/pagar/1
+Content-Type: {{contentType}}
+
+### ====================
+### CONTAS A RECEBER
+### ====================
+
+### Criar Conta a Receber
+POST {{baseUrl}}/api/Contas/receber
+Content-Type: {{contentType}}
+
+{
+  "empresaId": 2,
+  "checkinId": 15,
+  "valor": 75000.00,
+  "documento": "CR0001",
+  "vencimento": "2026-02-10",
+  "observacao": "Fatura de hospedagem - Empresa ABC"
+}
+
+### Listar Contas a Receber Pendentes
+GET {{baseUrl}}/api/Contas/receber/pendentes
+Content-Type: {{contentType}}
+
+### Listar Contas a Receber por Empresa
+GET {{baseUrl}}/api/Contas/receber/empresa/2
+Content-Type: {{contentType}}
+
+### Obter Conta a Receber por ID
+GET {{baseUrl}}/api/Contas/receber/1
+Content-Type: {{contentType}}
+
+### Receber Conta a Receber (Pagamento Total)
+POST {{baseUrl}}/api/Contas/receber/1/recebimento
+Content-Type: {{contentType}}
+
+{
+  "valor": 75000.00,
+  "tipoPagamentosId": 1,
+  "planoDeContasId": 3,
+  "observacao": "Recebimento total via transferência",
+  "caixaId": 1,
+  "utilizadorId": "user123"
+}
+
+### Receber Conta a Receber (Pagamento Parcial)
+POST {{baseUrl}}/api/Contas/receber/1/recebimento
+Content-Type: {{contentType}}
+
+{
+  "valor": 37500.00,
+  "tipoPagamentosId": 2,
+  "planoDeContasId": 3,
+  "observacao": "Recebimento parcial - 50%",
+  "caixaId": 1,
+  "utilizadorId": "user123"
+}
+
+### Cancelar Conta a Receber
+DELETE {{baseUrl}}/api/Contas/receber/1
+Content-Type: {{contentType}}
+
+### ====================
+### EMPRESA SALDO
+### ====================
+
+### Adicionar Saldo para Empresa
+POST {{baseUrl}}/api/EmpresaSaldo/Add
+Content-Type: {{contentType}}
+
+{
+  "empresaId": 2,
+  "valor": 100000.00,
+  "tipoMovimento": "Credito",
+  "documento": "REC001",
+  "observacao": "Adiantamento para hospedagens",
+  "utilizadorId": "user123"
+}
+
+### Obter Saldo da Empresa
+GET {{baseUrl}}/api/EmpresaSaldo/empresa/2
+Content-Type: {{contentType}}
+
+### Listar Movimentos de Saldo da Empresa
+GET {{baseUrl}}/api/EmpresaSaldo/movimentos/2
+Content-Type: {{contentType}}
+
+### Usar Saldo da Empresa (Débito)
+POST {{baseUrl}}/api/EmpresaSaldo/Debitar
+Content-Type: {{contentType}}
+
+{
+  "empresaId": 2,
+  "valor": 25000.00,
+  "documento": "DEB001",
+  "observacao": "Pagamento de hospedagem",
+  "checkinId": 15,
+  "utilizadorId": "user123"
+}
+
+### ====================
+### EMPRESAS
+### ====================
+
+### Listar Empresas
+GET {{baseUrl}}/api/Empresa/Get
+Content-Type: {{contentType}}
+
+### Obter Empresa por ID
+GET {{baseUrl}}/api/Empresa/1
+Content-Type: {{contentType}}
+
+### Criar Empresa
+POST {{baseUrl}}/api/Empresa/Add
+Content-Type: {{contentType}}
+
+{
+  "nome": "Empresa ABC Lda",
+  "nif": "123456789",
+  "email": "contato@empresaabc.ao",
+  "telefone": "+244 923 456 789",
+  "endereco": "Luanda, Angola"
+}
+
+### Atualizar Empresa
+PUT {{baseUrl}}/api/Empresa
+Content-Type: {{contentType}}
+
+{
+  "id": 1,
+  "nome": "Empresa ABC Lda",
+  "nif": "123456789",
+  "email": "contato@empresaabc.ao",
+  "telefone": "+244 923 456 789",
+  "endereco": "Luanda, Angola"
+}
+
+### ====================
+### CHECKIN / HOSPEDAGEM
+### ====================
+
+### Listar Checkins
+GET {{baseUrl}}/api/Checkin/Get
+Content-Type: {{contentType}}
+
+### Obter Checkin por ID
+GET {{baseUrl}}/api/Checkin/1
+Content-Type: {{contentType}}
+
+### Criar Checkin
+POST {{baseUrl}}/api/Checkin/Add
+Content-Type: {{contentType}}
+
+{
+  "alunoId": 1,
+  "turmaId": 1,
+  "dataCheckin": "2026-01-27",
+  "dataCheckout": "2026-01-30",
+  "valorDiaria": 15000.00,
+  "observacao": "Hospedagem empresarial",
+  "empresaId": 2
+}
+
+### Fazer Checkout
+POST {{baseUrl}}/api/Checkin/Checkout
+Content-Type: {{contentType}}
+
+{
+  "checkinId": 1,
+  "dataCheckout": "2026-01-30",
+
+}
+
+### ====================
+### PAGAMENTOS
+### ====================
+
+### Listar Tipos de Pagamento
+GET {{baseUrl}}/api/TipoPagamento/Get
+Content-Type: {{contentType}}
+
+### Criar Pagamento
+POST {{baseUrl}}/api/Pagamento/Add
+Content-Type: {{contentType}}
+
+{
+  "checkinId": 1,
+  "valor": 45000.00,
+  "tipoPagamentosId": 1,
+  "observacao": "Pagamento de 3 diárias",
+  "caixaId": 1,
+  "utilizadorId": "user123"
+}
+
+### ====================
+### MOVIMENTO DE CAIXA
+### ====================
+
+### Listar Movimentos do Caixa
+GET {{baseUrl}}/api/MovimentoCaixa/Get?caixaId=1
+Content-Type: {{contentType}}
+
+### Registrar Entrada
+POST {{baseUrl}}/api/MovimentoCaixa/Entrada
+Content-Type: {{contentType}}
+
+{
+  "caixaId": 1,
+  "valor": 50000.00,
+  "descricao": "Recebimento de cliente",
+  "tipoPagamentosId": 1,
+  "utilizadorId": "user123"
+}
+
+### Registrar Saída
+POST {{baseUrl}}/api/MovimentoCaixa/Saida
+Content-Type: {{contentType}}
+
+{
+  "caixaId": 1,
+  "valor": 25000.00,
+  "descricao": "Pagamento de fornecedor",
+  "tipoPagamentosId": 1,
+  "utilizadorId": "user123"
+}
+
+### Relatório de Fechamento de Caixa
+POST {{baseUrl}}/api/Report/FechamentoCaixa
+Content-Type: {{contentType}}
+
+{
+  "dataInicio": "2026-01-27",
+  "dataFim": "2026-01-27",
+  "perfil": "Administrador",
+  "usuario": "admin"
+}
+
+### ====================
+### UTILIZADORES / AUTENTICAÇÃO
+### ====================
+
+### Login
+POST {{baseUrl}}/api/Auth/Login
+Content-Type: {{contentType}}
+
+{
+  "username": "admin",
+  "password": "senha123"
+}
+
+### Obter Perfil do Utilizador
+GET {{baseUrl}}/api/Utilizador/Profile
+Content-Type: {{contentType}}
+Authorization: Bearer YOUR_TOKEN_HERE
+
+### ====================
+### PLANO DE CONTAS
+### ====================
+
+### Listar Plano de Contas
+GET {{baseUrl}}/api/PlanoDeContas/Get
+Content-Type: {{contentType}}
+
+### ====================
+### RELATÓRIOS
+### ====================
+
+### Relatório de Contas a Pagar
+GET {{baseUrl}}/api/Report/ContasPagar?dataInicio=2026-01-01&dataFim=2026-01-31
+Content-Type: {{contentType}}
+
+### Relatório de Contas a Receber
+GET {{baseUrl}}/api/Report/ContasReceber?dataInicio=2026-01-01&dataFim=2026-01-31
+Content-Type: {{contentType}}
+
+### Relatório de Movimentos de Caixa
+GET {{baseUrl}}/api/Report/MovimentosCaixa?dataInicio=2026-01-27&dataFim=2026-01-27
+Content-Type: {{contentType}}
+
+### ====================
+### SWAGGER DOCUMENTATION
+### ====================
+
+### Abrir Swagger UI
+GET {{baseUrl}}/swagger/index.html
+
+### Swagger JSON
+GET {{baseUrl}}/swagger/v1/swagger.json

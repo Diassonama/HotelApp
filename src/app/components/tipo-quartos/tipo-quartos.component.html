@@ -1,0 +1,182 @@
+<div class="tipos-quarto-container">
+  <!-- Header da página -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>hotel</mat-icon>
+      </div>
+      <div class="header-text">
+        <h1 class="page-title">Tipos de Quartos</h1>
+        <p class="page-subtitle">Gerencie os tipos de quartos e suas tarifas</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="novoTipoQuarto()">
+        <mat-icon>add</mat-icon>
+        Novo Tipo de Quarto
+      </button>
+    </div>
+  </div>
+
+  <!-- Controles de busca e filtros -->
+  <div class="controls-section">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput
+             placeholder="Buscar por descrição ou ID..."
+             [(ngModel)]="searchTerm"
+             (keyup)="aplicarFiltro($event)">
+      <button mat-icon-button matSuffix *ngIf="searchTerm" (click)="searchTerm=''; aplicarFiltro($event)">
+        <mat-icon>clear</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <!-- Tabela de dados -->
+  <div class="table-container">
+    <div class="table-wrapper" *ngIf="!isLoading; else loadingTemplate">
+      <table mat-table [dataSource]="dataSource" class="data-table" matSort>
+
+        <!-- Coluna ID -->
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="id-badge">{{row.id}}</span>
+          </td>
+        </ng-container>
+
+        <!-- Coluna Descrição -->
+        <ng-container matColumnDef="descricao">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Descrição</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="descricao-cell">
+              <mat-icon class="tipo-icon">hotel</mat-icon>
+              <span class="descricao-text">{{row.descricao}}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Coluna Valor Diária Single -->
+        <ng-container matColumnDef="valorDiariaSingle">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Diária Single</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="valor-cell">
+              <span class="currency">AOA</span>
+              <span class="amount">{{row.valorDiariaSingle | number:'1.2-2'}}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Coluna Valor Diária Double -->
+        <ng-container matColumnDef="valorDiariaDouble">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Diária Double</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="valor-cell">
+              <span class="currency">AOA</span>
+              <span class="amount">{{row.valorDiariaDouble | number:'1.2-2'}}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Coluna Valor Noite -->
+        <ng-container matColumnDef="valorNoite">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Valor Noite</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="valor-cell">
+              <span class="currency">AOA</span>
+              <span class="amount">{{row.valorNoite | number:'1.2-2'}}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Coluna Ações -->
+        <ng-container matColumnDef="acoes">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="action-buttons">
+              <button mat-icon-button
+                      color="primary"
+                      (click)="editarTipoQuarto(row); $event.stopPropagation()"
+                      matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button
+                      color="warn"
+                      (click)="excluirTipoQuarto(row); $event.stopPropagation()"
+                      matTooltip="Excluir">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            class="table-row"
+            (click)="editarTipoQuarto(row)"></tr>
+      </table>
+
+      <!-- Mensagem quando não há dados -->
+      <div class="no-data" *ngIf="dataSource.data.length === 0">
+        <mat-icon>hotel</mat-icon>
+        <h3>Nenhum tipo de quarto encontrado</h3>
+        <p *ngIf="searchTerm">Tente ajustar os filtros de busca</p>
+        <p *ngIf="!searchTerm">Clique no botão "Novo Tipo de Quarto" para começar</p>
+        <button mat-raised-button color="primary" (click)="novoTipoQuarto()" *ngIf="!searchTerm">
+          <mat-icon>add</mat-icon>
+          Novo Tipo de Quarto
+        </button>
+      </div>
+    </div>
+
+    <!-- Template de loading -->
+    <ng-template #loadingTemplate>
+      <div class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Carregando tipos de quartos...</p>
+      </div>
+    </ng-template>
+
+    <!-- Paginação -->
+    <mat-paginator [pageSizeOptions]="[5, 10, 20, 50]"
+                   [pageSize]="10"
+                   showFirstLastButtons
+                   *ngIf="!isLoading && dataSource.data.length > 0">
+    </mat-paginator>
+  </div>
+
+  <!-- Estatísticas rápidas -->
+  <div class="stats-section" *ngIf="!isLoading && tiposQuarto.length > 0">
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-icon">
+          <mat-icon>hotel</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-value">{{tiposQuarto.length}}</span>
+          <span class="stat-label">Tipos de Quartos</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <mat-icon>attach_money</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-value">{{formatarMoeda(getValorMedioSingle())}}</span>
+          <span class="stat-label">Média Single</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-value">{{formatarMoeda(getMaiorValor())}}</span>
+          <span class="stat-label">Maior Tarifa</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,69 @@
+
+       <!--  <div class="col-md-12">
+            <h4 class="espaco titulo">Lista de Produtos</h4>
+
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a >você esta em: Produtos</a></li>
+                <li class="breadcrumb-item active">Lista de Produtos</li>
+              </ol>
+        </div>
+        <br>
+        <div class="row">
+        <div class="col-md-4 text-right">
+               <div >
+                   <input class="form-control ml-2 " placeholder="Pesquisar..." type="text" [formControl]="filter" />
+               </div>
+       </div>
+       <div class="col-md-8 text-right " style="padding-right: 8px;">
+                <div  >
+                    <button mat-raised-button class="btn-success" (click)="Registar()" > Novo</button>
+                </div>
+        </div>
+        </div>
+ -->
+ <app-cabecario Titulo='Serviços' labelButton="Novo" (sendDataToParent) = "Registar()"  (Texto)="applyFilter($event)"></app-cabecario>
+
+
+
+    <table class="content-table"
+    >
+    <!-- "table align-middle mb-0 bg-white" -->
+            <thead class="bg-light">
+                <tr>
+                    <th scope="col">Código</th>
+                    <th scope="col">Nome</th>
+                    <th scope="col">Preço</th>
+                    <th scope="col">IVA %</th>
+                    <th scope="col">Opções</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr  *ngFor="let alu of produtos ">
+                          <td scope="row">{{alu.IdContaCaixa}}</td>
+                          <td> {{ alu.Conta}}</td>
+                          <td >{{alu.Valor | currency:" ":"symbol"}}</td>
+                          <td>{{alu.Motivo.TaxCode }}</td>
+
+                    <td>
+                        <button type="button" name="" id="" title="Alterar Produto" class="btn
+                            btn-warning btn-sm mr-2" (click)="alterar(alu)" > <i class="fas fa-edit"></i></button> <!-- (click)="Alterar(alu)" -->
+                        <button type="button" name="" id="" (click)="delete(alu.IdContaCaixa)" title="Eliminar Aluno" class="btn btn-dark btn-sm"> <i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between p-2">
+
+        <ngb-pagination
+            [(page)]="page"
+            [maxSize]="15"
+            [pageSize]="pageSize"
+            [collectionSize]="collectionSize" (pageChange)="pageChanged($event)"></ngb-pagination>
+
+            <select class="custom-select" style="width: auto" [(ngModel)]="pageSize" (ngModelChange)="filtro()" >
+                <option [ngValue]="5">5 items por pagina</option>
+                <option [ngValue]="10">10 items por pagina</option>
+                <option [ngValue]="20">20 items por pagina</option>
+            </select>
+        </div>

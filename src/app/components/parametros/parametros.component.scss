@@ -1,0 +1,127 @@
+.parametros-container {
+  padding: 2rem;
+  background: #f8f9fa;
+  min-height: 100vh;
+
+  h1 {
+    color: var(--primary-color, #007bff);
+    margin-bottom: 2rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .config-tabs {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+
+    .nav-tabs {
+      border-bottom: 1px solid #dee2e6;
+      padding: 0 1rem;
+      background: #f8f9fa;
+
+      .nav-item {
+        margin-bottom: 0;
+
+        .nav-link {
+          border: none;
+          border-radius: 0;
+          padding: 1rem 1.5rem;
+          color: #6c757d;
+          background: transparent;
+          transition: all 0.3s ease;
+          font-weight: 500;
+
+          i {
+            margin-right: 0.5rem;
+          }
+
+          &:hover {
+            color: var(--primary-color, #007bff);
+            background: rgba(0, 123, 255, 0.1);
+          }
+
+          &.active {
+            color: var(--primary-color, #007bff);
+            background: white;
+            border-bottom: 3px solid var(--primary-color, #007bff);
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .tab-content {
+      padding: 0;
+
+      .tab-pane {
+        min-height: 400px;
+
+        &.active {
+          animation: fadeIn 0.3s ease-in;
+        }
+
+        .config-section {
+          padding: 2rem;
+
+          h3 {
+            color: var(--primary-color, #007bff);
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.5rem;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Animação de fade in
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsividade
+@media (max-width: 768px) {
+  .parametros-container {
+    padding: 1rem;
+
+    .config-tabs {
+      .nav-tabs {
+        flex-direction: column;
+        padding: 1rem;
+
+        .nav-item {
+          .nav-link {
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+
+            &.active {
+              border: none;
+              background: var(--primary-color, #007bff);
+              color: white;
+            }
+          }
+        }
+      }
+
+      .tab-content {
+        .tab-pane {
+          .config-section {
+            padding: 1rem;
+          }
+        }
+      }
+    }
+  }
+}

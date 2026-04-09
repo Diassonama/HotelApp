@@ -1,0 +1,237 @@
+<!--
+💬 Sistema de Mensagens - Template Principal
+@version 1.0.0
+@author Hotel System Team
+@since 2025-01-18
+-->
+
+<div class="messages-app">
+  <!-- Header com notificações -->
+  <div class="messages-header">
+    <div class="header-left">
+      <h2 class="messages-title">
+        <mat-icon>chat</mat-icon>
+        Mensagens
+      </h2>
+      <span class="unread-badge" *ngIf="unreadCount > 0">{{unreadCount}}</span>
+    </div>
+
+    <div class="header-actions">
+      <!-- Botão de notificações -->
+      <button
+        mat-icon-button
+        class="notification-btn"
+        [class.has-notifications]="notifications.length > 0"
+        (click)="toggleNotifications()">
+        <mat-icon>notifications</mat-icon>
+        <span class="notification-count" *ngIf="notifications.length > 0">
+          {{notifications.length}}
+        </span>
+      </button>
+
+      <!-- Botão nova mensagem -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="new-message-btn"
+        (click)="toggleUserList()">
+        <mat-icon>add</mat-icon>
+        Nova Mensagem
+      </button>
+    </div>
+  </div>
+
+  <!-- Painel de notificações -->
+  <div class="notifications-panel" *ngIf="showNotifications && notifications.length > 0">
+    <div class="notification-item" *ngFor="let notification of notifications">
+      <div class="notification-avatar">
+        <div class="avatar-circle">
+          {{getUserInitials(notification?.sender?.name || 'Usuário')}}
+        </div>
+        <div class="online-indicator" *ngIf="isUserOnline(notification?.sender?.id)"></div>
+      </div>
+      <div class="notification-content">
+        <div class="notification-header">
+          <span class="sender-name">{{notification?.sender?.name || 'Usuário'}}</span>
+          <span class="notification-time">{{formatMessageTime(notification?.timestamp)}}</span>
+        </div>
+        <div class="notification-message">{{notification?.message?.content || 'Mensagem'}}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Conteúdo principal -->
+  <div class="messages-content">
+    <!-- Sidebar com conversas -->
+    <div class="conversations-sidebar">
+      <!-- Pesquisa de conversas -->
+      <div class="search-container">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-icon matPrefix>search</mat-icon>
+          <input
+            matInput
+            placeholder="Pesquisar conversas..."
+            [(ngModel)]="searchQuery"
+            (input)="filterUsers()">
+        </mat-form-field>
+      </div>
+
+      <!-- Lista de conversas -->
+      <div class="conversations-list" *ngIf="!showUserList">
+        <div class="loading-container" *ngIf="isLoading">
+          <mat-progress-spinner diameter="40"></mat-progress-spinner>
+          <span>Carregando conversas...</span>
+        </div>
+
+        <div class="empty-state" *ngIf="!isLoading && conversations.length === 0">
+          <mat-icon>chat_bubble_outline</mat-icon>
+          <h3>Nenhuma conversa</h3>
+          <p>Inicie uma nova conversa para começar</p>
+        </div>
+
+        <div
+          class="conversation-item"
+          *ngFor="let conversation of conversations"
+          [class.active]="selectedConversation?.id === conversation.id"
+          [class.unread]="conversation.unreadCount > 0"
+          (click)="selectConversation(conversation)">
+
+          <div class="conversation-avatar">
+            <div class="avatar-circle">
+              {{getUserInitials(conversation?.participants?.[0]?.name || 'Usuário')}}
+            </div>
+            <div class="online-indicator" *ngIf="isUserOnline(conversation?.participants?.[0]?.id)"></div>
+          </div>
+
+          <div class="conversation-content">
+            <div class="conversation-header">
+              <span class="participant-name">{{conversation?.participants?.[0]?.userName || 'Usuário'}}</span>
+              <span class="conversation-time">{{formatMessageTime(conversation?.updatedAt)}}</span>
+            </div>
+            <div class="last-message">
+              {{conversation?.lastMessage?.content || 'Iniciar conversa'}}
+            </div>
+          </div>
+
+          <div class="conversation-meta">
+            <span class="unread-count" *ngIf="conversation.unreadCount > 0">
+              {{conversation.unreadCount}}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lista de usuários para nova conversa -->
+      <div class="users-list" *ngIf="showUserList">
+        <div class="list-header">
+          <h3>Selecionar Usuário</h3>
+          <button mat-icon-button (click)="toggleUserList()">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="user-item"
+             *ngFor="let user of filteredUsers"
+             (click)="startNewConversation(user)">
+          <div class="user-avatar">
+            <div class="avatar-circle">
+              {{getUserInitials(user?.name || 'Usuário')}}
+            </div>
+            <div class="online-indicator" *ngIf="isUserOnline(user?.id)"></div>
+          </div>
+          <div class="user-info">
+            <span class="user-name">{{user?.name || 'Usuário'}}</span>
+            <span class="user-role">{{user?.role || 'Função'}}</span>
+          </div>
+          <div class="user-status">
+            <span class="status-text" [class.online]="isUserOnline(user?.id)">
+              {{isUserOnline(user?.id) ? 'Online' : 'Offline'}}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Área de chat -->
+    <div class="chat-area">
+      <!-- Estado vazio -->
+      <div class="empty-chat" *ngIf="!selectedConversation">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <h3>Selecione uma conversa</h3>
+        <p>Escolha uma conversa existente ou inicie uma nova para começar a conversar</p>
+      </div>
+
+      <!-- Chat ativo -->
+      <div class="active-chat" *ngIf="selectedConversation">
+        <!-- Header do chat -->
+        <div class="chat-header">
+          <div class="chat-participant">
+            <div class="participant-avatar">
+              <div class="avatar-circle">
+                {{getUserInitials(selectedConversation?.participants?.[0]?.name || 'Usuário')}}
+              </div>
+              <div class="online-indicator" *ngIf="isUserOnline(selectedConversation?.participants?.[0]?.id)"></div>
+            </div>
+            <div class="participant-info">
+              <h3>{{selectedConversation?.participants?.[0]?.name || 'Usuário'}}</h3>
+              <span class="participant-status">
+                {{isUserOnline(selectedConversation?.participants?.[0]?.id) ? 'Online' : 'Offline'}}
+              </span>
+            </div>
+          </div>
+
+          <div class="chat-actions">
+            <button mat-icon-button>
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensagens -->
+        <div class="messages-container">
+          <div class="message-item"
+               *ngFor="let message of messages"
+               [class.sent]="message.senderId === getCurrentUserId()"
+               [class.received]="message.senderId !== getCurrentUserId()">
+
+            <div class="message-bubble">
+              <div class="message-content">{{message.content}}</div>
+              <div class="message-meta">
+                <span class="message-time">{{formatMessageTime(message.timestamp)}}</span>
+                <mat-icon class="read-status" *ngIf="message.senderId === getCurrentUserId()">
+                  {{message.isRead ? 'done_all' : 'done'}}
+                </mat-icon>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input de nova mensagem -->
+        <div class="message-input">
+          <mat-form-field appearance="outline" class="message-field">
+            <textarea
+              matInput
+              placeholder="Digite sua mensagem..."
+              [(ngModel)]="newMessageContent"
+              (keydown.enter)="onEnterPress($event)"
+              rows="1"
+              cdkTextareaAutosize
+              #autosize="cdkTextareaAutosize"
+              cdkAutosizeMinRows="1"
+              cdkAutosizeMaxRows="4">
+            </textarea>
+          </mat-form-field>
+
+          <button
+            mat-fab
+            color="primary"
+            class="send-btn"
+            [disabled]="!newMessageContent.trim()"
+            (click)="sendMessage()">
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
