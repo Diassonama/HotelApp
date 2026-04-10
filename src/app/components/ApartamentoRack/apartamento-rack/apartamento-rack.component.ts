@@ -66,6 +66,8 @@ export class ApartamentoRackComponent extends BasePage implements OnInit {
     }
   };
   matriculas: any[] = [];
+  todosApartamentos: any[] = [];
+  filtroAtivo: string = 'todos';
   localmatriculas: any[] = [];
   idEdificio: any;
   aluno: any[] = [];
@@ -176,15 +178,13 @@ export class ApartamentoRackComponent extends BasePage implements OnInit {
   }
 
   loadamatriculas() {
+    this.filtroAtivo = 'todos';
     this.apartamentoService.loadAll({}).pipe(takeUntil(this.destroySubject)).subscribe((response: any) => {
-console.log(response);
       this.localmatriculas = response[0];
-      this.matriculas = response;
-      console.log(response);
+      this.todosApartamentos = response;
+      this.aplicarFiltro();
       this.Hospedes = response[0]?.checkins?.hospedes;
       this.ngEstadoDoBotao();
-
-
     }, error => {
       console.log('Error a efetuar requisicao', error);
     });
@@ -213,8 +213,20 @@ console.log(response);
   }
 
   filtroSituacao(situacao: string): void {
-    console.log('Filtrando por situação:', situacao);
-    // Implementar filtro por situação
+    this.filtroAtivo = situacao;
+    this.aplicarFiltro();
+  }
+
+  private aplicarFiltro(): void {
+    if (!this.filtroAtivo || this.filtroAtivo === 'todos') {
+      this.matriculas = this.todosApartamentos;
+      return;
+    }
+    this.matriculas = this.todosApartamentos.filter(ap => {
+      const s = (ap.situacao || '').toLowerCase().trim();
+      const f = this.filtroAtivo.toLowerCase().trim();
+      return s === f;
+    });
   }
 
   // Tooltip no hover dos cards
@@ -321,7 +333,11 @@ onCheckOut(checkoutData: any) {
         next: (response: any) => {
           const messageType = response.success ? 'success' : 'warning';
           const title = response.success ? 'Sucesso' : 'Atenção!';
-          if (response.success) { this.hotelEvents.emit('CHECKOUT', response); }
+          if (response.success) {
+            this.hotelEvents.emit('CHECKOUT', response);
+            localStorage.setItem('hotel_apartment_update', JSON.stringify({ type: 'CHECKOUT', timestamp: Date.now() }));
+            setTimeout(() => localStorage.removeItem('hotel_apartment_update'), 1000);
+          }
           this.handleResponse(title, response.message, messageType);
           this.loadamatriculas();
 

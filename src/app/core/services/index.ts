@@ -72,3 +72,5 @@ export * from './motivo-transferencia.service';
 
 export * from './empresa-saldo.service';
 export * from './contas.service';
+export * from './pedido.service';
+export * from './ponto-venda.service';

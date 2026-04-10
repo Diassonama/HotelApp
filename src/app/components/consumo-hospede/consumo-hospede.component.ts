@@ -1,8 +1,15 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { FormBuilder, Validators, FormArray } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Subject } from 'rxjs';
-import { takeUntil, debounceTime } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import Swal, { SweetAlertIcon } from 'sweetalert2';
+import { TurmaService } from 'app/core/services/turma.service';
+import { TipoPagamentosService } from 'app/core/services/tipo-pagamentos.service';
+import { CaixaService } from 'app/core/services/caixa.service';
+import { PedidoService } from 'app/core/services/pedido.service';
+import { PontoVendaService } from 'app/core/services/ponto-venda.service';
+import { ClienteService } from 'app/core/services/cliente.service';
+import { ApiService } from 'app/core/services/api/api.service';
 
 declare var $: any;
 
@@ -27,8 +34,9 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
   consumoForm = this.fb.group({
     itensConsumo: this.fb.array([]),
     observacoes: [''],
-    tipoConsumo: ['frigobar', Validators.required], // frigobar ou restaurante
-    formaPagamento: ['fiado', Validators.required] // fiado ou avista
+    tipoConsumo: ['frigobar', Validators.required],
+    formaPagamento: ['fiado', Validators.required],
+    tipoPagamentoId: ['']
   });
 
   pagamentoForm = this.fb.group({
@@ -58,14 +66,78 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
   tipoConsumoSelecionado: string = 'frigobar';
   categoriaFiltro: string = '';
 
+  // Filtro + paginação da combobox de clientes
+  filtroCliente: string = '';
+  paginaCliente: number = 1;
+  readonly itensPorPaginaCliente = 15;
+
+  get clientesFiltrados(): any[] {
+    if (!this.filtroCliente) return this.clientes;
+    const termo = this.filtroCliente.toLowerCase();
+    return this.clientes.filter(c =>
+      c.nome?.toLowerCase().includes(termo) ||
+      c.nif?.toLowerCase().includes(termo) ||
+      c.telefone?.toLowerCase().includes(termo)
+    );
+  }
+
+  get clientesPaginados(): any[] {
+    const inicio = (this.paginaCliente - 1) * this.itensPorPaginaCliente;
+    const pagina = this.clientesFiltrados.slice(inicio, inicio + this.itensPorPaginaCliente);
+    // Always include the selected client so mat-select displays its label
+    const selectedId = this.selecaoForm?.get('clienteId')?.value;
+    if (selectedId) {
+      const sel = this.clientes.find((c: any) => c.id == selectedId);
+      if (sel && !pagina.find((c: any) => c.id == selectedId)) {
+        return [sel, ...pagina];
+      }
+    }
+    return pagina;
+  }
+
+  get totalPaginasCliente(): number {
+    return Math.ceil(this.clientesFiltrados.length / this.itensPorPaginaCliente);
+  }
+
+  onFiltroClienteChange(): void {
+    this.paginaCliente = 1;
+  }
+
+  proximaPaginaCliente(event: Event): void {
+    event.stopPropagation();
+    if (this.paginaCliente < this.totalPaginasCliente) this.paginaCliente++;
+  }
+
+  anteriorPaginaCliente(event: Event): void {
+    event.stopPropagation();
+    if (this.paginaCliente > 1) this.paginaCliente--;
+  }
+
+  onComboClienteFechada(): void {
+    this.filtroCliente = '';
+    this.paginaCliente = 1;
+  }
+
   // Estado
   carrinhoConsumo: any[] = [];
   totalConsumo: number = 0;
   showPagamento: boolean = false;
   modalProdutosAberta: boolean = false;
+  caixaAtual: any = null;
+  pontosVenda: any[] = [];
+  pontoVendaAtual: any = null;
+  tiposProduto: any[] = [];
+  isLoading: boolean = false;
 
   constructor(
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    private turmaService: TurmaService,
+    private tipoPagamentosService: TipoPagamentosService,
+    private caixaService: CaixaService,
+    private pedidoService: PedidoService,
+    private pontoVendaService: PontoVendaService,
+    private clienteService: ClienteService,
+    private api: ApiService
   ) {
   }
 
@@ -73,10 +145,12 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
     this.gerarNumeroVenda();
     this.loadApartamentos();
     this.loadClientes();
-    this.loadProdutos();
+    this.loadTiposProduto();
+    this.loadPontosVenda();
     this.loadTiposPagamento();
+    this.loadCaixaAtual();
     this.setupFormSubscriptions();
-    this.configurarFormaPagamentoPorTipo('hospede'); // Configuração inicial
+    this.configurarFormaPagamentoPorTipo('hospede');
   }
 
   ngOnDestroy(): void {
@@ -121,36 +195,50 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
         }
       });
 
-    // Filtrar produtos por tipo
+    // Filtrar produtos por tipo → recarrega do ponto de venda correspondente
     this.consumoForm.get('tipoConsumo')?.valueChanges
       .pipe(takeUntil(this.destroySubject))
       .subscribe(tipo => {
         this.tipoConsumoSelecionado = tipo;
-        this.filtrarProdutos();
+        this.selecionarPontoVendaPorTipo(tipo);
       });
   }
 
   private loadApartamentos(): void {
-    // Simulando dados - você deve implementar a chamada real para o serviço
-    this.apartamentos = [
-      { id: 1, numero: '101', tipoApartamento: 'Standard' },
-      { id: 2, numero: '102', tipoApartamento: 'Deluxe' },
-      { id: 3, numero: '201', tipoApartamento: 'Suite' }
-    ];
+    this.turmaService.ocupados({}).subscribe(
+      (res: any) => {
+        this.apartamentos = res?.data || res || [];
+      },
+      (err: any) => console.error('Erro ao carregar apartamentos ocupados:', err)
+    );
   }
 
-  private loadHospedesPorApartamento(apartamentoId: number): void {
-    // Simulando dados - você deve implementar a chamada real para o serviço
-    this.hospedes = [
-      { id: 1, nome: 'João Silva', apartamentoId: apartamentoId },
-      { id: 2, nome: 'Maria Santos', apartamentoId: apartamentoId }
-    ];
-    this.apartamentoAtual = this.apartamentos.find(apt => apt.id === apartamentoId);
+  private loadHospedesPorApartamento(apartamentoId: any): void {
+    const apt = this.apartamentos.find((a: any) => a.id == apartamentoId);
+    if (!apt) return;
+
+    this.apartamentoAtual = {
+      id: apt.id,
+      numero: apt.codigo,
+      tipoApartamento: apt.tipoApartamentos?.descricao || ''
+    };
+
+    const checkins = apt.checkins;
+    if (checkins) {
+      const hospedes = checkins.hospedes || [];
+      this.hospedes = hospedes.map((h: any) => ({
+        id: h.id,
+        nome: h.clientes?.nome || h.nome || 'Hóspede',
+        checkinId: checkins.id
+      }));
+    } else {
+      this.hospedes = [];
+    }
   }
 
-  private selecionarHospede(hospedeId: number): void {
-    this.hospedeAtual = this.hospedes.find(h => h.id === hospedeId);
-    this.clienteAtual = null; // Limpar cliente quando selecionar hóspede
+  private selecionarHospede(hospedeId: any): void {
+    this.hospedeAtual = this.hospedes.find(h => h.id == hospedeId) || null;
+    this.clienteAtual = null;
   }
 
   private gerarNumeroVenda(): void {
@@ -160,19 +248,18 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
   }
 
   private loadClientes(): void {
-    // Simulando dados de clientes diversos (não hospedados)
-    this.clientes = [
-      { id: 1, nome: 'Cliente Particular A', telefone: '(11) 99999-1111', email: 'clienteA@email.com', tipo: 'Particular' },
-      { id: 2, nome: 'Empresa XYZ Ltda', telefone: '(11) 99999-2222', email: 'contato@xyz.com', tipo: 'Empresarial' },
-      { id: 3, nome: 'Cliente Particular B', telefone: '(11) 99999-3333', email: 'clienteB@email.com', tipo: 'Particular' },
-      { id: 4, nome: 'Restaurante ABC', telefone: '(11) 99999-4444', email: 'abc@restaurante.com', tipo: 'Empresarial' }
-    ];
+    this.clienteService.loadAll({}).subscribe(
+      (res: any) => {
+        this.clientes = res?.data || res || [];
+      },
+      (err: any) => console.error('Erro ao carregar clientes:', err)
+    );
   }
 
-  private selecionarCliente(clienteId: number): void {
-    this.clienteAtual = this.clientes.find(c => c.id === clienteId);
-    this.hospedeAtual = null; // Limpar hóspede quando selecionar cliente
-    this.apartamentoAtual = null; // Limpar apartamento quando selecionar cliente
+  private selecionarCliente(clienteId: any): void {
+    this.clienteAtual = this.clientes.find(c => c.id == clienteId) || null;
+    this.hospedeAtual = null;
+    this.apartamentoAtual = null;
   }
 
   private resetarSelecao(): void {
@@ -222,51 +309,99 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
     }
   }
 
-  private loadProdutos(): void {
-    // Simulando dados - você deve implementar a chamada real para o serviço
-    this.produtos = [
-      { id: 1, nome: 'Água Mineral', preco: 150, categoria: 'frigobar', descricao: 'Água mineral 500ml' },
-      { id: 2, nome: 'Refrigerante Cola', preco: 250, categoria: 'frigobar', descricao: 'Refrigerante 350ml' },
-      { id: 3, nome: 'Sanduíche Natural', preco: 800, categoria: 'restaurante', descricao: 'Sanduíche natural de frango' },
-      { id: 4, nome: 'Suco de Laranja', preco: 300, categoria: 'restaurante', descricao: 'Suco natural de laranja' },
-      { id: 5, nome: 'Cerveja', preco: 400, categoria: 'frigobar', descricao: 'Cerveja 350ml' },
-       { id: 6, nome: 'Fanta', preco: 250, categoria: 'frigobar', descricao: 'Refrigerante 350ml' },
-        { id: 7, nome: 'Sumo de mucua', preco: 250, categoria: 'frigobar', descricao: 'Sumo de mucua' },
-         { id: 8, nome: 'Agua tonica', preco: 250, categoria: 'frigobar', descricao: 'Agua tonica' },
-         { id: 9, nome: 'Coca cola', preco: 250, categoria: 'frigobar', descricao: 'Refrigerante 350ml' },
-      { id: 10, nome: 'Cerveja', preco: 400, categoria: 'frigobar', descricao: 'Cerveja 350ml' },
-       { id: 11, nome: 'Fanta', preco: 250, categoria: 'frigobar', descricao: 'Refrigerante 350ml' },
-        { id: 12, nome: 'Sumo de mucua', preco: 250, categoria: 'frigobar', descricao: 'Sumo de mucua' },
-         { id: 13, nome: 'XL', preco: 250, categoria: 'frigobar', descricao: 'XL' },
+  private loadPontosVenda(): void {
+    this.pontoVendaService.loadAll().subscribe(
+      (res: any) => {
+        this.pontosVenda = res?.data || res || [];
+        // Set initial ponto de venda for default tipoConsumo (frigobar)
+        this.selecionarPontoVendaPorTipo(this.tipoConsumoSelecionado);
+      },
+      (err: any) => console.error('Erro ao carregar pontos de venda:', err)
+    );
+  }
 
+  private selecionarPontoVendaPorTipo(tipo: string): void {
+    const pv = this.pontosVenda.find((p: any) =>
+      p.tipo?.toLowerCase().includes(tipo.toLowerCase()) ||
+      p.nome?.toLowerCase().includes(tipo.toLowerCase())
+    );
+    this.pontoVendaAtual = pv || null;
+    if (pv) {
+      this.loadProdutosPorPontoVenda(pv.id);
+    } else {
+      // Fallback: load all products filtered by tipo
+      this.loadProdutosFallback(tipo);
+    }
+  }
 
-          { id: 14, nome: 'Agua pequena', preco: 400, categoria: 'frigobar', descricao: 'Agua pequena' },
-       { id: 15, nome: 'Sumol em lata', preco: 250, categoria: 'frigobar', descricao: 'Sumol em lata' },
-        { id: 127, nome: 'Sumo de mucua', preco: 250, categoria: 'frigobar', descricao: 'Sumo de mucua' },
-         { id: 13, nome: 'Agua tonica', preco: 250, categoria: 'frigobar', descricao: 'Agua tonica' },
-      { id: 18, nome: 'Prato Executivo', preco: 1500, categoria: 'restaurante', descricao: 'Prato executivo completo' }
-    ];
-    this.filtrarProdutos();
+  private loadProdutosPorPontoVenda(pontoVendaId: number): void {
+    this.pontoVendaService.loadProdutos(pontoVendaId).subscribe(
+      (res: any) => {
+        this.produtos = this.normalizarProdutos(res?.data || res || []);
+        this.filtrarProdutos();
+      },
+      (err: any) => console.error('Erro ao carregar produtos:', err)
+    );
+  }
+
+  private loadProdutosFallback(tipo: string): void {
+    this.api.get('/Produto', { categoria: tipo }).subscribe(
+      (res: any) => {
+        this.produtos = this.normalizarProdutos(res?.data || res || []);
+        this.filtrarProdutos();
+      },
+      (err: any) => console.error('Erro ao carregar produtos:', err)
+    );
+  }
+
+  private loadTiposProduto(): void {
+    this.api.get('/ProductType', {}).subscribe(
+      (res: any) => {
+        this.tiposProduto = res?.data || res || [];
+        // Re-normalise already loaded products with type names
+        if (this.produtos.length) {
+          this.produtos = this.normalizarProdutos(this.produtos);
+          this.filtrarProdutos();
+        }
+      },
+      (err: any) => console.error('Erro ao carregar tipos de produto:', err)
+    );
+  }
+
+  private normalizarProdutos(lista: any[]): any[] {
+    return lista.map(p => {
+      const tipo = this.tiposProduto.find((t: any) => t.code === p.productTypeCode);
+      return {
+        ...p,
+        preco: p.precoCIva ?? p.preco ?? 0,
+        categoria: tipo?.descricao || tipo?.nome || p.productTypeCode || p.categoria || ''
+      };
+    });
   }
 
   private loadTiposPagamento(): void {
-    this.tiposPagamento = [
-      { id: 1, descricao: 'Dinheiro' },
-      { id: 2, descricao: 'Cartão de Débito' },
-      { id: 3, descricao: 'Cartão de Crédito' },
-      { id: 4, descricao: 'Transferência' }
-    ];
+    this.tipoPagamentosService.loadAll({}).subscribe(
+      (res: any) => {
+        this.tiposPagamento = res?.data || res || [];
+      },
+      (err: any) => console.error('Erro ao carregar tipos de pagamento:', err)
+    );
+  }
+
+  private loadCaixaAtual(): void {
+    this.caixaService.caixaAtual({}).subscribe(
+      (res: any) => {
+        this.caixaAtual = res?.data || res || null;
+      },
+      (err: any) => console.error('Erro ao carregar caixa atual:', err)
+    );
   }
 
   filtrarProdutos(): void {
     this.produtosFiltrados = this.produtos.filter(produto => {
-      const matchTipo = produto.categoria?.toLowerCase().includes(this.tipoConsumoSelecionado.toLowerCase());
-      const matchBusca = this.termoBusca ?
-        produto.nome?.toLowerCase().includes(this.termoBusca.toLowerCase()) ||
-        produto.descricao?.toLowerCase().includes(this.termoBusca.toLowerCase()) : true;
-      const matchCategoria = this.categoriaFiltro ? produto.categoria === this.categoriaFiltro : true;
-
-      return matchTipo && matchBusca && matchCategoria;
+      if (!this.termoBusca) return true;
+      return produto.nome?.toLowerCase().includes(this.termoBusca.toLowerCase()) ||
+             produto.descricao?.toLowerCase().includes(this.termoBusca.toLowerCase());
     });
   }
 
@@ -280,9 +415,9 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
       this.carrinhoConsumo.push({
         produtoId: produto.id,
         nomeProduto: produto.nome,
-        preco: produto.preco,
+        preco: produto.preco ?? produto.precoCIva ?? 0,
         quantidade: 1,
-        subtotal: produto.preco,
+        subtotal: produto.preco ?? produto.precoCIva ?? 0,
         categoria: produto.categoria
       });
     }
@@ -329,41 +464,60 @@ export class ConsumoHospedeComponent implements OnInit, OnDestroy {
   }
 
   async salvarConsumo(isPagamentoAvista: boolean = false): Promise<void> {
-    try {
-      this.showLoadingView();
+    this.showLoadingView();
 
-      const dadosConsumo = {
-        numeroVenda: this.numeroVenda,
-        tipoSelecao: this.tipoSelecaoAtual,
-        apartamentoId: this.selecaoForm.get('apartamentoId')?.value,
-        hospedeId: this.selecaoForm.get('hospedeId')?.value,
-        clienteId: this.selecaoForm.get('clienteId')?.value,
-        tipoConsumo: this.consumoForm.get('tipoConsumo')?.value,
-        formaPagamento: this.consumoForm.get('formaPagamento')?.value,
-        observacoes: this.consumoForm.get('observacoes')?.value,
-        itens: this.carrinhoConsumo,
-        valorTotal: this.totalConsumo,
-        isPago: isPagamentoAvista,
-        dadosPagamento: isPagamentoAvista ? this.pagamentoForm.value : null,
-        cliente: this.clienteAtual,
-        hospede: this.hospedeAtual,
-        apartamento: this.apartamentoAtual
-      };
+    const payload: any = {
+      idCaixa: this.caixaAtual?.id || null,
+      idCheckin: this.hospedeAtual?.checkinId || null,
+      hospedeId: this.hospedeAtual?.id || null,
+      clienteId: this.clienteAtual?.id || null,
+      pontoVendaId: this.pontoVendaAtual?.id || null,
+      observacao: this.consumoForm.get('observacoes')?.value || '',
+      itens: this.carrinhoConsumo.map(item => ({
+        produtoId: item.produtoId,
+        nomeProduto: item.nomeProduto,
+        precoUnitario: item.preco,
+        quantidade: item.quantidade,
+        observacao: '',
+        categoria: this.tipoConsumoSelecionado
+      }))
+    };
 
-      // Simular chamada de API
-      setTimeout(async () => {
-        if (isPagamentoAvista) {
-          $('#modalPagamento').modal('hide');
+    this.pedidoService.create(payload).subscribe(
+      async (res: any) => {
+        const pedidoId = res?.data?.id || res?.id;
+
+        if (isPagamentoAvista && pedidoId) {
+          const pagBody = {
+            tipoPagamentoId: this.pagamentoForm.get('tipoPagamentoId')?.value || this.consumoForm.get('tipoPagamentoId')?.value,
+            valorPago: this.pagamentoForm.get('valorPago')?.value,
+            observacao: this.pagamentoForm.get('observacoesPagamento')?.value || ''
+          };
+          this.pedidoService.confirmarPagamento(pedidoId, pagBody).subscribe(
+            async () => {
+              $('#modalPagamento').modal('hide');
+              await this.showMessage('Sucesso', `Pedido ${this.numeroVenda} registrado e pago com sucesso!`, 'success');
+              await this.mostrarOpcoesFinalizacao(pedidoId);
+              this.limparFormulario();
+            },
+            async (err: any) => {
+              console.error('Erro ao confirmar pagamento:', err);
+              await this.showMessage('Atenção', 'Pedido criado mas erro ao confirmar pagamento.', 'warning');
+              this.limparFormulario();
+            }
+          );
+        } else {
+          await this.showMessage('Sucesso', `Pedido ${this.numeroVenda} registrado com sucesso!`, 'success');
+          await this.mostrarOpcoesFinalizacao(pedidoId);
+          this.limparFormulario();
         }
-
-        await this.showMessage('Sucesso', `Venda ${this.numeroVenda} registrada com sucesso!`, 'success');
-        await this.mostrarOpcoesFinalizacao(123); // ID simulado
-        this.limparFormulario();
-      }, 1000);
-
-    } catch (error) {
-      this.handleError(error);
-    }
+      },
+      async (err: any) => {
+        console.error('Erro ao criar pedido:', err);
+        const msg = err?.error?.message || err?.error?.Errors?.[0] || 'Erro ao registrar pedido.';
+        await this.showMessage('Erro', msg, 'error');
+      }
+    );
   }
 
   async processarPagamento(): Promise<void> {

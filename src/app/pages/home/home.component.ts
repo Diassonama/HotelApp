@@ -1799,7 +1799,7 @@ normalizaData(date: Date): string {
     this.reciboService.baixarRecibo(checkinId);
     return;
   }
-  
+
 
   // email
   const email = await this.getEmailForRecibo();

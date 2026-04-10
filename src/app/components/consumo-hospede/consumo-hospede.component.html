@@ -66,7 +66,7 @@
                     <mat-form-field appearance="outline" class="modern-field">
                       <mat-select formControlName="apartamentoId" placeholder="Selecione o apartamento">
                         <mat-option *ngFor="let apt of apartamentos" [value]="apt.id">
-                          Apt. {{apt.numero}} - {{apt.tipoApartamento}}
+                          Apt. {{apt.codigo}} - {{apt.tipoApartamentos?.descricao}}
                         </mat-option>
                       </mat-select>
                     </mat-form-field>
@@ -95,14 +95,50 @@
                 <div class="input-group-modern" *ngIf="isTipoCliente">
                   <label class="modern-label">
                     <mat-icon class="label-icon">person</mat-icon>
-                    Cliente
+                    Cliente ({{clientesFiltrados.length}} resultados)
                   </label>
                   <div class="select-wrapper">
                     <mat-form-field appearance="outline" class="modern-field">
-                      <mat-select formControlName="clienteId" placeholder="Selecione um cliente">
-                        <mat-option *ngFor="let cliente of clientes" [value]="cliente.id">
-                          {{cliente.nome}} - {{cliente.tipo}}
+                      <mat-select formControlName="clienteId" placeholder="Selecione um cliente"
+                                  (closed)="onComboClienteFechada()">
+
+                        <!-- Caixa de filtro dentro da combobox -->
+                        <mat-option disabled class="combo-search-option">
+                          <div class="combo-search-wrapper" (click)="$event.stopPropagation()">
+                            <mat-icon class="combo-search-icon">search</mat-icon>
+                            <input class="combo-search-input"
+                                   placeholder="Filtrar por nome, NIF ou telefone..."
+                                   [(ngModel)]="filtroCliente"
+                                   [ngModelOptions]="{standalone: true}"
+                                   (ngModelChange)="onFiltroClienteChange()"
+                                   (keydown)="$event.stopPropagation()"
+                                   (click)="$event.stopPropagation()" />
+                          </div>
                         </mat-option>
+
+                        <!-- Resultados filtrados + paginados -->
+                        <mat-option *ngFor="let cliente of clientesPaginados" [value]="cliente.id">
+                          {{cliente.nome}} - {{cliente.tipoCliente || cliente.tipo || ''}}
+                        </mat-option>
+
+                        <!-- Mensagem sem resultados -->
+                        <mat-option disabled *ngIf="clientesFiltrados.length === 0">
+                          Nenhum cliente encontrado
+                        </mat-option>
+
+                        <!-- Paginação -->
+                        <mat-option disabled class="combo-pagination-option" *ngIf="totalPaginasCliente > 1">
+                          <div class="combo-pagination" (click)="$event.stopPropagation()">
+                            <button class="combo-page-btn"
+                                    [disabled]="paginaCliente === 1"
+                                    (click)="anteriorPaginaCliente($event)">&#8249;</button>
+                            <span class="combo-page-info">{{paginaCliente}} / {{totalPaginasCliente}}</span>
+                            <button class="combo-page-btn"
+                                    [disabled]="paginaCliente === totalPaginasCliente"
+                                    (click)="proximaPaginaCliente($event)">&#8250;</button>
+                          </div>
+                        </mat-option>
+
                       </mat-select>
                     </mat-form-field>
                   </div>
@@ -204,6 +240,25 @@
                         </div>
                       </mat-radio-button>
                     </mat-radio-group>
+                  </div>
+                </div>
+
+                <!-- Tipo de Pagamento (visível quando "À vista") -->
+                <div class="input-group-modern"
+                     *ngIf="consumoForm.get('formaPagamento')?.value === 'avista'">
+                  <label class="modern-label">
+                    <mat-icon class="label-icon">credit_card</mat-icon>
+                    Tipo de Pagamento
+                  </label>
+                  <div class="select-wrapper">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-select formControlName="tipoPagamentoId"
+                                  placeholder="Selecione o tipo de pagamento">
+                        <mat-option *ngFor="let tipo of tiposPagamento" [value]="tipo.id">
+                          {{tipo.descricao || tipo.nome}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
                   </div>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 <mat-card class="status-filter">
   <mat-card-content class="align-items-center text-center">
-    <button mat-stroked-button color="primary" (click)="loadamatriculas()" class="badge">
+    <button mat-stroked-button color="primary" (click)="loadamatriculas()" class="badge"
+            [style.outline]="filtroAtivo === 'todos' ? '2px solid white' : 'none'">
       <mat-icon>refresh</mat-icon>
       Todos {{totalQuantos}}
     </button>
@@ -9,6 +10,8 @@
       <button mat-stroked-button
               class="badge"
               [style.backgroundColor]="getCorPorStatus(D.situacao)"
+              [style.outline]="filtroAtivo === D.situacao.toLowerCase().trim() ? '3px solid white' : 'none'"
+              [style.opacity]="filtroAtivo !== 'todos' && filtroAtivo !== D.situacao.toLowerCase().trim() ? '0.5' : '1'"
               style="color: white;"
               (click)="filtroSituacao(D.situacao)">
         <mat-icon>{{getStatusIcon(D.situacao)}}</mat-icon>
